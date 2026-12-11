@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v19-2026-12-11  导出只留详情页 + 翻页吸附 + 底部目录抽屉 + 单章模式 -->
+<!-- build: v20-2026-12-11  长篇记忆簿（设定携带 + 章节摘要 + 未回收线索） -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v19-2026-12-11">
+<meta name="app-version" content="v20-2026-12-11">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -563,6 +563,15 @@ html[data-theme="pop"] .header-title{font-weight:800}
 }
 .reader-content.mode-page .chapter{break-inside:auto;}
 .reader-content.mode-page .chapter+.chapter{break-before:column;}
+
+.memo-link{background:none;border:0;padding:0;font-family:inherit;font-size:11.5px;color:#8c2f2f;cursor:pointer;letter-spacing:.04em;}
+.memo-sheet{max-height:86vh;display:flex;flex-direction:column;}
+.memo-body{overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:12px;flex:1;min-height:0;}
+.memo-list-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin:16px 0 6px;letter-spacing:.06em;}
+.memo-item{padding:10px 0;border-bottom:1px solid var(--border);}
+.memo-item .mt{font-size:13px;color:var(--text);margin-bottom:6px;}
+.memo-item textarea{width:100%;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);
+  font-family:inherit;font-size:12.5px;line-height:1.6;padding:8px 10px;resize:vertical;min-height:56px;}
 </style>
 </head>
 <body>
@@ -888,7 +897,26 @@ html[data-theme="pop"] .header-title{font-weight:800}
   </div>
 </div>
 
-  <!-- ====== 导出面板（全局） ====== -->
+  <!-- ====== 记忆簿（全局） ====== -->
+<div class="reader-settings-panel export-sheet memo-sheet" id="memoSheet">
+  <div class="hp-head">
+    <span class="r-setting-label">记忆簿</span>
+    <button class="hp-close" onclick="document.getElementById('memoSheet').classList.remove('show')">关闭</button>
+  </div>
+  <p class="hp-tip">续写时会把「设定 + 前情摘要 + 最近一章全文」一起发给 AI。摘要会自动生成，也可以手改。</p>
+  <div class="memo-body">
+    <label class="field-label" style="margin-top:4px;">未回收的线索（可留空）</label>
+    <textarea id="memoThreads" class="text-area" rows="3" placeholder="例如：那把没收的伞；父亲的身份还没揭；女主不知道哥哥已经回城"></textarea>
+    <div class="memo-list-head"><span>章节摘要</span><span id="memoCount"></span></div>
+    <div id="memoList" class="memo-list"></div>
+  </div>
+  <div class="btn-row" style="margin-top:14px;">
+    <button class="btn btn-outline" style="flex:1" onclick="fillMissingSummaries()">补齐缺失摘要</button>
+    <button class="btn btn-primary" style="flex:1" onclick="saveMemo()">保存</button>
+  </div>
+</div>
+
+<!-- ====== 导出面板（全局） ====== -->
 <div class="reader-settings-panel export-sheet" id="exportPanel">
   <div class="hp-head">
     <span class="r-setting-label">导出这篇文章</span>
@@ -1675,12 +1703,15 @@ async function handleGenerate(tags) {
       content: joinChapters(chs),
       chapters: chs,
       history: [],
+      settingIds: selectedIds.slice(),
+      threads: '',
       cover: '' 
     };
     state.shelf.unshift(newArticle); 
     save(); renderShelf();
     closeModal(); 
     toast('生成成功');
+    ensureSummaries(newArticle, true);
     openReader(newArticle.id);
   } catch (e) {
     // 这里由于 callAI 的强化，会显示非常详细的原因
@@ -1725,7 +1756,7 @@ function openDetail(id){
       <button class="btn btn-outline" onclick="detailExport()">导出</button>
       <button class="btn btn-outline" onclick="detailRename(event)">编辑</button>
     </div>
-    <div class="detail-toc-head"><span>目录</span><span>${chs.length} 章</span></div>
+    <div class="detail-toc-head"><span>目录</span><span style="display:flex;align-items:center;gap:12px;"><button class="memo-link" onclick="openMemoSheet()">记忆簿 ›</button><span>${chs.length} 章</span></span></div>
     ${toc}
   `;
   document.getElementById('detailOverlay').classList.add('show');
@@ -2013,6 +2044,50 @@ function applySingleChapter(){
   const ap = rc.querySelector('.reader-append');
   if(ap) ap.classList.toggle('single-show', !single || curChapterIdx === readerChapters.length - 1);
 }
+/* ================= 记忆簿面板 ================= */
+let memoArticleId = null;
+window.openMemoSheet = () => {
+  memoArticleId = detailArticleId;
+  const a = state.shelf.find(x => x.id === memoArticleId); if(!a) return;
+  document.getElementById('memoThreads').value = a.threads || '';
+  renderMemoList();
+  document.getElementById('memoSheet').classList.add('show');
+};
+function renderMemoList(){
+  const a = state.shelf.find(x => x.id === memoArticleId); if(!a) return;
+  const chs = a.chapters || [];
+  const box = document.getElementById('memoList');
+  const cnt = document.getElementById('memoCount');
+  const done = chs.filter(c => c.summary).length;
+  if(cnt) cnt.textContent = done + ' / ' + chs.length + ' 章已有摘要';
+  box.innerHTML = chs.map((c,i)=>`
+    <div class="memo-item">
+      <div class="mt">${esc(chapLabel(c, i))}</div>
+      <textarea data-i="${i}" placeholder="这一章发生了什么">${esc(c.summary || '')}</textarea>
+    </div>`).join('');
+}
+window.saveMemo = () => {
+  const a = state.shelf.find(x => x.id === memoArticleId); if(!a) return;
+  a.threads = document.getElementById('memoThreads').value.trim();
+  document.querySelectorAll('#memoList textarea').forEach(t => {
+    const i = parseInt(t.dataset.i, 10);
+    if(a.chapters && a.chapters[i]) a.chapters[i].summary = t.value.trim();
+  });
+  save();
+  renderMemoList();
+  toast('已保存');
+};
+window.fillMissingSummaries = async () => {
+  const a = state.shelf.find(x => x.id === memoArticleId); if(!a) return;
+  document.getElementById('memoThreads').value && (a.threads = document.getElementById('memoThreads').value.trim());
+  toast('正在补摘要…');
+  try{
+    await ensureSummaries(a, true);
+    renderMemoList();
+    toast('摘要已补齐');
+  }catch(e){ toast('补摘要失败：' + (e.message || '')); }
+};
+
 function renderChapSheet(){
   const box = document.getElementById('chapSheetList'); if(!box) return;
   box.innerHTML = readerChapters.map((c,i)=>
@@ -2275,6 +2350,67 @@ window.openAppendHistory = () => {
   document.getElementById('historyPanel').classList.add('show');
 };
 
+/* ================= 长篇记忆（摘要 / 设定携带 / 伏笔） ================= */
+function articleSettingIds(a){
+  const all = [];
+  ['characters','masks','worldviews','worldbooks'].forEach(k => (state[k]||[]).forEach(x => all.push(x.id)));
+  if(a && Array.isArray(a.settingIds)) return a.settingIds.filter(id => all.indexOf(id) > -1);
+  return all;
+}
+function memoryDigest(a, chs, upto){
+  const list = chs.slice(0, upto);
+  const cap = 40;
+  let show = list;
+  if(list.length > cap) show = list.slice(0, 2).concat(list.slice(-(cap - 2)));
+  return show.map(c => {
+    const i = chs.indexOf(c);
+    const s = c.summary ? c.summary : '（未记录摘要）';
+    return chapLabel(c, i) + '：' + s;
+  }).join('\n');
+}
+function chapLabel(c, i){
+  const t = (c && c.title) ? String(c.title).trim() : '';
+  if(!t) return '第' + cnNum(i + 1) + '章';
+  return /^第/.test(t) ? t : ('第' + cnNum(i + 1) + '章 ' + t);
+}
+function memoryThreads(a){
+  return (a && a.threads ? String(a.threads).trim() : '');
+}
+async function ensureSummaries(a, silent){
+  if(!a) return;
+  const chs = a.chapters || [];
+  const todo = [];
+  chs.forEach((c,i) => { if(!c.summary) todo.push({ c, i }); });
+  if(!todo.length) return;
+  const payload = todo.slice(0, 12).map(x =>
+    '【' + chapLabel(x.c, x.i) + '】\n' + (x.c.content || '').slice(0, 1500)
+  ).join('\n\n');
+  const p = '请为下面每一章写一条 60-100 字的中文剧情摘要。只保留：关键人物、发生了什么、关系或立场的变化、留下的悬念。不要评价，不要抄原文长句，不要分点。\n' +
+            '输出格式严格为每行一条：编号|摘要\n\n' + payload;
+  try{
+    const txt = await callAI([
+      { role:'system', content:'你是一位小说编辑，擅长把章节压缩成准确的剧情摘要。' },
+      { role:'user', content: p }
+    ]);
+    const map = {};
+    txt.split('\n').forEach(line => {
+      const m = line.match(/^\s*(\d+)\s*[|｜:：]\s*(.+)$/);
+      if(m) map[parseInt(m[1],10) - 1] = m[2].trim();
+    });
+    todo.forEach(x => {
+      x.c.summary = map[x.i] || (x.c.content || '').replace(/\s+/g,' ').slice(0, 80);
+    });
+  }catch(e){
+    todo.forEach(x => {
+      if(!x.c.summary) x.c.summary = (x.c.content || '').replace(/\s+/g,' ').slice(0, 80);
+    });
+  }
+  a.chapters = chs;
+  a.content = joinChapters(chs);
+  save();
+  if(!silent) toast('记忆簿已更新');
+}
+
 async function handleContinue(dirArg) {
   const a = state.shelf.find(x=>x.id===currentArticleId);
   if(!a) return;
@@ -2299,7 +2435,10 @@ async function handleContinue(dirArg) {
   if(cbtn) cbtn.textContent = '续写中…';
 
   try {
-    let p = `以下是《${a.title}》目前最后一章（${last.title || '本章'}）的正文：\n${last.content}\n\n`;
+    let p = `【作品】《${a.title}》，目前已写 ${chs.length} 章。\n\n`;
+    p += `【前情摘要】\n${memoryDigest(a, chs, chs.length - 1)}\n\n`;
+    if(memoryThreads(a)) p += `【尚未回收的线索】\n${memoryThreads(a)}\n\n`;
+    p += `【上一章全文（${chapLabel(last, chs.length - 1)}）】\n${last.content}\n\n`;
     if (dir) {
       p += `续写方向：${dir}\n`;
     } else {
@@ -2309,7 +2448,7 @@ async function handleContinue(dirArg) {
 
     ensureStreamBox();
     updateStreamBox('');
-    const txt = await callAIStream([{role:'system', content: getSysPrompt([])}, {role:'user', content: p}], (d, full)=>updateStreamBox(full));
+    const txt = await callAIStream([{role:'system', content: getSysPrompt(articleSettingIds(a))}, {role:'user', content: p}], (d, full)=>updateStreamBox(full));
     removeStreamBox();
     const parsed = splitChapters(txt);
     const hasMarker = parsed.length > 1 || (parsed[0] && parsed[0].title);
@@ -2331,6 +2470,7 @@ async function handleContinue(dirArg) {
     openReader(a.id);
     if(hasMarker) setTimeout(()=>gotoChapterIdx(jumpTo), 60);
     toast(hasMarker ? ('已续写 ' + parsed.length + ' 章') : '续写成功');
+    ensureSummaries(a, true);
   } catch(e) {
     removeStreamBox();
     btns.forEach(b => { b.disabled = false; });
@@ -2373,9 +2513,11 @@ async function regenerateChapter(){
   try{
     let ctx = '';
     if(idx > 0){
-      const prev = chs.slice(Math.max(0, idx - 2), idx).map(c => (c.title ? c.title + '\n' : '') + (c.content || '')).join('\n\n');
-      ctx += '【前文（供衔接）】\n' + prev + '\n\n';
+      ctx += '【前情摘要】\n' + memoryDigest(a, chs, idx) + '\n\n';
+      const prev = chs[idx - 1];
+      ctx += '【上一章全文（' + chapLabel(prev, idx - 1) + '）】\n' + (prev.content || '') + '\n\n';
     }
+    if(memoryThreads(a)) ctx += '【尚未回收的线索】\n' + memoryThreads(a) + '\n\n';
     let p = ctx;
     p += '【需要重写的这一章（原稿）】\n' + (cur.title ? cur.title + '\n' : '') + (cur.content || '') + '\n\n';
     p += dir ? ('重写方向：' + dir + '\n') : '重写要求：保持原剧情走向，换一种写法把这一章重写得更完整、更有画面感。\n';
@@ -2383,7 +2525,7 @@ async function regenerateChapter(){
 
     ensureStreamBox();
     updateStreamBox('');
-    const txt = await callAIStream([{role:'system', content: getSysPrompt([])}, {role:'user', content: p}], (d, full)=>updateStreamBox(full));
+    const txt = await callAIStream([{role:'system', content: getSysPrompt(articleSettingIds(a))}, {role:'user', content: p}], (d, full)=>updateStreamBox(full));
     removeStreamBox();
 
     const parsed = splitChapters(txt);
@@ -2391,7 +2533,8 @@ async function regenerateChapter(){
     chs[idx] = {
       title: one.title || cur.title || cn,
       content: (one.content || txt).trim(),
-      dir: dir || cur.dir || ''
+      dir: dir || cur.dir || '',
+      summary: ''
     };
     a.chapters = chs;
     a.content = joinChapters(chs);
@@ -2400,6 +2543,7 @@ async function regenerateChapter(){
     openReader(a.id);
     setTimeout(()=>gotoChapterIdx(idx), 60);
     toast('已重写 ' + (chs[idx].title || cn));
+    ensureSummaries(a, true);
   }catch(e){
     removeStreamBox();
     btns.forEach(b => { b.disabled = false; });
