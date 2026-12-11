@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v9-2026-12-11  六主题 + 密钥保存 + 分章 + 续写指令记录(仅指令/可重试) -->
+<!-- build: v10-2026-12-11  六主题 + 密钥保存 + 分章 + 续写指令记录 + 页内更新(iframe 承载) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
+<meta name="app-version" content="v10-2026-12-11">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -497,6 +498,38 @@ html[data-theme="pop"] .header-title{font-weight:800}
 </style>
 </head>
 <body>
+<script>
+/* 冷启动：若本机缓存过新版本，用一个全屏 iframe 承载新版
+   （iframe 有自己的 JS 作用域，避免 document.write 造成的变量重声明） */
+(function(){
+  function mount(){
+    try{
+      if(location.search.indexOf('nou=1') > -1) return;
+      var m = document.querySelector('meta[name="app-version"]');
+      var cur = m ? m.content : '';
+      var html = localStorage.getItem('jj_update_html');
+      var v = localStorage.getItem('jj_update_ver');
+      if(!html || !v || v === cur) return;
+      if(html.indexOf('</html>') < 0 || html.indexOf('app-version') < 0) return;
+      var f = document.createElement('iframe');
+      f.id = 'jjAppFrame';
+      f.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147483000;background:#f7f3ea;';
+      f.srcdoc = html;
+      document.body.appendChild(f);
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      f.addEventListener('load', function(){
+        try{
+          var d = f.contentDocument;
+          if(!d || !d.getElementById('inkIntro') && !d.querySelector('.page')){ f.remove(); }
+        }catch(e){}
+      });
+    }catch(e){}
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();
+</script>
 
 <!-- 白水鉴心·水墨开屏动画 -->
 <div id="inkIntro" aria-label="白水鉴心雾山雪树开屏" role="presentation">
@@ -710,6 +743,22 @@ html[data-theme="pop"] .header-title{font-weight:800}
       </div>
 
       <!-- 外观与重置 -->
+      <div class="settings-section" id="sec-update">
+        <div class="section-header"><div><div class="section-title">应用更新</div><div class="section-desc">页内直接换新版，不用删图标</div></div><span class="chevron">⌄</span></div>
+        <div class="section-body">
+          <div class="field">
+            <label class="field-label">更新源地址（GitHub raw / jsDelivr）</label>
+            <input type="text" id="updateUrl" class="text-input" placeholder="https://raw.githubusercontent.com/用户名/仓库/main/index.html" autocomplete="off" spellcheck="false">
+            <p class="field-hint" style="font-size:11px;color:var(--sub);line-height:1.6;margin-top:8px;">直接贴 GitHub 文件页链接也行，会自动转成 raw 地址。改完记得点下面按钮。</p>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="checkUpdate(true)">检查并更新</button>
+          <div class="btn-row">
+            <button class="btn btn-outline" style="flex:1" onclick="clearUpdateCache()">清除更新缓存</button>
+          </div>
+          <p class="field-hint" id="updateStatus" style="font-size:11.5px;color:var(--sub);line-height:1.7;margin-top:12px;">当前版本：<span id="curVersion">-</span></p>
+        </div>
+      </div>
+
       <div class="settings-section" id="sec-appearance">
         <div class="section-header"><div><div class="section-title">外观与主题</div><div class="section-desc">全局主题</div></div><span class="chevron">⌄</span></div>
         <div class="section-body">
@@ -938,11 +987,14 @@ function joinChapters(chs){
   return (chs||[]).map(c => (c.title ? c.title + '\n' : '') + (c.content||'')).join('\n\n');
 }
 
+const APP_VERSION = (document.querySelector('meta[name="app-version"]')||{}).content || 'dev';
+
 /* ================= 状态管理 ================= */
 const state = {
   theme:'gufeng', selectedTags:{}, customTags:{}, shelf:[], 
   apiUrl:'', apiKey:'', apiModel:'gpt-3.5-turbo',
   apiPresets: [],
+  updateUrl: '',
   characters: [], masks: [], worldviews: [], worldbooks: [],
   styles: [{id:'s1', title:'晋江文学', content:''}, {id:'s2', title:'起点文学', content:''}, {id:'s3', title:'番茄文学', content:''}, {id:'s4', title:'LOFTER文学', content:''}],
   appIcon: '', // 存储自定义图标 base64
@@ -1600,6 +1652,76 @@ window.gotoChapter = (d) => {
   gotoChapterIdx(Math.min(n-1, Math.max(0, curChapterIdx + d)));
 };
 
+/* ================= 页内更新 ================= */
+function normalizeSource(u){
+  u = (u||'').trim();
+  if(!u) return '';
+  // github.com/用户/仓库/blob/分支/路径 → raw.githubusercontent.com
+  const m = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/);
+  if(m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+  return u;
+}
+async function checkUpdate(manual){
+  const url = normalizeSource(state.updateUrl);
+  const st = document.getElementById('updateStatus');
+  const setStatus = (t) => { if(st) st.textContent = t; };
+  if(!url){
+    toast('请先填写更新源地址');
+    return;
+  }
+  setStatus('正在检查…');
+  try{
+    const sep = url.indexOf('?') > -1 ? '&' : '?';
+    const res = await fetch(url + sep + 't=' + Date.now(), { cache:'no-store' });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const html = await res.text();
+    if(html.length < 20000 || html.indexOf('</html>') < 0) throw new Error('返回的不是完整页面');
+    const m = html.match(/<meta name="app-version" content="([^"]+)"/);
+    const nv = m ? m[1] : '';
+    if(!nv) throw new Error('新页面缺少版本标记');
+    if(nv === APP_VERSION){
+      setStatus('当前 ' + APP_VERSION + ' ｜ 线上 ' + nv + '，已是最新');
+      toast('已是最新版本');
+      return;
+    }
+    setStatus('当前 ' + APP_VERSION + ' ｜ 线上 ' + nv);
+    if(!confirm('发现新版本 ' + nv + '\n当前版本 ' + APP_VERSION + '\n\n立即更新？更新后页面直接变新版，书架和设置都会保留。')) return;
+    try{
+      localStorage.setItem('jj_update_html', html);
+      localStorage.setItem('jj_update_ver', nv);
+    }catch(e){ throw new Error('本机存储空间不足'); }
+    setStatus('已下载，正在切换…');
+    mountUpdateFrame(html);
+  }catch(e){
+    const msg = e && e.message ? e.message : '未知错误';
+    setStatus('更新失败：' + msg + '（当前 ' + APP_VERSION + '）');
+    toast('更新失败：' + msg);
+  }
+}
+function mountUpdateFrame(html){
+  let host = document, win = window;
+  try{ if(window.top && window.top !== window && window.top.document) { host = window.top.document; win = window.top; } }catch(e){}
+  try{ localStorage.setItem('jj_skip_intro','1'); }catch(e){}
+  const prev = host.getElementById('jjAppFrame');
+  if(prev) prev.remove();
+  const f = host.createElement('iframe');
+  f.id = 'jjAppFrame';
+  f.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147483000;background:#f7f3ea;';
+  f.srcdoc = html;
+  host.body.appendChild(f);
+  host.documentElement.style.overflow = 'hidden';
+  host.body.style.overflow = 'hidden';
+  setTimeout(()=>{ toast('已更新，当前运行新版'); }, 600);
+}
+window.checkUpdate = checkUpdate;
+window.clearUpdateCache = () => {
+  localStorage.removeItem('jj_update_html');
+  localStorage.removeItem('jj_update_ver');
+  const st = document.getElementById('updateStatus');
+  if(st) st.textContent = '已清除更新缓存，重启后回到内置版本。当前 ' + APP_VERSION;
+  toast('已清除更新缓存');
+};
+
 function renderHistoryPanel(){
   const a = state.shelf.find(x=>x.id===currentArticleId);
   const box = document.getElementById('historyList'); if(!box) return;
@@ -1857,6 +1979,14 @@ function init(){
   $('#readerBackBtn').onclick = closeReader;
   $('#readerSettingBtn').onclick = openReaderSettings;
   $('#readerHistoryBtn').onclick = () => { renderHistoryPanel(); $('#historyPanel').classList.add('show'); };
+  const uInp = $('#updateUrl');
+  if(uInp){
+    uInp.value = state.updateUrl || '';
+    uInp.oninput = e => { state.updateUrl = e.target.value.trim(); save(); };
+  }
+  if($('#curVersion')) $('#curVersion').textContent = APP_VERSION;
+  const uSt = $('#updateStatus');
+  if(uSt) uSt.innerHTML = '当前版本：<b id="curVersion">' + APP_VERSION + '</b>';
   document.querySelectorAll('#readerBgGroup .r-color-btn').forEach(b => {
     b.onclick = () => { readerSettings.bg = b.dataset.bg; readerSettings.text = b.dataset.txt; applyReaderTheme(); };
   });
@@ -2024,6 +2154,15 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   document.addEventListener('DOMContentLoaded', function(){
     const intro = document.getElementById('inkIntro');
     if(!intro) return;
+    // 页内更新后的重启：直接进书架，不再看一遍开屏
+    try{
+      if(localStorage.getItem('jj_skip_intro') === '1'){
+        localStorage.removeItem('jj_skip_intro');
+        intro.remove();
+        setTimeout(function(){ try{ if(typeof switchPage === 'function') switchPage('shelf'); }catch(e){} }, 80);
+        return;
+      }
+    }catch(e){}
     const skip = document.getElementById('inkIntroSkip');
     if(skip) skip.addEventListener('click', dismissInkIntro);
     intro.addEventListener('click', function(e){
