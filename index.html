@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v15-2026-12-11  流式可开关 + 三按钮 + 备份含密钥 + 目录详情 + 导出 + 内置隐藏更新源 -->
+<!-- build: v16-2026-12-11  阅读设置持久化 + 流式可开关 + 三按钮 + 备份含密钥 + 目录详情 + 导出 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v15-2026-12-11">
+<meta name="app-version" content="v16-2026-12-11">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -2311,6 +2311,19 @@ async function regenerateChapter(){
 
 /* ================= 阅读器设置 ================= */
 const readerSettings = { bg:'#FFFFFF', text:'#111111', fs:16, mode:'scroll', font:'kaiti' };
+function loadReaderSettings(){
+  try{
+    const s = state.readerSettings;
+    if(s && typeof s === 'object'){
+      ['bg','text','font','mode'].forEach(k => { if(typeof s[k] === 'string' && s[k]) readerSettings[k] = s[k]; });
+      if(typeof s.fs === 'number' && s.fs >= 12 && s.fs <= 26) readerSettings.fs = s.fs;
+    }
+  }catch(e){}
+}
+function saveReaderSettings(){
+  state.readerSettings = { bg:readerSettings.bg, text:readerSettings.text, fs:readerSettings.fs, mode:readerSettings.mode, font:readerSettings.font };
+  save();
+}
 
 function openReaderSettings() { $('#readerSettingsPanel').classList.add('show'); }
 function closeReaderSettings() { $('#readerSettingsPanel').classList.remove('show'); }
@@ -2346,6 +2359,7 @@ function applyReaderTheme() {
 }
 function changeReaderFontSize(step) {
   readerSettings.fs = Math.min(26, Math.max(12, readerSettings.fs + step));
+  saveReaderSettings();
   applyReaderTheme();
 }
 
@@ -2408,6 +2422,7 @@ function closeModal(){$('#modalOverlay').classList.remove('show')}
 
 function init(){
   load();
+  loadReaderSettings();
   applyTheme(state.theme);
   renderTags(); renderLibs(); renderShelf();
   renderPresetSelector();
@@ -2498,13 +2513,14 @@ function init(){
   const uSt = $('#updateStatus');
   if(uSt) uSt.innerHTML = '当前版本：<b id="curVersion">' + APP_VERSION + '</b>';
   document.querySelectorAll('#readerBgGroup .r-color-btn').forEach(b => {
-    b.onclick = () => { readerSettings.bg = b.dataset.bg; readerSettings.text = b.dataset.txt; applyReaderTheme(); };
+    b.onclick = () => { readerSettings.bg = b.dataset.bg; readerSettings.text = b.dataset.txt; applyReaderTheme(); saveReaderSettings(); };
   });
 
   // 字体选择
   $('#readerFontSelect').onchange = (e) => {
     readerSettings.font = e.target.value;
     applyReaderTheme();
+    saveReaderSettings();
   };
 
   // 自定义字体上传
@@ -2541,6 +2557,7 @@ function init(){
       b.classList.add('active');
       readerSettings.mode = b.dataset.mode;
       $('#readerContent').className = 'reader-content mode-' + readerSettings.mode;
+      saveReaderSettings();
     };
   });
 
