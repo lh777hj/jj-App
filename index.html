@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v16-2026-12-11  阅读设置持久化 + 流式可开关 + 三按钮 + 备份含密钥 + 目录详情 + 导出 -->
+<!-- build: v17-2026-12-11  单章阅读模式 + 阅读设置持久化 + 流式可开关 + 三按钮 + 备份 + 目录 + 导出 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v16-2026-12-11">
+<meta name="app-version" content="v17-2026-12-11">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -107,6 +107,10 @@ svg{display:block}
 .reader-content{width:100%;height:100%;padding:0 20px;overflow-y:auto;line-height:1.8;font-size:var(--r-fs,16px)}
 .reader-content.mode-page{column-width:100vw;column-gap:20px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 20px;word-break:break-word}
 .reader-content.mode-page p{scroll-snap-align:start;margin-top:0}
+.reader-content.mode-single .chapter{display:none}
+.reader-content.mode-single .chapter.single-active{display:block}
+.reader-content.mode-single .reader-append{display:none}
+.reader-content.mode-single .reader-append.single-show{display:block}
 .reader-append{padding:20px 0 60px 0;}
 .reader-append h4{font-size:14px;color:var(--sub);margin-bottom:10px;border-top:1px dashed var(--sub);padding-top:20px;}
 .reader-history{font-size:13px;color:var(--sub);margin-bottom:16px;background:rgba(128,128,128,0.1);padding:12px;border-radius:8px;}
@@ -980,6 +984,7 @@ html[data-theme="pop"] .header-title{font-weight:800}
       <div class="segmented" id="readerModeGroup">
         <button data-mode="scroll" class="active">上下滑动</button>
         <button data-mode="page">左右翻页</button>
+        <button data-mode="single">单章阅读</button>
       </div>
     </div>
     <button class="btn btn-primary btn-block" style="margin-top:20px" onclick="closeReaderSettings()">完成</button>
@@ -1930,6 +1935,7 @@ function openReader(id) {
 
   $('#readerOverlay').classList.add('show');
   $('#readerContent').scrollTop = 0;
+  applySingleChapter();
   $('#readerSettingsPanel').classList.remove('show');
   const hpEl = $('#historyPanel'); if(hpEl) hpEl.classList.remove('show');
   updateChapNav();
@@ -1937,6 +1943,7 @@ function openReader(id) {
   const rc = $('#readerContent');
   rc.onscroll = () => {
     if(!readerChapters.length) return;
+    if(readerSettings.mode === 'single') return;
     if(Date.now() < chapScrollLock) return;
     const top = rc.getBoundingClientRect().top;
     let idx = 0;
@@ -1957,10 +1964,25 @@ function updateChapNav(){
   if(x) x.disabled = curChapterIdx >= n-1;
   document.querySelectorAll('.chap-chip').forEach((el,i)=>el.classList.toggle('active', i===curChapterIdx));
 }
+function applySingleChapter(){
+  const rc = $('#readerContent'); if(!rc) return;
+  const single = readerSettings.mode === 'single';
+  rc.querySelectorAll('.chapter').forEach((el, i) => {
+    el.classList.toggle('single-active', single && i === curChapterIdx);
+  });
+  const ap = rc.querySelector('.reader-append');
+  if(ap) ap.classList.toggle('single-show', !single || curChapterIdx === readerChapters.length - 1);
+}
 window.gotoChapterIdx = (i) => {
   const el = document.getElementById('chap-'+i); if(!el) return;
   curChapterIdx = i; updateChapNav();
   chapScrollLock = Date.now() + 700;
+  if(readerSettings.mode === 'single'){
+    applySingleChapter();
+    $('#readerContent').scrollTo({ top: 0, behavior: 'auto' });
+    return;
+  }
+  applySingleChapter();
   $('#readerContent').scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
 };
 window.gotoChapter = (d) => {
@@ -2557,6 +2579,8 @@ function init(){
       b.classList.add('active');
       readerSettings.mode = b.dataset.mode;
       $('#readerContent').className = 'reader-content mode-' + readerSettings.mode;
+      applySingleChapter();
+      if(readerSettings.mode === 'single') $('#readerContent').scrollTo({ top: 0, behavior: 'auto' });
       saveReaderSettings();
     };
   });
