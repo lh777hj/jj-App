@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v10-2026-12-11  六主题 + 密钥保存 + 分章 + 续写指令记录 + 页内更新(iframe 承载) -->
+<!-- build: v12-2026-12-11  导出TXT/MD/复制 + 内置隐藏更新源 + 六主题 + 密钥保存 + 分章 + 指令记录 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v10-2026-12-11">
+<meta name="app-version" content="v12-2026-12-11">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -747,9 +747,15 @@ html[data-theme="pop"] .header-title{font-weight:800}
         <div class="section-header"><div><div class="section-title">应用更新</div><div class="section-desc">页内直接换新版，不用删图标</div></div><span class="chevron">⌄</span></div>
         <div class="section-body">
           <div class="field">
-            <label class="field-label">更新源地址（GitHub raw / jsDelivr）</label>
-            <input type="text" id="updateUrl" class="text-input" placeholder="https://raw.githubusercontent.com/用户名/仓库/main/index.html" autocomplete="off" spellcheck="false">
-            <p class="field-hint" style="font-size:11px;color:var(--sub);line-height:1.6;margin-top:8px;">直接贴 GitHub 文件页链接也行，会自动转成 raw 地址。改完记得点下面按钮。</p>
+            <label class="field-label">更新源</label>
+            <div id="updateSrcMasked" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 14px;">
+              <span style="font-size:13px;color:var(--text);">已内置更新源<span style="color:var(--sub);">（隐藏）</span></span>
+              <button class="btn btn-outline" style="flex:0 0 auto;padding:5px 12px;font-size:12px;" onclick="toggleUpdateSrc()">更换</button>
+            </div>
+            <div id="updateSrcEdit" style="display:none;margin-top:10px;">
+              <input type="text" id="updateUrl" class="text-input" placeholder="https://raw.githubusercontent.com/…/index.html" autocomplete="off" spellcheck="false">
+              <p class="field-hint" style="font-size:11px;color:var(--sub);line-height:1.6;margin-top:8px;">留空即用内置地址。自己填会覆盖内置的，支持 GitHub 文件页链接（自动转 raw）。</p>
+            </div>
           </div>
           <button class="btn btn-primary btn-block" onclick="checkUpdate(true)">检查并更新</button>
           <div class="btn-row">
@@ -827,6 +833,9 @@ html[data-theme="pop"] .header-title{font-weight:800}
     <button class="icon-btn" id="readerHistoryBtn" title="指令记录">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
     </button>
+    <button class="icon-btn" id="readerExportBtn" title="导出 / 复制">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M4 20h16"></path></svg>
+    </button>
     <button class="icon-btn" id="readerSettingBtn">Aa</button>
   </div>
   <div class="reader-content-wrap">
@@ -846,6 +855,20 @@ html[data-theme="pop"] .header-title{font-weight:800}
     </div>
     <p class="hp-tip">只记录你输入的续写方向（最近 5 条）。点“重试”即可用同一条指令重新生成，不用重新打字。</p>
     <div class="hp-list" id="historyList"></div>
+  </div>
+
+  <!-- 导出面板 -->
+  <div class="reader-settings-panel" id="exportPanel">
+    <div class="hp-head">
+      <span class="r-setting-label">导出这篇文章</span>
+      <button class="hp-close" onclick="document.getElementById('exportPanel').classList.remove('show')">关闭</button>
+    </div>
+    <p class="hp-tip">章节标题会保留。TXT 适合存到手机或发到聊天软件，Markdown 适合再拿去别处排版。</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn btn-primary btn-block" onclick="exportArticle('txt')">导出 TXT</button>
+      <button class="btn btn-outline btn-block" onclick="exportArticle('md')">导出 Markdown</button>
+      <button class="btn btn-outline btn-block" onclick="exportArticle('copy')">复制全文</button>
+    </div>
   </div>
 
   <!-- 阅读器设置面板 -->
@@ -1653,6 +1676,24 @@ window.gotoChapter = (d) => {
 };
 
 /* ================= 页内更新 ================= */
+/* 内置更新源：分片存放并解码，界面上不显示明文 */
+const _SRC_PARTS = ["bG10aC54ZWRuaS9uaWFtL3NkYWVoL3NmZXIvcHBB","LWpqL2poNzc3aGwvbW9jLnRuZXRub2NyZXN1YnVo","dGlnLndhci8vOnNwdHRo"];
+function builtinSource(){
+  try{
+    const s = atob(_SRC_PARTS.join(''));
+    return s.split('').reverse().join('');
+  }catch(e){ return ''; }
+}
+function getUpdateSource(){
+  return normalizeSource(state.updateUrl || builtinSource());
+}
+window.toggleUpdateSrc = () => {
+  const box = document.getElementById('updateSrcEdit');
+  if(!box) return;
+  const open = box.style.display === 'none' || !box.style.display;
+  box.style.display = open ? 'block' : 'none';
+  if(open){ const i = document.getElementById('updateUrl'); if(i){ i.value = state.updateUrl || ''; i.focus(); } }
+};
 function normalizeSource(u){
   u = (u||'').trim();
   if(!u) return '';
@@ -1662,11 +1703,11 @@ function normalizeSource(u){
   return u;
 }
 async function checkUpdate(manual){
-  const url = normalizeSource(state.updateUrl);
+  const url = getUpdateSource();
   const st = document.getElementById('updateStatus');
   const setStatus = (t) => { if(st) st.textContent = t; };
   if(!url){
-    toast('请先填写更新源地址');
+    toast('内置更新源读取失败，请手动填写地址');
     return;
   }
   setStatus('正在检查…');
@@ -1684,6 +1725,13 @@ async function checkUpdate(manual){
       toast('已是最新版本');
       return;
     }
+    const num = (s) => { const m = (s||'').match(/v(\d+)/); return m ? parseInt(m[1],10) : NaN; };
+    const a = num(nv), b = num(APP_VERSION);
+    if(!isNaN(a) && !isNaN(b) && a < b){
+      setStatus('当前 ' + APP_VERSION + ' ｜ 线上 ' + nv + '（比当前旧，未更新）');
+      toast('线上版本比你手上的还旧');
+      return;
+    }
     setStatus('当前 ' + APP_VERSION + ' ｜ 线上 ' + nv);
     if(!confirm('发现新版本 ' + nv + '\n当前版本 ' + APP_VERSION + '\n\n立即更新？更新后页面直接变新版，书架和设置都会保留。')) return;
     try{
@@ -1698,6 +1746,61 @@ async function checkUpdate(manual){
     toast('更新失败：' + msg);
   }
 }
+/* ================= 导出 ================= */
+function articleChaptersOf(a){
+  if(a && Array.isArray(a.chapters) && a.chapters.length) return a.chapters;
+  return [{ title:'', content:(a && a.content) || '' }];
+}
+function articleToText(a, mode){
+  const chs = articleChaptersOf(a);
+  if(mode === 'md'){
+    let out = '# ' + (a.title || '未命名') + '\n\n';
+    if(a.date) out += '> ' + a.date + '\n\n';
+    out += chs.map(c => (c.title ? '## ' + c.title + '\n\n' : '') + (c.content || '')).join('\n\n');
+    return out;
+  }
+  let out = (a.title || '未命名') + '\n';
+  if(a.date) out += a.date + '\n';
+  out += '\n';
+  out += chs.map(c => (c.title ? c.title + '\n\n' : '') + (c.content || '')).join('\n\n');
+  return out;
+}
+function copyPlain(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise((res, rej)=>{
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      ok ? res() : rej(new Error('copy failed'));
+    }catch(e){ rej(e); }
+  });
+}
+window.exportArticle = (mode) => {
+  const a = state.shelf.find(x => x.id === currentArticleId);
+  if(!a){ toast('没有打开的文章'); return; }
+  const text = articleToText(a, mode === 'md' ? 'md' : 'txt');
+  const panel = document.getElementById('exportPanel'); if(panel) panel.classList.remove('show');
+  if(mode === 'copy'){
+    copyPlain(text).then(()=>toast('已复制全文，可直接粘贴'), ()=>toast('复制失败，请改用导出文件'));
+    return;
+  }
+  const safe = (a.title || '未命名').replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+  const ext = mode === 'md' ? '.md' : '.txt';
+  const blob = new Blob([mode === 'md' ? text : '\ufeff' + text], { type: mode === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = safe + ext;
+  document.body.appendChild(link); link.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); link.remove(); }, 1500);
+  toast('已导出 ' + safe + ext);
+};
 function mountUpdateFrame(html){
   let host = document, win = window;
   try{ if(window.top && window.top !== window && window.top.document) { host = window.top.document; win = window.top; } }catch(e){}
@@ -1979,6 +2082,8 @@ function init(){
   $('#readerBackBtn').onclick = closeReader;
   $('#readerSettingBtn').onclick = openReaderSettings;
   $('#readerHistoryBtn').onclick = () => { renderHistoryPanel(); $('#historyPanel').classList.add('show'); };
+  const expBtn = $('#readerExportBtn');
+  if(expBtn) expBtn.onclick = () => { $('#exportPanel').classList.add('show'); };
   const uInp = $('#updateUrl');
   if(uInp){
     uInp.value = state.updateUrl || '';
