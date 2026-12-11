@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v12-2026-12-11  导出TXT/MD/复制 + 内置隐藏更新源 + 六主题 + 密钥保存 + 分章 + 指令记录 -->
+<!-- build: v15-2026-12-11  流式可开关 + 三按钮 + 备份含密钥 + 目录详情 + 导出 + 内置隐藏更新源 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v12-2026-12-11">
+<meta name="app-version" content="v15-2026-12-11">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -495,6 +495,44 @@ html[data-theme="pop"] .header-title{font-weight:800}
 @media(prefers-reduced-motion:reduce){
   #inkIntro *,#inkIntro::before,#inkIntro::after{animation-duration:.01ms!important;animation-delay:0ms!important}
 }
+
+/* ===== 作品详情 / 目录 ===== */
+#detailOverlay{background:var(--bg);color:var(--text)}
+#detailOverlay .reader-header{background:var(--bg);border-bottom:1px solid var(--border)}
+#detailOverlay .reader-content{padding:16px 20px 40px}
+.detail-cover-row{display:flex;gap:14px;margin-bottom:18px;}
+.detail-cover{width:76px;height:102px;border-radius:8px;background:var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;font-size:24px;}
+.detail-cover img{width:100%;height:100%;object-fit:cover;}
+.detail-meta{flex:1;min-width:0;}
+.detail-name{font-size:18px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:6px;word-break:break-word;}
+.detail-sub{font-size:12px;color:var(--sub);line-height:1.8;}
+.detail-actions{display:flex;gap:10px;margin:4px 0 22px;flex-wrap:wrap;}
+.detail-actions .btn{flex:1 1 44%;padding:11px 8px;font-size:13.5px;}
+.detail-toc-head{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--sub);letter-spacing:.08em;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:2px;}
+.detail-toc-item{display:flex;align-items:flex-start;gap:10px;padding:13px 2px;border-bottom:1px solid var(--border);cursor:pointer;}
+.detail-toc-item:active{background:var(--border);}
+.detail-toc-idx{font-size:11px;color:var(--sub);min-width:22px;padding-top:2px;letter-spacing:.05em;}
+.detail-toc-main{flex:1;min-width:0;}
+.detail-toc-title{font-size:14px;color:var(--text);line-height:1.5;word-break:break-word;}
+.detail-toc-prev{font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;}
+
+/* ===== 续写区按钮行 / 流式预览 ===== */
+.cont-btns{display:flex;gap:8px;margin-top:10px;}
+.cont-btns .btn{flex:1 1 0;min-width:0;padding:11px 4px;font-size:12.5px;white-space:nowrap;letter-spacing:.02em;}
+.stream-box{border:1px dashed var(--border);border-radius:12px;padding:12px 14px;margin-top:14px;background:rgba(127,127,127,.04);}
+.stream-head{font-size:11.5px;color:var(--sub);letter-spacing:.08em;margin-bottom:8px;display:flex;justify-content:space-between;}
+.stream-text{font-size:.95em;line-height:1.85;white-space:pre-wrap;word-break:break-word;opacity:.92;max-height:46vh;overflow:hidden;}
+.stream-dot::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:4px;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+
+/* ===== 流式输出开关 ===== */
+.stream-switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+.stream-switch-title{font-size:13.5px;color:var(--text);margin-bottom:3px;}
+.stream-switch-desc{font-size:11px;color:var(--sub);line-height:1.6;}
+.stream-toggle{flex:0 0 auto;width:46px;height:27px;border-radius:14px;border:1px solid var(--border);background:rgba(127,127,127,.18);position:relative;padding:0;cursor:pointer;transition:background .2s,border-color .2s;}
+.stream-toggle span{position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;}
+.stream-toggle[aria-checked="true"]{background:#8c2f2f;border-color:#8c2f2f;}
+.stream-toggle[aria-checked="true"] span{transform:translateX(19px);}
 </style>
 </head>
 <body>
@@ -687,6 +725,13 @@ html[data-theme="pop"] .header-title{font-weight:800}
             </div>
           </div>
           <button class="btn btn-outline btn-block" id="testApiBtn">测试连接</button>
+          <div class="stream-switch-row">
+            <div>
+              <div class="stream-switch-title">流式输出</div>
+              <div class="stream-switch-desc">边写边显示。接口不支持时可关掉，改回整段返回</div>
+            </div>
+            <button class="stream-toggle" id="streamToggle" type="button" role="switch" aria-checked="true"><span></span></button>
+          </div>
         </div>
       </div>
 
@@ -783,11 +828,38 @@ html[data-theme="pop"] .header-title{font-weight:800}
         </div>
       </div>
 
+      <div class="settings-section" id="sec-backup">
+        <div class="section-header"><div><div class="section-title">数据备份</div><div class="section-desc">换手机、清缓存前先存一份</div></div><span class="chevron">⌄</span></div>
+        <div class="section-body">
+          <p class="field-hint" style="font-size:11px;color:var(--sub);line-height:1.6;margin-bottom:12px;">导出内容：全部作品正文与章节、角色、User 面具、世界观、世界书、文风、界面设置，<b>以及 API 密钥</b>（换机后不用重填）。备份文件里带着密钥，别随便发给别人。</p>
+          <button class="btn btn-primary btn-block" onclick="backupAll()">导出全部数据</button>
+          <div class="btn-row"><button class="btn btn-outline" style="flex:1" onclick="document.getElementById('importFileInput').click()">从备份文件恢复</button></div>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
+          <p class="field-hint" id="backupStatus" style="font-size:11.5px;color:var(--sub);line-height:1.7;margin-top:12px;"></p>
+        </div>
+      </div>
+
       <div class="settings-section" style="background:transparent;box-shadow:none;margin-top:30px;">
         <button class="btn btn-danger-outline btn-block" id="clearAllDataBtn">清空所有本地数据（恢复出厂设置）</button>
       </div>
     </section>
   </main>
+
+<!-- ====== 作品详情 / 目录 ====== -->
+<div class="reader-overlay" id="detailOverlay">
+  <div class="reader-header">
+    <button class="icon-btn" id="detailBackBtn">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div class="reader-title" id="detailTitle">作品详情</div>
+    <button class="icon-btn" id="detailExportBtn" title="导出">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M4 20h16"></path></svg>
+    </button>
+  </div>
+  <div class="reader-content-wrap">
+    <div class="reader-content" id="detailContent"></div>
+  </div>
+</div>
 
   <nav class="bottom-bar">
     <button class="nav-item active" data-page="search">
@@ -830,9 +902,6 @@ html[data-theme="pop"] .header-title{font-weight:800}
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
     <div class="reader-title" id="readerTitle">文章详情</div>
-    <button class="icon-btn" id="readerHistoryBtn" title="指令记录">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-    </button>
     <button class="icon-btn" id="readerExportBtn" title="导出 / 复制">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M4 20h16"></path></svg>
     </button>
@@ -1018,6 +1087,7 @@ const state = {
   apiUrl:'', apiKey:'', apiModel:'gpt-3.5-turbo',
   apiPresets: [],
   updateUrl: '',
+  streaming: true,
   characters: [], masks: [], worldviews: [], worldbooks: [],
   styles: [{id:'s1', title:'晋江文学', content:''}, {id:'s2', title:'起点文学', content:''}, {id:'s3', title:'番茄文学', content:''}, {id:'s4', title:'LOFTER文学', content:''}],
   appIcon: '', // 存储自定义图标 base64
@@ -1401,6 +1471,70 @@ async function callAI(msgs){
   return txt.trim();
 }
 
+// 流式调用：逐段回调，失败或服务端不支持时自动退回普通请求
+async function callAIStream(msgs, onDelta, opts){
+  // 用户关掉了流式：直接走整段返回
+  if(state.streaming === false) return await callAI(msgs);
+  const url=(state.apiUrl||'').trim(); if(!url) throw new Error('请先在设置中填写API URL');
+  let ep=url.replace(/\/+$/,''); if(!/\/chat\/completions$/.test(ep)) ep+='/chat/completions';
+  const maxTok = (opts && opts.maxTokens) || 4096;
+
+  let res;
+  try{
+    res = await fetch(ep, {
+      method:'POST',
+      headers:{'Content-Type':'application/json', ...(state.apiKey?{'Authorization':'Bearer '+state.apiKey}:{})},
+      body:JSON.stringify({model:state.apiModel||'gpt-3.5-turbo', messages:msgs, temperature:0.85, max_tokens:maxTok, stream:true})
+    });
+  }catch(e){
+    // 网络层失败直接换代
+    return await callAI(msgs);
+  }
+
+  if(!res.ok){
+    let errMsg = 'API请求失败 (状态码 ' + res.status + ')';
+    try{ const d = await res.json(); errMsg = (d&&d.error&&d.error.message)||(d&&d.message)||errMsg; }catch(e){}
+    if(res.status===401) errMsg='【API密钥无效】'+errMsg;
+    else if(res.status===403) errMsg='【拒绝访问/余额不足】'+errMsg;
+    else if(res.status===429) errMsg='【请求太频繁/额度超限】'+errMsg;
+    else if(res.status>=500) errMsg='【API服务器内部错误】'+errMsg;
+    throw new Error(errMsg);
+  }
+
+  const ct = (res.headers.get('content-type')||'').toLowerCase();
+  if(ct.indexOf('event-stream') < 0 || !res.body){
+    const d = await res.json();
+    const txt = d?.choices?.[0]?.message?.content || d?.choices?.[0]?.text || '';
+    if(!txt) throw new Error('API返回内容为空，可能是被安全策略拦截');
+    if(onDelta) onDelta(txt, txt);
+    return txt.trim();
+  }
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder('utf-8');
+  let buf = '', full = '';
+  while(true){
+    const { done, value } = await reader.read();
+    if(done) break;
+    buf += dec.decode(value, { stream:true });
+    let idx;
+    while((idx = buf.indexOf('\n')) > -1){
+      let line = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 1);
+      if(!line || line.startsWith(':')) continue;
+      if(line.startsWith('data:')) line = line.slice(5).trim();
+      if(line === '[DONE]') continue;
+      try{
+        const j = JSON.parse(line);
+        const delta = j?.choices?.[0]?.delta?.content ?? j?.choices?.[0]?.message?.content ?? '';
+        if(delta){ full += delta; if(onDelta) onDelta(delta, full); }
+      }catch(e){ /* 忽略半包 */ }
+    }
+  }
+  if(!full.trim()) throw new Error('API没有返回内容（可关掉这个请求重试）');
+  return full.trim();
+}
+
 function openGenerateModal() {
   const tags = [];
   Object.values(state.selectedTags).forEach(arr => arr.forEach(t => { if (!tags.includes(t)) tags.push(t) }));
@@ -1462,7 +1596,24 @@ async function handleGenerate(tags) {
   
   try {
     const p = `请以【${st}】文风创作同人小说，共 ${cn} 章，每章约 ${wc} 字。\n标签：${tags.join('、')}\n${ex ? '具体指令：' + ex + '\n' : ''}严禁内容：${f}\n\n格式要求（严格遵守）：\n1. 每一章的第一行单独写「第X章 章节标题」，X 用汉字（第一章、第二章…），标题 4-10 字，要像小说章节名；\n2. 章节标题的下一行开始写该章正文，段落之间空一行；\n3. 不要使用 Markdown 符号（#、*、-、>），不要输出任何解释、说明、总结或"全文完"之类的话。`;
-    const txt = await callAI([{role: 'system', content: getSysPrompt(selectedIds)}, {role: 'user', content: p}]);
+    const box = document.createElement('div');
+    box.className = 'stream-box';
+    box.style.marginTop = '14px';
+    box.innerHTML = '<div class="stream-head"><span>正在写</span><span class="stream-dot" id="genCount"></span></div><div class="stream-text" id="genText" style="max-height:32vh;overflow:auto"></div>';
+    const mb = document.getElementById('modalBody');
+    if(mb) mb.appendChild(box);
+    const drawGen = (full) => {
+      const t = document.getElementById('genText'), c = document.getElementById('genCount');
+      if(t) t.textContent = full;
+      if(c) c.textContent = full.replace(/\s/g,'').length + ' 字';
+      if(t) t.scrollTop = t.scrollHeight;
+    };
+    let txt;
+    try{
+      txt = await callAIStream([{role: 'system', content: getSysPrompt(selectedIds)}, {role: 'user', content: p}], (d, full)=>drawGen(full));
+    } finally {
+      if(box && box.parentNode) box.remove();
+    }
     
     let chs = splitChapters(txt);
     // 兜底：模型没给章节标记时，按字数均分，至少保证是"多章"结构
@@ -1504,6 +1655,144 @@ async function handleGenerate(tags) {
 }
 
 /* ================= 书架与阅读器 ================= */
+/* ================= 作品详情 / 目录 ================= */
+let detailArticleId = null;
+function openDetail(id){
+  const a = state.shelf.find(x => x.id === id); if(!a) return;
+  detailArticleId = id;
+  const chs = ensureChapters(a);
+  const chars = chs.reduce((n,c)=>n + (c.content||'').replace(/\s/g,'').length, 0);
+  document.getElementById('detailTitle').textContent = a.title || '作品详情';
+  const box = document.getElementById('detailContent');
+  box.scrollTop = 0;
+  const toc = chs.map((c,i)=>{
+    const prev = (c.content||'').replace(/\s+/g,' ').slice(0,60);
+    const cnt = (c.content||'').replace(/\s/g,'').length;
+    return `<div class="detail-toc-item" onclick="openChapterAt('${a.id}', ${i})">
+      <div class="detail-toc-idx">${String(i+1).padStart(2,'0')}</div>
+      <div class="detail-toc-main">
+        <div class="detail-toc-title">${esc(c.title || ('第' + cnNum(i+1) + '章'))}</div>
+        <div class="detail-toc-prev">${esc(prev || '（空）')}${cnt ? ' · ' + cnt + ' 字' : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+  box.innerHTML = `
+    <div class="detail-cover-row">
+      <div class="detail-cover">${a.cover ? `<img src="${a.cover}">` : '📖'}</div>
+      <div class="detail-meta">
+        <div class="detail-name">${esc(a.title || '未命名')}</div>
+        <div class="detail-sub">${a.date || ''}<br>共 ${chs.length} 章 · ${chars} 字</div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-primary" onclick="openChapterAt('${a.id}', 0)">从头阅读</button>
+      <button class="btn btn-outline" onclick="openChapterAt('${a.id}', ${chs.length - 1})">继续最后一章</button>
+      <button class="btn btn-outline" onclick="detailExport()">导出</button>
+      <button class="btn btn-outline" onclick="detailRename(event)">编辑</button>
+    </div>
+    <div class="detail-toc-head"><span>目录</span><span>${chs.length} 章</span></div>
+    ${toc}
+  `;
+  document.getElementById('detailOverlay').classList.add('show');
+}
+window.openDetail = openDetail;
+window.openChapterAt = (id, i) => {
+  document.getElementById('detailOverlay').classList.remove('show');
+  openReader(id);
+  setTimeout(()=>{ try{ gotoChapterIdx(i); }catch(e){} }, 80);
+};
+window.detailExport = () => {
+  const id = detailArticleId; if(!id) return;
+  document.getElementById('detailOverlay').classList.remove('show');
+  openReader(id);
+  setTimeout(()=>{ document.getElementById('exportPanel').classList.add('show'); }, 160);
+};
+window.detailRename = (e) => {
+  const a = state.shelf.find(x => x.id === detailArticleId); if(!a) return;
+  editArticle(e, a.id);
+};
+document.addEventListener('DOMContentLoaded', function(){
+  const back = document.getElementById('detailBackBtn');
+  if(back) back.onclick = () => document.getElementById('detailOverlay').classList.remove('show');
+  const ex = document.getElementById('detailExportBtn');
+  if(ex) ex.onclick = () => window.detailExport();
+});
+
+/* ================= 整库备份 / 恢复 ================= */
+window.backupAll = () => {
+  try{
+    const data = { ...state, apiKey: '' };
+    data.apiPresets = (state.apiPresets || []).map(p => ({ ...p, key: '' }));
+    let secrets = { apiKey: state.apiKey || '', presetKeys: {} };
+    try{
+      const raw = localStorage.getItem(SECRET_PERSIST_KEY);
+      if(raw) secrets = JSON.parse(raw);
+      if(!secrets.apiKey) secrets.apiKey = state.apiKey || '';
+    }catch(e){}
+    const payload = {
+      app: '白水鉴心',
+      kind: 'full-backup',
+      version: (typeof APP_VERSION === 'string' ? APP_VERSION : ''),
+      exportedAt: new Date().toISOString(),
+      secrets,
+      data
+    };
+    const text = JSON.stringify(payload, null, 2);
+    const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const d = new Date();
+    const stamp = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '-' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0');
+    const link = document.createElement('a');
+    link.href = url; link.download = '白水鉴心备份-' + stamp + '.json';
+    document.body.appendChild(link); link.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); link.remove(); }, 1500);
+    const st = document.getElementById('backupStatus');
+    if(st) st.textContent = '已导出 ' + (state.shelf.length) + ' 篇作品（' + Math.round(text.length/1024) + ' KB）';
+    toast('备份已导出');
+  }catch(e){ toast('导出失败：' + (e.message||'')); }
+};
+document.addEventListener('DOMContentLoaded', function(){
+  const inp = document.getElementById('importFileInput');
+  if(!inp) return;
+  inp.onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try{
+        const obj = JSON.parse(rd.result);
+        const data = obj && obj.data ? obj.data : obj;
+        if(!data || !Array.isArray(data.shelf)) throw new Error('不是本 App 的备份文件');
+        const n = data.shelf.length;
+        if(!confirm('备份里共 ' + n + ' 篇作品。\n\n恢复会覆盖当前的书架与全部设定（当前 ' + state.shelf.length + ' 篇），确定吗？')){ inp.value = ''; return; }
+        const keepKey = state.apiKey || '';
+        Object.keys(state).forEach(k => { delete state[k]; });
+        Object.assign(state, data);
+        state.apiKey = keepKey;
+        ['characters','masks','worldviews','worldbooks','apiPresets','styles'].forEach(k => { if(!Array.isArray(state[k])) state[k] = []; });
+        if(!state.shelf) state.shelf = [];
+        // 恢复密钥
+        if(obj && obj.secrets && (obj.secrets.apiKey || obj.secrets.presetKeys)){
+          try{
+            localStorage.setItem(SECRET_PERSIST_KEY, JSON.stringify(obj.secrets));
+            state.apiKey = obj.secrets.apiKey || '';
+            (state.apiPresets || []).forEach((p, i) => { if(obj.secrets.presetKeys && obj.secrets.presetKeys[i]) p.key = obj.secrets.presetKeys[i]; });
+          }catch(e){}
+        }
+        save();
+        const st = document.getElementById('backupStatus');
+        if(st) st.textContent = '已恢复 ' + n + ' 篇作品';
+        toast('恢复完成');
+        setTimeout(()=>location.reload(), 700);
+      }catch(err){
+        toast('恢复失败：' + (err.message || '文件格式不对'));
+      }
+      inp.value = '';
+    };
+    rd.readAsText(file);
+  };
+});
+
 function renderShelf(){
   const l=$('#shelfList');
   if(!state.shelf.length){l.innerHTML='<div class="empty-state" style="display:flex;"><p>书架空空如也</p></div>'; $('#shelfCount').textContent=''; return;}
@@ -1524,7 +1813,7 @@ function renderShelf(){
     </div>
   `).join('');
   document.querySelectorAll('.shelf-item').forEach(item=>{
-    item.onclick = (e) => { if(!e.target.classList.contains('mini-btn')) openReader(item.dataset.id); };
+    item.onclick = (e) => { if(!e.target.classList.contains('mini-btn')) openDetail(item.dataset.id); };
   });
 }
 
@@ -1627,8 +1916,12 @@ function openReader(id) {
 
   html += `<div class="reader-append">`;
   html += `<div class="field">
-    <textarea id="readerContInput" class="reader-input" rows="3" placeholder="输入续写方向（留空则AI自由发挥，会自动开新一章）..."></textarea>
-    <button class="btn btn-primary btn-block" onclick="handleContinue()">立即续写</button>
+    <textarea id="readerContInput" class="reader-input" rows="3" placeholder="写点方向：比如「让她先开口」「跳三年后」… 不填就让 AI 自由发挥"></textarea>
+    <div class="cont-btns">
+      <button class="btn btn-outline" onclick="openAppendHistory()">指令记录</button>
+      <button class="btn btn-outline" onclick="regenerateChapter()">重新生成这章</button>
+      <button class="btn btn-primary" onclick="handleContinue()">续写下一章</button>
+    </div>
   </div></div>`;
 
   $('#readerContent').innerHTML = html;
@@ -1855,6 +2148,34 @@ window.closeReader = () => {
   currentArticleId = null;
 }
 
+function ensureStreamBox(){
+  let b = document.getElementById('streamBox');
+  if(!b){
+    b = document.createElement('div');
+    b.id = 'streamBox'; b.className = 'stream-box';
+    b.innerHTML = '<div class="stream-head"><span id="streamLabel">正在生成</span><span class="stream-dot" id="streamCount"></span></div><div class="stream-text" id="streamText"></div>';
+    const rc = document.getElementById('readerContent');
+    rc.appendChild(b);
+  }
+  return b;
+}
+function updateStreamBox(full){
+  const t = document.getElementById('streamText');
+  const c = document.getElementById('streamCount');
+  if(t) t.textContent = full;
+  if(c) c.textContent = full.replace(/\s/g,'').length + ' 字';
+  const rc = document.getElementById('readerContent');
+  if(rc) rc.scrollTop = rc.scrollHeight;
+}
+function removeStreamBox(){
+  const b = document.getElementById('streamBox');
+  if(b) b.remove();
+}
+window.openAppendHistory = () => {
+  renderHistoryPanel();
+  document.getElementById('historyPanel').classList.add('show');
+};
+
 async function handleContinue(dirArg) {
   const a = state.shelf.find(x=>x.id===currentArticleId);
   if(!a) return;
@@ -1873,8 +2194,10 @@ async function handleContinue(dirArg) {
   const chs = ensureChapters(a);
   const last = chs[chs.length-1];
 
-  const btn = document.querySelector('#readerContent .btn-primary');
-  btn.disabled = true; btn.textContent = '续写中...';
+  const btns = Array.from(document.querySelectorAll('.cont-btns .btn'));
+  btns.forEach(b => { b.disabled = true; });
+  const cbtn = document.querySelector('.cont-btns .btn-primary');
+  if(cbtn) cbtn.textContent = '续写中…';
 
   try {
     let p = `以下是《${a.title}》目前最后一章（${last.title || '本章'}）的正文：\n${last.content}\n\n`;
@@ -1885,16 +2208,20 @@ async function handleContinue(dirArg) {
     }
     p += `格式要求：另起新的一章，第一行单独写「第X章 章节标题」（X 用汉字，标题 4-10 字），下一行开始写正文；不要输出任何解释、说明或总结。`;
 
-    const txt = await callAI([{role:'system', content: getSysPrompt([])}, {role:'user', content: p}]);
+    ensureStreamBox();
+    updateStreamBox('');
+    const txt = await callAIStream([{role:'system', content: getSysPrompt([])}, {role:'user', content: p}], (d, full)=>updateStreamBox(full));
+    removeStreamBox();
     const parsed = splitChapters(txt);
     const hasMarker = parsed.length > 1 || (parsed[0] && parsed[0].title);
 
     if(hasMarker){
       parsed.forEach(c=>{
-        chs.push({ title: c.title || ('第'+cnNum(chs.length+1)+'章'), content: c.content });
+        chs.push({ title: c.title || ('第'+cnNum(chs.length+1)+'章'), content: c.content, dir: dir });
       });
     } else {
       last.content = (last.content ? last.content + '\n' : '') + txt.trim();
+      last.dir = last.dir || dir;
     }
 
     a.chapters = chs;
@@ -1906,8 +2233,79 @@ async function handleContinue(dirArg) {
     if(hasMarker) setTimeout(()=>gotoChapterIdx(jumpTo), 60);
     toast(hasMarker ? ('已续写 ' + parsed.length + ' 章') : '续写成功');
   } catch(e) {
+    removeStreamBox();
+    btns.forEach(b => { b.disabled = false; });
+    if(cbtn) cbtn.textContent = '续写下一章';
     alert('❌ 续写失败：\n' + e.message);
-    btn.disabled = false; btn.textContent = '立即续写';
+  }
+}
+
+/* 重新生成当前这一章（可带新指令，也可沿用上次的指令） */
+async function regenerateChapter(){
+  const a = state.shelf.find(x => x.id === currentArticleId);
+  if(!a) return;
+  const chs = ensureChapters(a);
+  if(!chs.length) return;
+  const idx = Math.max(0, Math.min(curChapterIdx, chs.length - 1));
+  const cur = chs[idx];
+  const inputEl = $('#readerContInput');
+  const typed = (inputEl ? inputEl.value : '').trim();
+  const dir = typed || cur.dir || '';
+  const cn = '第' + cnNum(idx + 1) + '章';
+  let msg = '用' + (typed ? '「' + typed + '」' : (dir ? '「' + dir + '」' : '原有走向')) + '重写 ' + (cur.title || cn) + '？';
+  if(!typed && !dir) msg += '\n（没有指令，会顺着上下文重写）';
+  if(idx < chs.length - 1) msg += '\n\n后面还有 ' + (chs.length - 1 - idx) + ' 章，重写不会动它们，但衔接可能对不上。';
+
+  // 记进指令记录
+  const label = typed || dir || '（重写本章）';
+  a.history = (a.history || []).filter(hh => hh && hh.dir);
+  const lastRec = a.history[a.history.length - 1];
+  if(!lastRec || lastRec.dir !== label) a.history.push({ dir: label, time: Date.now() });
+  a.history = a.history.slice(-5);
+  save();
+
+  if(!confirm(msg)) return;
+
+  const btns = Array.from(document.querySelectorAll('.cont-btns .btn'));
+  btns.forEach(b => { b.disabled = true; });
+  const rbtn = btns[1];
+  if(rbtn) rbtn.textContent = '重写中…';
+
+  try{
+    let ctx = '';
+    if(idx > 0){
+      const prev = chs.slice(Math.max(0, idx - 2), idx).map(c => (c.title ? c.title + '\n' : '') + (c.content || '')).join('\n\n');
+      ctx += '【前文（供衔接）】\n' + prev + '\n\n';
+    }
+    let p = ctx;
+    p += '【需要重写的这一章（原稿）】\n' + (cur.title ? cur.title + '\n' : '') + (cur.content || '') + '\n\n';
+    p += dir ? ('重写方向：' + dir + '\n') : '重写要求：保持原剧情走向，换一种写法把这一章重写得更完整、更有画面感。\n';
+    p += '格式要求：只输出这一章，第一行单独写章节标题（沿用「第X章 标题」的形式），下一行开始写正文；不要输出解释、总结，也不要写下一章。';
+
+    ensureStreamBox();
+    updateStreamBox('');
+    const txt = await callAIStream([{role:'system', content: getSysPrompt([])}, {role:'user', content: p}], (d, full)=>updateStreamBox(full));
+    removeStreamBox();
+
+    const parsed = splitChapters(txt);
+    const one = parsed[0] || { title:'', content: txt };
+    chs[idx] = {
+      title: one.title || cur.title || cn,
+      content: (one.content || txt).trim(),
+      dir: dir || cur.dir || ''
+    };
+    a.chapters = chs;
+    a.content = joinChapters(chs);
+    save(); renderShelf();
+    if($('#historyPanel') && $('#historyPanel').classList.contains('show')) renderHistoryPanel();
+    openReader(a.id);
+    setTimeout(()=>gotoChapterIdx(idx), 60);
+    toast('已重写 ' + (chs[idx].title || cn));
+  }catch(e){
+    removeStreamBox();
+    btns.forEach(b => { b.disabled = false; });
+    if(rbtn) rbtn.textContent = '重新生成这章';
+    alert('❌ 重写失败：\n' + e.message);
   }
 }
 
@@ -2081,13 +2479,20 @@ function init(){
   // 阅读器设置事件
   $('#readerBackBtn').onclick = closeReader;
   $('#readerSettingBtn').onclick = openReaderSettings;
-  $('#readerHistoryBtn').onclick = () => { renderHistoryPanel(); $('#historyPanel').classList.add('show'); };
+  const _hbtn = $('#readerHistoryBtn');
+  if(_hbtn) _hbtn.onclick = () => { renderHistoryPanel(); $('#historyPanel').classList.add('show'); };
   const expBtn = $('#readerExportBtn');
   if(expBtn) expBtn.onclick = () => { $('#exportPanel').classList.add('show'); };
   const uInp = $('#updateUrl');
   if(uInp){
     uInp.value = state.updateUrl || '';
     uInp.oninput = e => { state.updateUrl = e.target.value.trim(); save(); };
+  }
+  const stg = $('#streamToggle');
+  if(stg){
+    const paint = () => { stg.setAttribute('aria-checked', state.streaming === false ? 'false' : 'true'); };
+    paint();
+    stg.onclick = () => { state.streaming = !(state.streaming !== false); save(); paint(); toast(state.streaming ? '已开启流式输出' : '已关闭流式输出（整段返回）'); };
   }
   if($('#curVersion')) $('#curVersion').textContent = APP_VERSION;
   const uSt = $('#updateStatus');
