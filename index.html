@@ -203,12 +203,12 @@ svg{display:block}
   stroke-dasharray:var(--len,900);stroke-dashoffset:var(--len,900);
   animation:inkFlow var(--dur,4s) cubic-bezier(.18,.6,.28,1) 2.25s forwards;
 }
-#inkIntro .mountain-scene .old-trunk{stroke-width:4.1;opacity:.43;filter:url(#inkEdge)}
-#inkIntro .mountain-scene .old-branch{stroke-width:2.25;opacity:.35;filter:url(#inkEdge)}
-#inkIntro .mountain-scene .fine-branch{stroke-width:1.05;opacity:.29;filter:url(#inkEdge)}
+#inkIntro .mountain-scene .old-trunk{stroke-width:13;opacity:.72;filter:url(#inkEdge)}
+#inkIntro .mountain-scene .old-branch{stroke-width:5.4;opacity:.58;filter:url(#inkEdge)}
+#inkIntro .mountain-scene .fine-branch{stroke-width:2.1;opacity:.43;filter:url(#inkEdge)}
 #inkIntro .mountain-scene .distant-ink{fill:none;stroke:#777771;stroke-linecap:round;stroke-linejoin:round;opacity:.16}
-#inkIntro .mountain-scene .figure{fill:#555550;opacity:.48}
-#inkIntro .mountain-scene .figure-line{fill:none;stroke:#555550;stroke-width:2;stroke-linecap:round;opacity:.42}
+#inkIntro .mountain-scene .figure{fill:#4c4c47;opacity:.58}
+#inkIntro .mountain-scene .figure-line{fill:none;stroke:#4c4c47;stroke-width:1.5;stroke-linecap:round;opacity:.52}
 #inkIntro .snow{
   position:absolute;inset:-5% 0 0;z-index:6;pointer-events:none;overflow:hidden;
   opacity:0;animation:snowAppear 1.3s ease 2.45s forwards;
@@ -321,39 +321,85 @@ svg{display:block}
       <path d="M30 1190 Q210 1158 410 1188 T930 1176" stroke-width="1.5"/>
     </g>
 
-    <!-- 中景古树：整体缩小并移至画面右侧，枝势舒展，不再切满屏幕 -->
-    <g>
-      <path class="ink old-trunk" style="--len:680;--dur:4.1s" d="M674 1190 C665 1125 675 1060 682 1000 C690 938 677 885 695 830 C712 778 746 737 752 686 C759 635 740 592 754 548 C765 510 790 481 807 450"/>
-      <path class="ink old-branch" style="--len:390;--dur:3.7s" d="M696 842 C646 819 607 785 582 741 C558 700 548 661 544 621"/>
-      <path class="ink old-branch" style="--len:410;--dur:3.8s" d="M751 690 C802 671 843 640 875 600 C894 576 910 548 920 519"/>
-      <path class="ink old-branch" style="--len:350;--dur:3.6s" d="M754 550 C710 526 682 494 665 454 C651 421 646 386 651 354"/>
-      <path class="ink old-branch" style="--len:310;--dur:3.5s" d="M806 452 C844 431 873 402 895 365"/>
-      <path class="ink old-branch" style="--len:320;--dur:3.5s" d="M682 1000 C632 982 589 953 558 914 C536 886 520 856 510 825"/>
-      <path class="ink old-branch" style="--len:330;--dur:3.5s" d="M682 1000 C731 978 774 949 809 912 C831 887 850 858 862 828"/>
-      <path class="ink fine-branch" style="--len:230;--dur:3.1s" d="M582 741 C545 730 511 707 486 676 C467 652 454 627 446 598"/>
-      <path class="ink fine-branch" style="--len:220;--dur:3s" d="M582 741 C592 705 587 670 570 640 C557 617 539 597 518 581"/>
-      <path class="ink fine-branch" style="--len:245;--dur:3.1s" d="M875 600 C909 598 940 585 968 562 M875 600 C869 568 876 538 895 512"/>
-      <path class="ink fine-branch" style="--len:220;--dur:3s" d="M665 454 C632 436 608 410 593 378 M665 454 C685 422 692 390 685 357"/>
-      <path class="ink fine-branch" style="--len:210;--dur:2.9s" d="M895 365 C889 337 895 310 911 285 M895 365 C924 348 946 326 961 300"/>
-      <path class="ink fine-branch" style="--len:230;--dur:3s" d="M558 914 C525 908 494 890 470 866 M558 914 C558 884 549 858 531 837"/>
-      <path class="ink fine-branch" style="--len:220;--dur:3s" d="M809 912 C845 905 875 885 898 858 M809 912 C818 882 815 855 801 832"/>
+    <!-- 夏日古树：粗壮主干先立住，再向四周伸展；枝叶浓淡相间，保留水墨留白 -->
+    <g class="summer-tree">
+      <!-- 树冠先以淡墨团染出体积，叶簇不做整齐圆球，边缘参差、虚实交错 -->
+      <g class="canopy-wash" filter="url(#washBlur)" fill="#55554f">
+        <path opacity=".105" d="M420 520 Q390 435 470 375 Q500 300 590 325 Q650 250 720 310 Q790 255 855 330 Q930 350 925 445 Q980 505 900 565 Q855 625 780 590 Q700 650 625 590 Q540 630 485 575 Q420 580 420 520Z"/>
+        <path opacity=".075" d="M485 390 Q520 300 610 300 Q690 245 760 315 Q840 290 900 390 Q920 475 835 515 Q770 565 700 510 Q620 560 555 500 Q475 485 485 390Z"/>
+        <path opacity=".065" d="M330 590 Q350 500 430 490 Q495 435 560 500 Q600 565 545 625 Q470 680 400 640Z"/>
+        <path opacity=".07" d="M720 585 Q770 500 850 515 Q940 490 975 580 Q990 655 900 680 Q810 700 750 650Z"/>
+      </g>
+
+      <!-- 主干：宽窄变化明显，根部厚重，向上分叉并自然收锋 -->
+      <path class="trunk-mass" d="M665 1220 C657 1150 662 1084 666 1025 C670 965 655 916 666 860 C676 808 697 762 704 716 C711 668 700 625 714 579 C727 536 754 502 770 466 C786 430 793 393 807 354 C814 335 824 318 837 301 C825 342 825 379 814 417 C803 458 778 492 766 531 C753 573 764 618 753 665 C742 718 721 761 714 809 C706 860 721 913 711 968 C702 1035 693 1100 700 1160 L704 1220Z" fill="#4d4d48" opacity=".76" filter="url(#inkEdge)"/>
+      <path d="M678 1200 C678 1110 683 1035 687 970 C690 905 681 852 698 795 C711 749 729 710 735 663 C741 617 731 582 749 538" fill="none" stroke="#292a26" stroke-width="7" opacity=".22" stroke-linecap="round" filter="url(#inkEdge)"/>
+      <!-- 粗枝：从主干上部发出，向左右伸展，粗细有变化 -->
+      <g class="ink old-branch" style="--len:520;--dur:3.9s">
+        <path d="M704 820 C644 792 600 748 565 694 C535 647 516 604 495 558"/>
+        <path d="M710 730 C766 704 814 665 849 615 C879 573 900 532 918 486"/>
+        <path d="M750 548 C696 522 656 482 632 432 C613 393 602 353 601 316"/>
+        <path d="M779 475 C827 449 862 410 887 365 C903 336 915 304 922 274"/>
+        <path d="M675 965 C615 941 565 906 525 858 C493 819 469 778 449 738"/>
+        <path d="M687 1000 C744 969 791 928 829 881 C860 843 885 803 902 759"/>
+      </g>
+      <!-- 次级枝条：有的直上，有的横逸，有的自然下垂 -->
+      <g class="ink old-branch" style="--len:330;--dur:3.6s">
+        <path d="M565 694 C520 685 480 660 451 625 C429 599 411 569 400 537"/>
+        <path d="M565 694 C579 649 572 608 550 570 C533 541 508 516 481 496"/>
+        <path d="M849 615 C892 611 929 591 958 561 C981 537 998 508 1008 480"/>
+        <path d="M849 615 C841 568 854 527 880 491 C900 462 925 440 951 421"/>
+        <path d="M632 432 C589 418 556 390 533 354 C515 326 503 296 498 267"/>
+        <path d="M632 432 C648 391 648 351 632 314 C619 284 599 258 578 237"/>
+        <path d="M887 365 C925 350 955 323 975 290 M887 365 C877 328 883 292 901 260"/>
+        <path d="M525 858 C483 851 445 829 414 797 C389 772 370 742 356 712"/>
+        <path d="M525 858 C530 818 519 782 496 750 C478 725 453 704 427 687"/>
+        <path d="M829 881 C871 872 907 850 936 818 C958 793 975 764 985 735"/>
+        <path d="M829 881 C835 840 827 804 806 772 C788 744 765 723 740 704"/>
+      </g>
+      <!-- 细枝：疏密错落，部分枝梢不着叶，留下枯笔般的空枝 -->
+      <g class="ink fine-branch" style="--len:220;--dur:3.1s">
+        <path d="M451 625 C423 616 400 596 382 570 M451 625 C450 594 439 568 419 546"/>
+        <path d="M550 570 C547 540 535 514 514 492 M550 570 C574 548 589 522 595 493"/>
+        <path d="M958 561 C987 554 1010 536 1028 513 M958 561 C957 529 967 502 987 480"/>
+        <path d="M880 491 C876 461 884 434 901 410 M880 491 C904 476 922 456 934 432"/>
+        <path d="M533 354 C505 342 483 322 469 297 M533 354 C535 325 526 300 509 279"/>
+        <path d="M632 314 C628 284 635 258 651 235 M632 314 C654 295 669 272 677 247"/>
+        <path d="M975 290 C1000 275 1017 253 1028 228 M975 290 C973 264 982 241 999 221"/>
+        <path d="M414 797 C386 786 364 766 348 741 M414 797 C414 769 405 746 389 726"/>
+        <path d="M496 750 C493 722 481 698 462 679 M496 750 C518 729 532 705 538 679"/>
+        <path d="M936 818 C964 806 986 785 1000 760 M936 818 C936 790 945 765 963 744"/>
+        <path d="M806 772 C801 743 788 720 768 701 M806 772 C829 752 843 728 849 701"/>
+      </g>
+
+      <!-- 墨叶：以不规则小簇点染，浓淡交叠；枝梢之间仍有透气的空隙 -->
+      <g class="leaf-wash" fill="#55554f" filter="url(#washBlur)">
+        <path opacity=".22" d="M360 520 Q375 480 416 474 Q445 444 480 466 Q520 450 543 482 Q570 514 535 540 Q506 566 468 548 Q425 568 394 548Z"/>
+        <path opacity=".25" d="M455 390 Q468 350 510 344 Q535 310 575 331 Q615 322 636 357 Q657 391 623 418 Q588 439 555 417 Q510 439 481 416Z"/>
+        <path opacity=".2" d="M585 292 Q603 253 643 255 Q673 225 710 250 Q751 246 768 282 Q784 320 748 343 Q710 361 681 339 Q636 357 606 330Z"/>
+        <path opacity=".24" d="M690 390 Q710 351 750 355 Q780 326 817 350 Q857 349 873 386 Q887 423 850 444 Q812 463 781 442 Q735 464 706 436Z"/>
+        <path opacity=".19" d="M820 500 Q840 463 879 467 Q911 440 946 465 Q982 475 990 510 Q995 547 957 560 Q918 576 890 552 Q850 570 828 540Z"/>
+        <path opacity=".18" d="M335 700 Q354 665 391 667 Q420 640 455 662 Q486 680 477 713 Q463 745 426 743 Q390 762 361 737Z"/>
+        <path opacity=".2" d="M470 820 Q490 786 528 791 Q559 765 591 789 Q622 812 607 846 Q584 873 550 859 Q513 878 484 850Z"/>
+        <path opacity=".2" d="M780 760 Q802 724 841 730 Q874 703 910 728 Q941 755 922 789 Q897 817 862 801 Q824 821 795 793Z"/>
+      </g>
+      <g fill="#454540" opacity=".2">
+        <ellipse cx="405" cy="493" rx="8" ry="3" transform="rotate(-28 405 493)"/><ellipse cx="428" cy="480" rx="11" ry="3" transform="rotate(24 428 480)"/><ellipse cx="470" cy="485" rx="9" ry="3" transform="rotate(-35 470 485)"/>
+        <ellipse cx="515" cy="365" rx="10" ry="3" transform="rotate(-35 515 365)"/><ellipse cx="550" cy="345" rx="12" ry="3" transform="rotate(22 550 345)"/><ellipse cx="590" cy="374" rx="9" ry="3" transform="rotate(-18 590 374)"/>
+        <ellipse cx="650" cy="278" rx="10" ry="3" transform="rotate(-25 650 278)"/><ellipse cx="690" cy="267" rx="12" ry="3" transform="rotate(28 690 267)"/><ellipse cx="730" cy="292" rx="9" ry="3" transform="rotate(-20 730 292)"/>
+        <ellipse cx="770" cy="380" rx="11" ry="3" transform="rotate(-28 770 380)"/><ellipse cx="805" cy="368" rx="10" ry="3" transform="rotate(20 805 368)"/><ellipse cx="840" cy="402" rx="9" ry="3" transform="rotate(-22 840 402)"/>
+        <ellipse cx="880" cy="492" rx="10" ry="3" transform="rotate(-30 880 492)"/><ellipse cx="920" cy="505" rx="12" ry="3" transform="rotate(18 920 505)"/><ellipse cx="950" cy="530" rx="9" ry="3" transform="rotate(-24 950 530)"/>
+      </g>
     </g>
 
-    <!-- 树根淡入山雾，避免树干像一根突兀的黑色柱子 -->
-    <g fill="#5d5d57" opacity=".075" filter="url(#washBlur)">
-      <ellipse cx="678" cy="1190" rx="120" ry="38"/>
-      <ellipse cx="696" cy="842" rx="55" ry="22"/>
-    </g>
-
-    <!-- 雾中极小的人影：只作为远景尺度，不抢诗句与树的主体 -->
-    <g class="figure">
-      <circle cx="386" cy="1088" r="5.5"/>
-      <path d="M381 1095 Q386 1091 391 1096 L395 1120 Q387 1126 378 1120Z"/>
-      <path d="M382 1118 L378 1140 M390 1118 L394 1140" class="figure-line"/>
-      <path d="M380 1100 L369 1114 M391 1100 L401 1112" class="figure-line"/>
-    </g>
-    <g fill="none" stroke="#5d5d57" opacity=".16" stroke-width="2">
-      <path d="M365 1142 Q386 1138 407 1142"/>
+    <!-- 远景人物：用长衣、衣褶与步态构成克制的文人剪影，不用卡通小人 -->
+    <g class="figure" transform="translate(0 0)">
+      <ellipse cx="382" cy="1142" rx="16" ry="3" opacity=".12"/>
+      <circle cx="382" cy="1087" r="5.2"/>
+      <path d="M378 1094 Q382 1091 386 1095 L390 1110 Q395 1122 391 1130 Q382 1135 373 1129 Q371 1120 375 1110Z"/>
+      <path d="M377 1102 L369 1116 M387 1102 L395 1115" class="figure-line"/>
+      <path d="M378 1128 L373 1140 M386 1129 L391 1140" class="figure-line"/>
+      <path d="M375 1110 Q382 1115 390 1110" fill="none" stroke="#f4f3ee" stroke-width="1" opacity=".5"/>
     </g>
   </svg>
 
