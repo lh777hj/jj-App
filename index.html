@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v20-2026-12-11  长篇记忆簿（设定携带 + 章节摘要 + 未回收线索） -->
+<!-- build: v22-2026-12-11  每 4 章自动摘要开关 + 记忆簿手动选章重做摘要 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v20-2026-12-11">
+<meta name="app-version" content="v22-2026-12-11">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -572,6 +572,13 @@ html[data-theme="pop"] .header-title{font-weight:800}
 .memo-item .mt{font-size:13px;color:var(--text);margin-bottom:6px;}
 .memo-item textarea{width:100%;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);
   font-family:inherit;font-size:12.5px;line-height:1.6;padding:8px 10px;resize:vertical;min-height:56px;}
+.memo-pick-bar{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px;}
+.memo-mini{border:1px solid var(--border);background:transparent;color:var(--sub);font-family:inherit;font-size:11.5px;
+  padding:5px 10px;border-radius:14px;cursor:pointer;}
+.memo-mini-main{border-color:#8c2f2f;color:#8c2f2f;margin-left:auto;}
+.memo-pick-lb{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.memo-pick-lb input{width:15px;height:15px;accent-color:#8c2f2f;margin:0;}
+.memo-tag{font-size:10.5px;color:#a08b6b;border:1px solid rgba(160,139,107,.5);border-radius:9px;padding:1px 7px;margin-left:6px;}
 </style>
 </head>
 <body>
@@ -771,6 +778,13 @@ html[data-theme="pop"] .header-title{font-weight:800}
             </div>
             <button class="stream-toggle" id="streamToggle" type="button" role="switch" aria-checked="true"><span></span></button>
           </div>
+          <div class="stream-switch-row">
+            <div>
+              <div class="stream-switch-title">自动摘要（每 4 章）</div>
+              <div class="stream-switch-desc">每写完 4 章自动整理一次前情摘要，长篇更连贯。可关掉，改在记忆簿里手动选章摘要</div>
+            </div>
+            <button class="stream-toggle" id="autoMemoToggle" type="button" role="switch" aria-checked="true"><span></span></button>
+          </div>
         </div>
       </div>
 
@@ -903,15 +917,21 @@ html[data-theme="pop"] .header-title{font-weight:800}
     <span class="r-setting-label">记忆簿</span>
     <button class="hp-close" onclick="document.getElementById('memoSheet').classList.remove('show')">关闭</button>
   </div>
-  <p class="hp-tip">续写时会把「设定 + 前情摘要 + 最近一章全文」一起发给 AI。摘要会自动生成，也可以手改。</p>
+  <p class="hp-tip">续写时会把「设定 + 前情摘要 + 最近一章全文」一起发给 AI。自动摘要默认每 4 章做一次，也可以在这里勾选任意章节重做。</p>
   <div class="memo-body">
     <label class="field-label" style="margin-top:4px;">未回收的线索（可留空）</label>
     <textarea id="memoThreads" class="text-area" rows="3" placeholder="例如：那把没收的伞；父亲的身份还没揭；女主不知道哥哥已经回城"></textarea>
     <div class="memo-list-head"><span>章节摘要</span><span id="memoCount"></span></div>
+    <div class="memo-pick-bar">
+      <button class="memo-mini" onclick="pickMemo('none')">清空选择</button>
+      <button class="memo-mini" onclick="pickMemo('undone')">选未摘要</button>
+      <button class="memo-mini" onclick="pickMemo('all')">全选</button>
+      <button class="memo-mini memo-mini-main" onclick="summarizeSelected()">摘要所选章节</button>
+    </div>
     <div id="memoList" class="memo-list"></div>
   </div>
   <div class="btn-row" style="margin-top:14px;">
-    <button class="btn btn-outline" style="flex:1" onclick="fillMissingSummaries()">补齐缺失摘要</button>
+    <button class="btn btn-outline" style="flex:1" onclick="fillMissingSummaries()">摘要全部未完成</button>
     <button class="btn btn-primary" style="flex:1" onclick="saveMemo()">保存</button>
   </div>
 </div>
@@ -1711,7 +1731,7 @@ async function handleGenerate(tags) {
     save(); renderShelf();
     closeModal(); 
     toast('生成成功');
-    ensureSummaries(newArticle, true);
+    if(state.autoMemo !== false) ensureSummaries(newArticle, true);
     openReader(newArticle.id);
   } catch (e) {
     // 这里由于 callAI 的强化，会显示非常详细的原因
@@ -2062,7 +2082,7 @@ function renderMemoList(){
   if(cnt) cnt.textContent = done + ' / ' + chs.length + ' 章已有摘要';
   box.innerHTML = chs.map((c,i)=>`
     <div class="memo-item">
-      <div class="mt">${esc(chapLabel(c, i))}</div>
+      <div class="mt"><label class="memo-pick-lb"><input type="checkbox" class="memo-pick" data-i="${i}"><span>${esc(chapLabel(c, i))}</span></label>${c.summary?'':'<span class="memo-tag">未摘要</span>'}</div>
       <textarea data-i="${i}" placeholder="这一章发生了什么">${esc(c.summary || '')}</textarea>
     </div>`).join('');
 }
@@ -2077,12 +2097,31 @@ window.saveMemo = () => {
   renderMemoList();
   toast('已保存');
 };
+window.pickMemo = (mode) => {
+  document.querySelectorAll('#memoList .memo-pick').forEach(cb => {
+    const i = parseInt(cb.dataset.i, 10);
+    const c = (state.shelf.find(x => x.id === memoArticleId) || {}).chapters?.[i];
+    cb.checked = mode === 'all' ? true : (mode === 'undone' ? !(c && c.summary) : false);
+  });
+};
+window.summarizeSelected = async () => {
+  const a = state.shelf.find(x => x.id === memoArticleId); if(!a) return;
+  const ids = Array.from(document.querySelectorAll('#memoList .memo-pick')).filter(cb => cb.checked).map(cb => parseInt(cb.dataset.i, 10));
+  if(!ids.length) return toast('先勾选要摘要的章节');
+  a.threads = document.getElementById('memoThreads').value.trim();
+  if(a.chapters) ids.forEach(i => { if(a.chapters[i]) a.chapters[i].summary = ''; });
+  toast('正在摘要 ' + ids.length + ' 章…');
+  try{
+    await summarizeIdxs(a, ids, () => renderMemoList());
+    renderMemoList(); save(); toast('摘要完成');
+  }catch(e){ toast('摘要失败：' + (e.message || '')); }
+};
 window.fillMissingSummaries = async () => {
   const a = state.shelf.find(x => x.id === memoArticleId); if(!a) return;
   document.getElementById('memoThreads').value && (a.threads = document.getElementById('memoThreads').value.trim());
   toast('正在补摘要…');
   try{
-    await ensureSummaries(a, true);
+    await ensureSummaries(a, true, true);
     renderMemoList();
     toast('摘要已补齐');
   }catch(e){ toast('补摘要失败：' + (e.message || '')); }
@@ -2364,7 +2403,7 @@ function memoryDigest(a, chs, upto){
   if(list.length > cap) show = list.slice(0, 2).concat(list.slice(-(cap - 2)));
   return show.map(c => {
     const i = chs.indexOf(c);
-    const s = c.summary ? c.summary : '（未记录摘要）';
+    const s = c.summary ? c.summary : ((c.content || '').replace(/\s+/g,' ').slice(0, 60) + '…');
     return chapLabel(c, i) + '：' + s;
   }).join('\n');
 }
@@ -2376,36 +2415,51 @@ function chapLabel(c, i){
 function memoryThreads(a){
   return (a && a.threads ? String(a.threads).trim() : '');
 }
-async function ensureSummaries(a, silent){
+const MEMO_EVERY = 4;   // 每 4 章攒一批，一次请求
+async function summarizeIdxs(a, idxs, onProgress){
+  const chs = a.chapters || [];
+  idxs = idxs.filter(i => chs[i]);
+  for(let s = 0; s < idxs.length; s += MEMO_EVERY){
+    const part = idxs.slice(s, s + MEMO_EVERY);
+    const payload = part.map(i => '【' + chapLabel(chs[i], i) + '】\n' + (chs[i].content || '').slice(0, 1600)).join('\n\n');
+    const p = '请为下面每一章写一条 60-100 字的中文剧情摘要。只保留：关键人物、发生了什么、关系或立场的变化、留下的悬念。不要评价，不要抄原文长句，不要分点。\n' +
+              '输出格式严格为每行一条：编号|摘要，编号从 1 开始，与下面章节顺序一致。\n\n' + payload;
+    try{
+      const txt = await callAI([
+        { role:'system', content:'你是一位小说编辑，擅长把章节压缩成准确的剧情摘要。' },
+        { role:'user', content: p }
+      ]);
+      const map = {};
+      txt.split('\n').forEach(line => {
+        const m = line.match(/^\s*(\d+)\s*[|｜:：]\s*(.+)$/);
+        if(m) map[parseInt(m[1],10) - 1] = m[2].trim();
+      });
+      part.forEach((ci, j) => {
+        chs[ci].summary = map[j] || (chs[ci].content || '').replace(/\s+/g,' ').slice(0, 80);
+      });
+    }catch(e){
+      part.forEach(ci => {
+        if(!chs[ci].summary) chs[ci].summary = (chs[ci].content || '').replace(/\s+/g,' ').slice(0, 80);
+      });
+    }
+    a.chapters = chs; a.content = joinChapters(chs); save();
+    if(onProgress) onProgress();
+  }
+}
+async function ensureSummaries(a, silent, force){
   if(!a) return;
   const chs = a.chapters || [];
   const todo = [];
-  chs.forEach((c,i) => { if(!c.summary) todo.push({ c, i }); });
+  chs.forEach((c,i) => { if(!c.summary) todo.push(i); });
   if(!todo.length) return;
-  const payload = todo.slice(0, 12).map(x =>
-    '【' + chapLabel(x.c, x.i) + '】\n' + (x.c.content || '').slice(0, 1500)
-  ).join('\n\n');
-  const p = '请为下面每一章写一条 60-100 字的中文剧情摘要。只保留：关键人物、发生了什么、关系或立场的变化、留下的悬念。不要评价，不要抄原文长句，不要分点。\n' +
-            '输出格式严格为每行一条：编号|摘要\n\n' + payload;
-  try{
-    const txt = await callAI([
-      { role:'system', content:'你是一位小说编辑，擅长把章节压缩成准确的剧情摘要。' },
-      { role:'user', content: p }
-    ]);
-    const map = {};
-    txt.split('\n').forEach(line => {
-      const m = line.match(/^\s*(\d+)\s*[|｜:：]\s*(.+)$/);
-      if(m) map[parseInt(m[1],10) - 1] = m[2].trim();
-    });
-    todo.forEach(x => {
-      x.c.summary = map[x.i] || (x.c.content || '').replace(/\s+/g,' ').slice(0, 80);
-    });
-  }catch(e){
-    todo.forEach(x => {
-      if(!x.c.summary) x.c.summary = (x.c.content || '').replace(/\s+/g,' ').slice(0, 80);
-    });
+  // 自动模式：攒够 MEMO_EVERY 章才做一次，且只做整批，零头留给下一次
+  let list = todo;
+  if(!force){
+    const whole = Math.floor(todo.length / MEMO_EVERY) * MEMO_EVERY;
+    if(whole < MEMO_EVERY) return;
+    list = todo.slice(0, whole);
   }
-  a.chapters = chs;
+  await summarizeIdxs(a, list);
   a.content = joinChapters(chs);
   save();
   if(!silent) toast('记忆簿已更新');
@@ -2470,7 +2524,7 @@ async function handleContinue(dirArg) {
     openReader(a.id);
     if(hasMarker) setTimeout(()=>gotoChapterIdx(jumpTo), 60);
     toast(hasMarker ? ('已续写 ' + parsed.length + ' 章') : '续写成功');
-    ensureSummaries(a, true);
+    if(state.autoMemo !== false) ensureSummaries(a, true);
   } catch(e) {
     removeStreamBox();
     btns.forEach(b => { b.disabled = false; });
@@ -2543,7 +2597,7 @@ async function regenerateChapter(){
     openReader(a.id);
     setTimeout(()=>gotoChapterIdx(idx), 60);
     toast('已重写 ' + (chs[idx].title || cn));
-    ensureSummaries(a, true);
+    if(state.autoMemo !== false) ensureSummaries(a, true);
   }catch(e){
     removeStreamBox();
     btns.forEach(b => { b.disabled = false; });
@@ -2750,6 +2804,13 @@ function init(){
     const paint = () => { stg.setAttribute('aria-checked', state.streaming === false ? 'false' : 'true'); };
     paint();
     stg.onclick = () => { state.streaming = !(state.streaming !== false); save(); paint(); toast(state.streaming ? '已开启流式输出' : '已关闭流式输出（整段返回）'); };
+  }
+  const amt = $('#autoMemoToggle');
+  if(amt){
+    const paint2 = () => { amt.setAttribute('aria-checked', state.autoMemo === false ? 'false' : 'true'); };
+    paint2();
+    amt.onclick = () => { state.autoMemo = !(state.autoMemo !== false); save(); paint2();
+      toast(state.autoMemo ? '已开启自动摘要（每 4 章）' : '已关闭自动摘要，可在记忆簿手动选章'); };
   }
   if($('#curVersion')) $('#curVersion').textContent = APP_VERSION;
   const uSt = $('#updateStatus');
