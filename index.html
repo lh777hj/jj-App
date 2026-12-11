@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v17-2026-12-11  单章阅读模式 + 阅读设置持久化 + 流式可开关 + 三按钮 + 备份 + 目录 + 导出 -->
+<!-- build: v19-2026-12-11  导出只留详情页 + 翻页吸附 + 底部目录抽屉 + 单章模式 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v17-2026-12-11">
+<meta name="app-version" content="v19-2026-12-11">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -146,7 +146,7 @@ svg{display:block}
 .chap-chip.active{opacity:1;font-weight:600}
 .chap-btn{font-size:12.5px;padding:6px 10px;border-radius:8px;color:inherit;opacity:.72}
 .chap-btn:disabled{opacity:.25}
-.chap-indicator{font-size:11.5px;letter-spacing:.08em;opacity:.55}
+.chap-indicator{font-size:11.5px;letter-spacing:.08em;opacity:.62;border-bottom:1px dashed currentColor;padding-bottom:1px}
 
 /* 阅读器设置面板 */
 .reader-settings-panel{position:absolute;bottom:0;left:0;right:0;background:var(--bg);border-radius:20px 20px 0 0;padding:20px;z-index:1001;transform:translateY(100%);transition:transform .3s;box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
@@ -537,6 +537,32 @@ html[data-theme="pop"] .header-title{font-weight:800}
 .stream-toggle span{position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;}
 .stream-toggle[aria-checked="true"]{background:#8c2f2f;border-color:#8c2f2f;}
 .stream-toggle[aria-checked="true"] span{transform:translateX(19px);}
+
+.export-sheet{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:var(--bg);color:var(--text);border-top:1px solid var(--border);}
+.chap-indicator{background:none;border:0;padding:6px 8px;cursor:pointer;font-family:inherit}
+.chap-indicator:active{opacity:.9}
+/* 章节目录抽屉 */
+.cs-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cs-list{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:10px;}
+.cs-item{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px;color:var(--text);}
+.cs-item.active{font-weight:600;}
+.cs-item.active::before{content:'●';font-size:8px;color:#8c2f2f;}
+.cs-idx{font-size:11px;color:var(--sub);min-width:22px;}
+.cs-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* 左右翻页：按屏分栏，翻一屏停一屏 */
+.reader-content.mode-page{
+  column-width:calc(100vw - 48px);
+  column-gap:48px;
+  column-fill:auto;
+  height:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:16px 24px;
+  scroll-behavior:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.reader-content.mode-page .chapter{break-inside:auto;}
+.reader-content.mode-page .chapter+.chapter{break-before:column;}
 </style>
 </head>
 <body>
@@ -856,12 +882,23 @@ html[data-theme="pop"] .header-title{font-weight:800}
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
     <div class="reader-title" id="detailTitle">作品详情</div>
-    <button class="icon-btn" id="detailExportBtn" title="导出">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M4 20h16"></path></svg>
-    </button>
   </div>
   <div class="reader-content-wrap">
     <div class="reader-content" id="detailContent"></div>
+  </div>
+</div>
+
+  <!-- ====== 导出面板（全局） ====== -->
+<div class="reader-settings-panel export-sheet" id="exportPanel">
+  <div class="hp-head">
+    <span class="r-setting-label">导出这篇文章</span>
+    <button class="hp-close" onclick="document.getElementById('exportPanel').classList.remove('show')">关闭</button>
+  </div>
+  <p class="hp-tip">章节标题会保留。TXT 适合存到手机或发到聊天软件，Markdown 适合再拿去别处排版。</p>
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <button class="btn btn-primary btn-block" onclick="exportArticle('txt')">导出 TXT</button>
+    <button class="btn btn-outline btn-block" onclick="exportArticle('md')">导出 Markdown</button>
+    <button class="btn btn-outline btn-block" onclick="exportArticle('copy')">复制全文</button>
   </div>
 </div>
 
@@ -906,9 +943,6 @@ html[data-theme="pop"] .header-title{font-weight:800}
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
     <div class="reader-title" id="readerTitle">文章详情</div>
-    <button class="icon-btn" id="readerExportBtn" title="导出 / 复制">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M4 20h16"></path></svg>
-    </button>
     <button class="icon-btn" id="readerSettingBtn">Aa</button>
   </div>
   <div class="reader-content-wrap">
@@ -916,8 +950,17 @@ html[data-theme="pop"] .header-title{font-weight:800}
   </div>
   <div class="reader-footer">
     <button class="chap-btn" id="chapPrev" onclick="gotoChapter(-1)">‹ 上一章</button>
-    <span class="chap-indicator" id="chapIndicator">第 1 章 / 共 1 章</span>
+    <button class="chap-indicator" id="chapIndicator" onclick="openChapSheet()">第 1 章 / 共 1 章 <span style="opacity:.7">▾</span></button>
     <button class="chap-btn" id="chapNext" onclick="gotoChapter(1)">下一章 ›</button>
+  </div>
+
+  <!-- 章节目录抽屉 -->
+  <div class="reader-settings-panel" id="chapSheet">
+    <div class="cs-head">
+      <span class="r-setting-label">目录</span>
+      <button class="hp-close" onclick="closeChapSheet()">关闭</button>
+    </div>
+    <div class="cs-list" id="chapSheetList"></div>
   </div>
 
   <!-- 续写指令记录面板 -->
@@ -931,19 +974,6 @@ html[data-theme="pop"] .header-title{font-weight:800}
   </div>
 
   <!-- 导出面板 -->
-  <div class="reader-settings-panel" id="exportPanel">
-    <div class="hp-head">
-      <span class="r-setting-label">导出这篇文章</span>
-      <button class="hp-close" onclick="document.getElementById('exportPanel').classList.remove('show')">关闭</button>
-    </div>
-    <p class="hp-tip">章节标题会保留。TXT 适合存到手机或发到聊天软件，Markdown 适合再拿去别处排版。</p>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <button class="btn btn-primary btn-block" onclick="exportArticle('txt')">导出 TXT</button>
-      <button class="btn btn-outline btn-block" onclick="exportArticle('md')">导出 Markdown</button>
-      <button class="btn btn-outline btn-block" onclick="exportArticle('copy')">复制全文</button>
-    </div>
-  </div>
-
   <!-- 阅读器设置面板 -->
   <div class="reader-settings-panel" id="readerSettingsPanel">
     <div class="r-setting-row">
@@ -1708,9 +1738,8 @@ window.openChapterAt = (id, i) => {
 };
 window.detailExport = () => {
   const id = detailArticleId; if(!id) return;
-  document.getElementById('detailOverlay').classList.remove('show');
-  openReader(id);
-  setTimeout(()=>{ document.getElementById('exportPanel').classList.add('show'); }, 160);
+  exportTargetId = id;
+  document.getElementById('exportPanel').classList.add('show');
 };
 window.detailRename = (e) => {
   const a = state.shelf.find(x => x.id === detailArticleId); if(!a) return;
@@ -1719,8 +1748,7 @@ window.detailRename = (e) => {
 document.addEventListener('DOMContentLoaded', function(){
   const back = document.getElementById('detailBackBtn');
   if(back) back.onclick = () => document.getElementById('detailOverlay').classList.remove('show');
-  const ex = document.getElementById('detailExportBtn');
-  if(ex) ex.onclick = () => window.detailExport();
+
 });
 
 /* ================= 整库备份 / 恢复 ================= */
@@ -1907,11 +1935,6 @@ function openReader(id) {
   $('#readerTitle').textContent = a.title;
 
   let html = '';
-  if(chs.length > 1){
-    html += '<div class="chap-toc">' + chs.map((c,i)=>
-      `<button class="chap-chip${i===0?' active':''}" id="chip-${i}" onclick="gotoChapterIdx(${i})">${esc(c.title || ('第'+cnNum(i+1)+'章'))}</button>`
-    ).join('') + '</div>';
-  }
   chs.forEach((c,i)=>{
     html += `<section class="chapter" id="chap-${i}">`;
     if(c.title) html += `<h2 class="chapter-title">${esc(c.title)}</h2>`;
@@ -1935,6 +1958,8 @@ function openReader(id) {
 
   $('#readerOverlay').classList.add('show');
   $('#readerContent').scrollTop = 0;
+  $('#readerContent').scrollLeft = 0;
+  pageAnchor = 0;
   applySingleChapter();
   $('#readerSettingsPanel').classList.remove('show');
   const hpEl = $('#historyPanel'); if(hpEl) hpEl.classList.remove('show');
@@ -1944,6 +1969,20 @@ function openReader(id) {
   rc.onscroll = () => {
     if(!readerChapters.length) return;
     if(readerSettings.mode === 'single') return;
+    if(readerSettings.mode === 'page'){
+      const step = rc.clientWidth || 1;
+      // 甩太狠时只放行一页，避免一下跳好几页
+      if(Math.abs(rc.scrollLeft - pageAnchor) > step * 1.25){
+        const maxIdx = Math.max(0, Math.round(rc.scrollWidth / step) - 1);
+        const dir = rc.scrollLeft > pageAnchor ? 1 : -1;
+        const idx = Math.max(0, Math.min(maxIdx, Math.round(pageAnchor / step) + dir));
+        pageAnchor = idx * step;
+        rc.scrollTo({ left: pageAnchor, behavior: 'auto' });
+      }
+      clearTimeout(pageSnapTimer);
+      pageSnapTimer = setTimeout(snapPage, 180);
+      return;
+    }
     if(Date.now() < chapScrollLock) return;
     const top = rc.getBoundingClientRect().top;
     let idx = 0;
@@ -1958,11 +1997,12 @@ function openReader(id) {
 function updateChapNav(){
   const n = readerChapters.length || 1;
   const ind = $('#chapIndicator');
-  if(ind) ind.textContent = `第 ${curChapterIdx+1} 章 / 共 ${n} 章`;
+  if(ind) ind.innerHTML = `第 ${curChapterIdx+1} 章 / 共 ${n} 章 <span style="opacity:.65">▾</span>`;
   const p = $('#chapPrev'), x = $('#chapNext');
   if(p) p.disabled = curChapterIdx <= 0;
   if(x) x.disabled = curChapterIdx >= n-1;
-  document.querySelectorAll('.chap-chip').forEach((el,i)=>el.classList.toggle('active', i===curChapterIdx));
+  const csl = document.querySelectorAll('#chapSheetList .cs-item');
+  csl.forEach((el,i)=>el.classList.toggle('active', i===curChapterIdx));
 }
 function applySingleChapter(){
   const rc = $('#readerContent'); if(!rc) return;
@@ -1972,6 +2012,36 @@ function applySingleChapter(){
   });
   const ap = rc.querySelector('.reader-append');
   if(ap) ap.classList.toggle('single-show', !single || curChapterIdx === readerChapters.length - 1);
+}
+function renderChapSheet(){
+  const box = document.getElementById('chapSheetList'); if(!box) return;
+  box.innerHTML = readerChapters.map((c,i)=>
+    `<div class="cs-item${i===curChapterIdx?' active':''}" onclick="pickChapter(${i})">
+       <span class="cs-idx">${String(i+1).padStart(2,'0')}</span>
+       <span class="cs-title">${esc(c.title || ('第' + cnNum(i+1) + '章'))}</span>
+     </div>`).join('');
+}
+window.openChapSheet = () => {
+  renderChapSheet();
+  const el = document.getElementById('chapSheet');
+  if(el) el.classList.add('show');
+  const cur = document.querySelector('#chapSheetList .cs-item.active');
+  if(cur) setTimeout(()=>{ cur.scrollIntoView({block:'center'}); }, 60);
+};
+window.closeChapSheet = () => {
+  const el = document.getElementById('chapSheet');
+  if(el) el.classList.remove('show');
+};
+window.pickChapter = (i) => { closeChapSheet(); gotoChapterIdx(i); };
+
+let pageSnapTimer = null;
+let pageAnchor = 0;
+function snapPage(){
+  const rc = $('#readerContent');
+  const step = rc.clientWidth; if(!step) return;
+  const target = Math.round(rc.scrollLeft / step) * step;
+  if(Math.abs(rc.scrollLeft - target) > 3) rc.scrollTo({ left: target, behavior: 'smooth' });
+  pageAnchor = target;
 }
 window.gotoChapterIdx = (i) => {
   const el = document.getElementById('chap-'+i); if(!el) return;
@@ -1983,6 +2053,11 @@ window.gotoChapterIdx = (i) => {
     return;
   }
   applySingleChapter();
+  if(readerSettings.mode === 'page'){
+    try{ el.scrollIntoView({ block: 'nearest', inline: 'start' }); }catch(e){}
+    setTimeout(snapPage, 80);
+    return;
+  }
   $('#readerContent').scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
 };
 window.gotoChapter = (d) => {
@@ -2097,11 +2172,13 @@ function copyPlain(text){
     }catch(e){ rej(e); }
   });
 }
+let exportTargetId = null;
 window.exportArticle = (mode) => {
-  const a = state.shelf.find(x => x.id === currentArticleId);
+  const a = state.shelf.find(x => x.id === (exportTargetId || currentArticleId));
   if(!a){ toast('没有打开的文章'); return; }
   const text = articleToText(a, mode === 'md' ? 'md' : 'txt');
   const panel = document.getElementById('exportPanel'); if(panel) panel.classList.remove('show');
+  exportTargetId = null;
   if(mode === 'copy'){
     copyPlain(text).then(()=>toast('已复制全文，可直接粘贴'), ()=>toast('复制失败，请改用导出文件'));
     return;
@@ -2518,8 +2595,7 @@ function init(){
   $('#readerSettingBtn').onclick = openReaderSettings;
   const _hbtn = $('#readerHistoryBtn');
   if(_hbtn) _hbtn.onclick = () => { renderHistoryPanel(); $('#historyPanel').classList.add('show'); };
-  const expBtn = $('#readerExportBtn');
-  if(expBtn) expBtn.onclick = () => { $('#exportPanel').classList.add('show'); };
+
   const uInp = $('#updateUrl');
   if(uInp){
     uInp.value = state.updateUrl || '';
@@ -2580,7 +2656,10 @@ function init(){
       readerSettings.mode = b.dataset.mode;
       $('#readerContent').className = 'reader-content mode-' + readerSettings.mode;
       applySingleChapter();
+      $('#readerContent').scrollLeft = 0;
+      pageAnchor = 0;
       if(readerSettings.mode === 'single') $('#readerContent').scrollTo({ top: 0, behavior: 'auto' });
+      if(readerSettings.mode === 'page') setTimeout(snapPage, 60);
       saveReaderSettings();
     };
   });
