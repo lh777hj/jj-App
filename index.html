@@ -164,23 +164,23 @@ svg{display:block}
 /* =========== 白水鉴心·雾山雪树开屏 =========== */
 #inkIntro{
   position:fixed;inset:0;z-index:10000;overflow:hidden;
-  background:linear-gradient(180deg,#f8f8f6 0%,#f1f1ee 45%,#e6e6e2 100%);
+  background:linear-gradient(180deg,#faf9f5 0%,#f3f2ed 48%,#e9e8e2 100%);
   color:#292929;opacity:1;visibility:visible;
   transition:opacity 1.35s ease,visibility 1.35s ease;isolation:isolate;
 }
 #inkIntro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
 #inkIntro .paper-grain{
-  position:absolute;inset:0;opacity:.16;pointer-events:none;z-index:1;
+  position:absolute;inset:0;opacity:.105;pointer-events:none;z-index:1;
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E");
   mix-blend-mode:multiply;
 }
 #inkIntro .fog{
   position:absolute;inset:-8%;z-index:2;pointer-events:none;
   background:
-    radial-gradient(ellipse at 17% 60%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.3) 23%,transparent 43%),
-    radial-gradient(ellipse at 78% 48%,rgba(255,255,255,.9) 0%,rgba(255,255,255,.3) 25%,transparent 48%),
-    radial-gradient(ellipse at 48% 82%,rgba(255,255,255,.85),transparent 38%);
-  filter:blur(24px);animation:fogBreath 12s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 18% 57%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.48) 25%,transparent 48%),
+    radial-gradient(ellipse at 82% 55%,rgba(255,255,255,.92) 0%,rgba(255,255,255,.42) 27%,transparent 50%),
+    radial-gradient(ellipse at 50% 83%,rgba(255,255,255,.96) 0%,rgba(255,255,255,.52) 22%,transparent 46%);
+  filter:blur(31px);animation:fogBreath 16s ease-in-out infinite alternate;
 }
 #inkIntro .tear{
   position:absolute;z-index:8;left:50%;top:14%;width:14px;height:22px;
@@ -199,13 +199,16 @@ svg{display:block}
 }
 #inkIntro .mountain-scene .wash{filter:url(#washBlur)}
 #inkIntro .mountain-scene .ink{
-  fill:none;stroke:#30302f;stroke-linecap:round;stroke-linejoin:round;
+  fill:none;stroke:#454541;stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:var(--len,900);stroke-dashoffset:var(--len,900);
   animation:inkFlow var(--dur,4s) cubic-bezier(.18,.6,.28,1) 2.25s forwards;
 }
-#inkIntro .mountain-scene .old-trunk{stroke-width:8;opacity:.68;filter:url(#inkEdge)}
-#inkIntro .mountain-scene .old-branch{stroke-width:4.2;opacity:.56;filter:url(#inkEdge)}
-#inkIntro .mountain-scene .fine-branch{stroke-width:2.1;opacity:.42;filter:url(#inkEdge)}
+#inkIntro .mountain-scene .old-trunk{stroke-width:4.1;opacity:.43;filter:url(#inkEdge)}
+#inkIntro .mountain-scene .old-branch{stroke-width:2.25;opacity:.35;filter:url(#inkEdge)}
+#inkIntro .mountain-scene .fine-branch{stroke-width:1.05;opacity:.29;filter:url(#inkEdge)}
+#inkIntro .mountain-scene .distant-ink{fill:none;stroke:#777771;stroke-linecap:round;stroke-linejoin:round;opacity:.16}
+#inkIntro .mountain-scene .figure{fill:#555550;opacity:.48}
+#inkIntro .mountain-scene .figure-line{fill:none;stroke:#555550;stroke-width:2;stroke-linecap:round;opacity:.42}
 #inkIntro .snow{
   position:absolute;inset:-5% 0 0;z-index:6;pointer-events:none;overflow:hidden;
   opacity:0;animation:snowAppear 1.3s ease 2.45s forwards;
@@ -217,9 +220,9 @@ svg{display:block}
   animation:snowDrift var(--t) linear var(--d) infinite;
 }
 #inkIntro .poem{
-  position:absolute;z-index:9;left:8%;right:7%;bottom:13%;
-  color:rgba(43,43,42,.76);font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;
-  font-weight:400;letter-spacing:.22em;text-shadow:0 1px 14px rgba(255,255,255,.95);
+  position:absolute;z-index:9;left:9%;right:7%;bottom:12.5%;
+  color:rgba(55,55,51,.72);font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;
+  font-weight:400;letter-spacing:.2em;text-shadow:0 1px 18px rgba(255,255,255,.98);
 }
 #inkIntro .poem-line{
   display:block;width:max-content;max-width:100%;font-size:clamp(17px,4vw,24px);
@@ -234,8 +237,8 @@ svg{display:block}
   animation:poemInk 2s ease 6.45s forwards;
 }
 #inkIntro .seal{
-  position:absolute;z-index:9;right:7%;bottom:5%;
-  font:10px/1.55 serif;letter-spacing:.24em;color:rgba(45,45,45,.36);
+  position:absolute;z-index:9;right:8%;bottom:5.5%;
+  font:10px/1.55 serif;letter-spacing:.24em;color:rgba(65,65,59,.32);
   writing-mode:vertical-rl;opacity:0;animation:poemInk 1.5s ease 7.15s forwards;
 }
 #inkIntro .intro-skip{
@@ -261,7 +264,7 @@ svg{display:block}
   #inkIntro .poem{left:7%;bottom:14%}
   #inkIntro .poem-line{font-size:clamp(16px,4.15vw,21px);letter-spacing:.15em}
   #inkIntro .poem-line:last-child{margin-left:20%;margin-top:12px}
-  #inkIntro .mountain-scene{transform:scale(1.06);transform-origin:center}
+  #inkIntro .mountain-scene{transform:scale(1);transform-origin:center}
 }
 @media(prefers-reduced-motion:reduce){
   #inkIntro *,#inkIntro::before,#inkIntro::after{animation-duration:.01ms!important;animation-delay:0ms!important}
@@ -281,54 +284,76 @@ svg{display:block}
 
   <svg class="mountain-scene" viewBox="0 0 900 1500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
-      <filter id="inkEdge" x="-30%" y="-30%" width="160%" height="160%">
-        <feTurbulence type="fractalNoise" baseFrequency=".012 .027" numOctaves="2" seed="9" result="grain"/>
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="11" result="rough"/>
-        <feGaussianBlur in="rough" stdDeviation="1.25"/>
+      <filter id="inkEdge" x="-35%" y="-35%" width="170%" height="170%">
+        <feTurbulence type="fractalNoise" baseFrequency=".014 .026" numOctaves="2" seed="13" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="5" result="rough"/>
+        <feGaussianBlur in="rough" stdDeviation=".75"/>
       </filter>
-      <filter id="washBlur"><feGaussianBlur stdDeviation="18"/></filter>
+      <filter id="washBlur"><feGaussianBlur stdDeviation="22"/></filter>
       <linearGradient id="mountWash" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#626260" stop-opacity=".12"/>
-        <stop offset="1" stop-color="#777773" stop-opacity=".015"/>
+        <stop offset="0" stop-color="#777771" stop-opacity=".105"/>
+        <stop offset="1" stop-color="#777771" stop-opacity=".012"/>
+      </linearGradient>
+      <linearGradient id="nearWash" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#777771" stop-opacity=".08"/>
+        <stop offset="1" stop-color="#777771" stop-opacity=".015"/>
       </linearGradient>
     </defs>
-    <!-- 远山以淡墨断续出现，不做完整轮廓 -->
+
+    <!-- 最远处的山：轮廓淡而断续，留出大面积天光 -->
     <g class="wash" fill="url(#mountWash)">
-      <path d="M-80 850 Q40 750 145 785 Q235 650 345 760 Q455 650 570 760 Q690 665 790 765 Q870 730 990 820 L990 1120 -80 1120Z"/>
-      <path d="M-80 1010 Q100 900 220 970 Q350 855 470 965 Q620 855 735 955 Q840 905 990 1000 L990 1220 -80 1220Z" opacity=".7"/>
+      <path d="M-90 770 Q35 690 125 733 Q205 642 286 710 Q370 625 465 716 Q560 641 650 710 Q758 630 850 714 Q925 680 1000 750 L1000 1010 L-90 1010Z"/>
+      <path d="M-80 900 Q70 820 170 872 Q270 786 365 865 Q475 790 570 864 Q690 790 790 865 Q900 820 990 895 L990 1110 L-80 1110Z" opacity=".72"/>
     </g>
-    <g fill="none" stroke="#696966" stroke-width="3" opacity=".12" filter="url(#washBlur)">
-      <path d="M-30 890 Q95 790 185 825 Q280 690 380 800"/>
-      <path d="M470 835 Q600 710 690 795 Q790 705 930 835"/>
+    <g class="distant-ink" stroke-width="2.4" filter="url(#washBlur)">
+      <path d="M-25 790 Q90 700 170 758 Q250 675 330 746"/>
+      <path d="M440 745 Q540 668 620 735 Q720 658 815 735"/>
+      <path d="M80 930 Q190 865 290 916 M560 910 Q700 850 835 910"/>
     </g>
-    <!-- 远处水岸与雾带 -->
-    <g fill="none" stroke="#666" opacity=".12">
-      <path d="M-30 1085 Q180 1050 350 1082 T930 1070" stroke-width="2"/>
-      <path d="M40 1160 Q230 1125 430 1150 T930 1140" stroke-width="1.5"/>
+
+    <!-- 山脚与水岸，横向雾带把远近景隔开 -->
+    <g fill="url(#nearWash)" class="wash">
+      <path d="M-80 1035 Q95 972 220 1028 Q355 965 490 1030 Q650 970 790 1028 Q900 990 1000 1040 L1000 1300 L-80 1300Z"/>
+      <path d="M-80 1160 Q80 1112 220 1150 Q390 1100 520 1150 Q700 1100 850 1150 L1000 1200 L1000 1400 L-80 1400Z" opacity=".65"/>
     </g>
-    <!-- 一株偏置的古树：树身有曲折、枯瘦、欹侧，枝势不对称 -->
+    <g fill="none" stroke="#777771" opacity=".13">
+      <path d="M-20 1080 Q160 1048 330 1080 T930 1070" stroke-width="2"/>
+      <path d="M30 1190 Q210 1158 410 1188 T930 1176" stroke-width="1.5"/>
+    </g>
+
+    <!-- 中景古树：整体缩小并移至画面右侧，枝势舒展，不再切满屏幕 -->
     <g>
-      <path class="ink old-trunk" style="--len:1200;--dur:4.1s" d="M245 1165 C238 1080 265 1005 286 930 C306 850 294 790 324 720 C351 655 385 615 398 545 C414 470 391 405 407 335 C420 275 457 232 478 180 C495 137 495 104 482 70"/>
-      <path class="ink old-branch" style="--len:780;--dur:3.7s" d="M319 740 C255 698 201 649 161 583 C127 528 108 477 91 420"/>
-      <path class="ink old-branch" style="--len:820;--dur:3.8s" d="M398 548 C472 512 535 461 588 399 C633 346 671 291 699 229"/>
-      <path class="ink old-branch" style="--len:680;--dur:3.6s" d="M406 337 C349 302 308 257 282 204 C259 158 249 112 252 72"/>
-      <path class="ink old-branch" style="--len:650;--dur:3.5s" d="M477 183 C542 157 594 117 630 65"/>
-      <path class="ink old-branch" style="--len:590;--dur:3.4s" d="M286 930 C219 900 163 857 119 799 C89 760 68 718 54 675"/>
-      <path class="ink old-branch" style="--len:600;--dur:3.5s" d="M286 930 C355 906 420 869 475 820 C520 780 554 739 579 691"/>
-      <path class="ink fine-branch" style="--len:410;--dur:3.2s" d="M161 583 C117 569 77 541 44 502 C20 473 3 442 -8 408"/>
-      <path class="ink fine-branch" style="--len:370;--dur:3.1s" d="M161 583 C177 535 171 490 150 450 C135 421 115 394 88 374"/>
-      <path class="ink fine-branch" style="--len:420;--dur:3.2s" d="M588 399 C641 397 691 378 736 345 C770 319 797 287 816 252"/>
-      <path class="ink fine-branch" style="--len:390;--dur:3.1s" d="M588 399 C576 354 589 310 617 274 C640 244 668 219 701 198"/>
-      <path class="ink fine-branch" style="--len:360;--dur:3s" d="M282 204 C244 185 215 155 196 119 M282 204 C300 161 302 119 286 78"/>
-      <path class="ink fine-branch" style="--len:330;--dur:2.9s" d="M630 65 C611 39 607 13 613 -12 M630 65 C663 47 690 21 709 -12"/>
-      <path class="ink fine-branch" style="--len:390;--dur:3.1s" d="M475 820 C529 821 578 805 622 775 C655 752 681 724 701 692"/>
-      <path class="ink fine-branch" style="--len:350;--dur:3s" d="M119 799 C78 787 42 761 13 728 M119 799 C124 761 116 726 96 696"/>
+      <path class="ink old-trunk" style="--len:680;--dur:4.1s" d="M674 1190 C665 1125 675 1060 682 1000 C690 938 677 885 695 830 C712 778 746 737 752 686 C759 635 740 592 754 548 C765 510 790 481 807 450"/>
+      <path class="ink old-branch" style="--len:390;--dur:3.7s" d="M696 842 C646 819 607 785 582 741 C558 700 548 661 544 621"/>
+      <path class="ink old-branch" style="--len:410;--dur:3.8s" d="M751 690 C802 671 843 640 875 600 C894 576 910 548 920 519"/>
+      <path class="ink old-branch" style="--len:350;--dur:3.6s" d="M754 550 C710 526 682 494 665 454 C651 421 646 386 651 354"/>
+      <path class="ink old-branch" style="--len:310;--dur:3.5s" d="M806 452 C844 431 873 402 895 365"/>
+      <path class="ink old-branch" style="--len:320;--dur:3.5s" d="M682 1000 C632 982 589 953 558 914 C536 886 520 856 510 825"/>
+      <path class="ink old-branch" style="--len:330;--dur:3.5s" d="M682 1000 C731 978 774 949 809 912 C831 887 850 858 862 828"/>
+      <path class="ink fine-branch" style="--len:230;--dur:3.1s" d="M582 741 C545 730 511 707 486 676 C467 652 454 627 446 598"/>
+      <path class="ink fine-branch" style="--len:220;--dur:3s" d="M582 741 C592 705 587 670 570 640 C557 617 539 597 518 581"/>
+      <path class="ink fine-branch" style="--len:245;--dur:3.1s" d="M875 600 C909 598 940 585 968 562 M875 600 C869 568 876 538 895 512"/>
+      <path class="ink fine-branch" style="--len:220;--dur:3s" d="M665 454 C632 436 608 410 593 378 M665 454 C685 422 692 390 685 357"/>
+      <path class="ink fine-branch" style="--len:210;--dur:2.9s" d="M895 365 C889 337 895 310 911 285 M895 365 C924 348 946 326 961 300"/>
+      <path class="ink fine-branch" style="--len:230;--dur:3s" d="M558 914 C525 908 494 890 470 866 M558 914 C558 884 549 858 531 837"/>
+      <path class="ink fine-branch" style="--len:220;--dur:3s" d="M809 912 C845 905 875 885 898 858 M809 912 C818 882 815 855 801 832"/>
     </g>
-    <!-- 墨色在根部与山雾相接，边缘虚化 -->
-    <g fill="#555" opacity=".08" filter="url(#washBlur)">
-      <ellipse cx="250" cy="1170" rx="115" ry="32"/>
-      <ellipse cx="320" cy="740" rx="55" ry="18"/>
-      <ellipse cx="410" cy="540" rx="42" ry="15"/>
+
+    <!-- 树根淡入山雾，避免树干像一根突兀的黑色柱子 -->
+    <g fill="#5d5d57" opacity=".075" filter="url(#washBlur)">
+      <ellipse cx="678" cy="1190" rx="120" ry="38"/>
+      <ellipse cx="696" cy="842" rx="55" ry="22"/>
+    </g>
+
+    <!-- 雾中极小的人影：只作为远景尺度，不抢诗句与树的主体 -->
+    <g class="figure">
+      <circle cx="386" cy="1088" r="5.5"/>
+      <path d="M381 1095 Q386 1091 391 1096 L395 1120 Q387 1126 378 1120Z"/>
+      <path d="M382 1118 L378 1140 M390 1118 L394 1140" class="figure-line"/>
+      <path d="M380 1100 L369 1114 M391 1100 L401 1112" class="figure-line"/>
+    </g>
+    <g fill="none" stroke="#5d5d57" opacity=".16" stroke-width="2">
+      <path d="M365 1142 Q386 1138 407 1142"/>
     </g>
   </svg>
 
