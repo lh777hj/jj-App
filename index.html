@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v7-2026-12-11  六套主题 + API密钥本机长期保存 -->
+<!-- build: v9-2026-12-11  六主题 + 密钥保存 + 分章 + 续写指令记录(仅指令/可重试) -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -113,6 +113,35 @@ svg{display:block}
 .reader-input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--sub);background:transparent;color:inherit;font-size:14px;margin-bottom:10px}
 .reader-overlay .btn-outline{color:inherit;border-color:currentColor;opacity:.72}
 .reader-footer{height:60px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-top:1px solid rgba(128,128,128,0.2)}
+
+/* 续写指令记录面板 */
+.hp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.hp-close{font-size:12.5px;opacity:.6;padding:4px 6px}
+.hp-tip{font-size:11.5px;opacity:.55;line-height:1.65;margin:0 0 12px}
+.hp-list{display:flex;flex-direction:column;gap:9px;max-height:44vh;overflow-y:auto;padding-bottom:4px}
+.hp-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
+  background:rgba(128,128,128,.09);font-size:13px;line-height:1.5}
+.hp-text{flex:1;min-width:0;word-break:break-word}
+.hp-time{font-size:10.5px;opacity:.5;margin-top:3px}
+.hp-retry{flex:0 0 auto;font-size:12px;padding:6px 13px;border-radius:999px;
+  border:1px solid currentColor;opacity:.75}
+.hp-retry:active{opacity:1}
+.hp-empty{font-size:12.5px;opacity:.5;padding:14px 2px;line-height:1.7}
+
+/* 章节化阅读 */
+.chapter{margin:0 0 10px}
+.chapter-title{font-size:17px;font-weight:600;letter-spacing:.16em;text-align:center;
+  margin:22px 0 18px;line-height:1.5;opacity:.9}
+.chapter+.chapter .chapter-title{border-top:1px solid rgba(128,128,128,.16);padding-top:26px;margin-top:26px}
+.chapter .reader-text:first-child{margin-top:0}
+.chap-toc{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 18px;margin-bottom:6px;
+  border-bottom:1px solid rgba(128,128,128,.14)}
+.chap-chip{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid currentColor;
+  color:inherit;opacity:.62;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chap-chip.active{opacity:1;font-weight:600}
+.chap-btn{font-size:12.5px;padding:6px 10px;border-radius:8px;color:inherit;opacity:.72}
+.chap-btn:disabled{opacity:.25}
+.chap-indicator{font-size:11.5px;letter-spacing:.08em;opacity:.55}
 
 /* 阅读器设置面板 */
 .reader-settings-panel{position:absolute;bottom:0;left:0;right:0;background:var(--bg);border-radius:20px 20px 0 0;padding:20px;z-index:1001;transform:translateY(100%);transition:transform .3s;box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
@@ -746,13 +775,28 @@ html[data-theme="pop"] .header-title{font-weight:800}
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
     <div class="reader-title" id="readerTitle">文章详情</div>
+    <button class="icon-btn" id="readerHistoryBtn" title="指令记录">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+    </button>
     <button class="icon-btn" id="readerSettingBtn">Aa</button>
   </div>
   <div class="reader-content-wrap">
     <div class="reader-content" id="readerContent"></div>
   </div>
   <div class="reader-footer">
-    <button class="btn btn-outline" style="flex:1;border:none" onclick="document.getElementById('readerContent').scrollTo({top: document.getElementById('readerContent').scrollHeight, behavior: 'smooth'})">去续写</button>
+    <button class="chap-btn" id="chapPrev" onclick="gotoChapter(-1)">‹ 上一章</button>
+    <span class="chap-indicator" id="chapIndicator">第 1 章 / 共 1 章</span>
+    <button class="chap-btn" id="chapNext" onclick="gotoChapter(1)">下一章 ›</button>
+  </div>
+
+  <!-- 续写指令记录面板 -->
+  <div class="reader-settings-panel" id="historyPanel">
+    <div class="hp-head">
+      <span class="r-setting-label">续写指令记录</span>
+      <button class="hp-close" onclick="document.getElementById('historyPanel').classList.remove('show')">关闭</button>
+    </div>
+    <p class="hp-tip">只记录你输入的续写方向（最近 5 条）。点“重试”即可用同一条指令重新生成，不用重新打字。</p>
+    <div class="hp-list" id="historyList"></div>
   </div>
 
   <!-- 阅读器设置面板 -->
@@ -849,6 +893,50 @@ const TAGS = [
   {id:'gender',title:'性别组合',tags:['BG','BL','GL','GB','无CP','百合','耽美','言情']},
   {id:'style',title:'热门风格',tags:['甜宠','虐恋','沙雕','正剧','轻松','暗黑','治愈','致郁']}
 ];
+
+/* ================= 章节工具 ================= */
+function cnNum(n){
+  const d=['零','一','二','三','四','五','六','七','八','九'];
+  if(n<=9) return d[n];
+  if(n===10) return '十';
+  if(n<20) return '十'+d[n-10];
+  if(n<100){ const a=Math.floor(n/10), b=n%10; return d[a]+'十'+(b?d[b]:''); }
+  return String(n);
+}
+// 把 AI 返回的长文按「第X章 标题」切成章节；没有标记则返回单章（无标题）
+function splitChapters(txt){
+  const raw = String(txt||'').replace(/\r/g,'');
+  const re = /^\s*(?:#{1,6}\s*)?(第\s*[0-9一二三四五六七八九十百千零两]{1,5}\s*[章回节章]\s*[^\n]{0,30})\s*$/;
+  const lines = raw.split('\n');
+  const out = []; let cur = null;
+  lines.forEach(ln=>{
+    const m = ln.match(re);
+    if(m){
+      if(cur) out.push(cur);
+      cur = { title: m[1].replace(/\s+/g,' ').trim(), lines: [] };
+    } else {
+      if(!cur) cur = { title:'', lines: [] };
+      cur.lines.push(ln);
+    }
+  });
+  if(cur) out.push(cur);
+  const chs = out.map(c=>({ title:c.title, content:c.lines.join('\n').replace(/\n{3,}/g,'\n\n').trim() }))
+                 .filter(c=>c.title || c.content);
+  if(!chs.length) return [{ title:'', content: raw.trim() }];
+  chs.forEach((c,i)=>{ if(!c.title) c.title = ''; });
+  return chs;
+}
+// 老文章没有 chapters 字段时，就地解析一次
+function ensureChapters(a){
+  if(!Array.isArray(a.chapters) || !a.chapters.length){
+    const chs = splitChapters(a.content || '');
+    a.chapters = chs;
+  }
+  return a.chapters;
+}
+function joinChapters(chs){
+  return (chs||[]).map(c => (c.title ? c.title + '\n' : '') + (c.content||'')).join('\n\n');
+}
 
 /* ================= 状态管理 ================= */
 const state = {
@@ -1256,10 +1344,16 @@ function openGenerateModal() {
 
   const body = `
     ${checkHtml}
-    <div class="field"><label class="field-label">每一篇章字数</label>
+    <div class="field"><label class="field-label">生成章节数</label>
+      <select class="select" id="mChapterCount">
+        <option value="2">2 章</option><option value="3" selected>3 章</option>
+        <option value="4">4 章</option><option value="5">5 章</option>
+      </select>
+    </div>
+    <div class="field"><label class="field-label">每章字数</label>
       <select class="select" id="mWordCount">
-        <option value="1000">1000 字</option><option value="2000" selected>2000 字</option>
-        <option value="3000">3000 字</option><option value="5000">5000 字</option>
+        <option value="800">800 字</option><option value="1000" selected>1000 字</option>
+        <option value="1500">1500 字</option><option value="2000">2000 字</option>
       </select>
     </div>
     <div class="field"><label class="field-label">文风设定</label>
@@ -1281,7 +1375,9 @@ function openGenerateModal() {
 async function handleGenerate(tags) {
   const f = $('#mForbidden').value.trim();
   if (!f) return toast('请填写严禁生成的内容');
-  const wc = $('#mWordCount').value, ex = $('#mExpand').value.trim(), st = $('#mStyle').value;
+  const wc = parseInt($('#mWordCount').value,10) || 1000;
+  const cn = parseInt(($('#mChapterCount')||{}).value,10) || 3;
+  const ex = $('#mExpand').value.trim(), st = $('#mStyle').value;
   
   const selectedIds = [];
   document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => selectedIds.push(cb.value));
@@ -1290,14 +1386,33 @@ async function handleGenerate(tags) {
   btn.disabled = true; btn.textContent = '生成中...';
   
   try {
-    const p = `请以【${st}】文风创作约${wc}字同人小说。\n标签：${tags.join('、')}\n${ex ? '具体指令：' + ex + '\n' : ''}严禁内容：${f}\n要求：直接输出正文，不加标题解释。`;
+    const p = `请以【${st}】文风创作同人小说，共 ${cn} 章，每章约 ${wc} 字。\n标签：${tags.join('、')}\n${ex ? '具体指令：' + ex + '\n' : ''}严禁内容：${f}\n\n格式要求（严格遵守）：\n1. 每一章的第一行单独写「第X章 章节标题」，X 用汉字（第一章、第二章…），标题 4-10 字，要像小说章节名；\n2. 章节标题的下一行开始写该章正文，段落之间空一行；\n3. 不要使用 Markdown 符号（#、*、-、>），不要输出任何解释、说明、总结或"全文完"之类的话。`;
     const txt = await callAI([{role: 'system', content: getSysPrompt(selectedIds)}, {role: 'user', content: p}]);
+    
+    let chs = splitChapters(txt);
+    // 兜底：模型没给章节标记时，按字数均分，至少保证是"多章"结构
+    if(chs.length === 1 && !chs[0].title){
+      const body = chs[0].content;
+      const parts = Math.max(1, Math.min(cn, Math.round(body.length / Math.max(600, wc))));
+      if(parts > 1){
+        const paras = body.split(/\n+/).filter(Boolean);
+        const per = Math.ceil(paras.length / parts);
+        chs = [];
+        for(let i=0;i<parts;i++){
+          const seg = paras.slice(i*per, (i+1)*per).join('\n');
+          if(seg.trim()) chs.push({ title: '第' + cnNum(i+1) + '章', content: seg.trim() });
+        }
+      }
+    }
+    // 补全缺失的序号标题
+    chs.forEach((c,i)=>{ if(!c.title) c.title = '第' + cnNum(i+1) + '章'; });
     
     const newArticle = { 
       id: 'a_' + Date.now(), 
       title: tags.slice(0,3).join('·') + '小说', 
       date: new Date().toLocaleDateString(), 
-      content: txt, 
+      content: joinChapters(chs),
+      chapters: chs,
       history: [],
       cover: '' 
     };
@@ -1325,7 +1440,7 @@ function renderShelf(){
       </div>
       <div class="shelf-info">
         <div class="shelf-title">${esc(a.title)}</div>
-        <div class="shelf-meta">${a.date}</div>
+        <div class="shelf-meta">${a.date}${(a.chapters&&a.chapters.length)?` · 共 ${a.chapters.length} 章`:''}</div>
       </div>
       <div class="shelf-actions">
         <button class="mini-btn" onclick="editArticle(event, '${a.id}')">编辑</button>
@@ -1410,67 +1525,162 @@ $('#coverInput').onchange = function(e) {
 };
 
 let currentArticleId = null;
+let readerChapters = [];
+let curChapterIdx = 0;
+let chapScrollLock = 0;
 
 function openReader(id) {
   const a = state.shelf.find(x=>x.id===id); if(!a) return;
   currentArticleId = id;
+  const chs = ensureChapters(a);
+  readerChapters = chs;
+  curChapterIdx = 0;
   $('#readerTitle').textContent = a.title;
-  
-  let html = `<div class="reader-text">${esc(a.content).replace(/\n/g, '<br>')}</div>`;
-  html += `<div class="reader-append">`;
-  html += `<h4>续写记录</h4>`;
-  if(!a.history || !a.history.length) {
-    html += `<div class="reader-history">暂无续写记录</div>`;
-  } else {
-    a.history.forEach(h => {
-      html += `<div class="reader-history"><div class="dir">指令：${esc(h.dir)}</div>${esc(h.text).replace(/\n/g, '<br>')}</div>`;
-    });
+
+  let html = '';
+  if(chs.length > 1){
+    html += '<div class="chap-toc">' + chs.map((c,i)=>
+      `<button class="chap-chip${i===0?' active':''}" id="chip-${i}" onclick="gotoChapterIdx(${i})">${esc(c.title || ('第'+cnNum(i+1)+'章'))}</button>`
+    ).join('') + '</div>';
   }
+  chs.forEach((c,i)=>{
+    html += `<section class="chapter" id="chap-${i}">`;
+    if(c.title) html += `<h2 class="chapter-title">${esc(c.title)}</h2>`;
+    html += `<div class="reader-text">${esc(c.content||'').replace(/\n/g, '<br>')}</div>`;
+    html += `</section>`;
+  });
+
+  html += `<div class="reader-append">`;
   html += `<div class="field">
-    <textarea id="readerContInput" class="reader-input" rows="3" placeholder="输入续写方向（留空则AI自由发挥）..."></textarea>
+    <textarea id="readerContInput" class="reader-input" rows="3" placeholder="输入续写方向（留空则AI自由发挥，会自动开新一章）..."></textarea>
     <button class="btn btn-primary btn-block" onclick="handleContinue()">立即续写</button>
   </div></div>`;
-  
+
   $('#readerContent').innerHTML = html;
   $('#readerContent').className = 'reader-content mode-' + readerSettings.mode;
   applyReaderTheme();
-  
+
   $('#readerOverlay').classList.add('show');
   $('#readerContent').scrollTop = 0;
   $('#readerSettingsPanel').classList.remove('show');
+  const hpEl = $('#historyPanel'); if(hpEl) hpEl.classList.remove('show');
+  updateChapNav();
+
+  const rc = $('#readerContent');
+  rc.onscroll = () => {
+    if(!readerChapters.length) return;
+    if(Date.now() < chapScrollLock) return;
+    const top = rc.getBoundingClientRect().top;
+    let idx = 0;
+    readerChapters.forEach((c,i)=>{
+      const el = document.getElementById('chap-'+i);
+      if(el && el.getBoundingClientRect().top - top <= 8) idx = i;
+    });
+    if(idx !== curChapterIdx){ curChapterIdx = idx; updateChapNav(); }
+  };
 }
+
+function updateChapNav(){
+  const n = readerChapters.length || 1;
+  const ind = $('#chapIndicator');
+  if(ind) ind.textContent = `第 ${curChapterIdx+1} 章 / 共 ${n} 章`;
+  const p = $('#chapPrev'), x = $('#chapNext');
+  if(p) p.disabled = curChapterIdx <= 0;
+  if(x) x.disabled = curChapterIdx >= n-1;
+  document.querySelectorAll('.chap-chip').forEach((el,i)=>el.classList.toggle('active', i===curChapterIdx));
+}
+window.gotoChapterIdx = (i) => {
+  const el = document.getElementById('chap-'+i); if(!el) return;
+  curChapterIdx = i; updateChapNav();
+  chapScrollLock = Date.now() + 700;
+  $('#readerContent').scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+};
+window.gotoChapter = (d) => {
+  const n = readerChapters.length; if(!n) return;
+  gotoChapterIdx(Math.min(n-1, Math.max(0, curChapterIdx + d)));
+};
+
+function renderHistoryPanel(){
+  const a = state.shelf.find(x=>x.id===currentArticleId);
+  const box = document.getElementById('historyList'); if(!box) return;
+  const list = ((a && a.history) || []).slice().reverse();
+  if(!list.length){
+    box.innerHTML = '<div class="hp-empty">还没有续写指令。<br>在正文底部输入续写方向并生成后，这里会留下记录。</div>';
+    return;
+  }
+  box.innerHTML = list.map((hh,i)=>{
+    const t = hh.time ? new Date(hh.time).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div class="hp-item">
+      <div class="hp-text">${esc(hh.dir)}${t?`<div class="hp-time">${t}</div>`:''}</div>
+      <button class="hp-retry" onclick="retryInstruction(${i})">重试</button>
+    </div>`;
+  }).join('');
+}
+window.retryInstruction = (idx) => {
+  const a = state.shelf.find(x=>x.id===currentArticleId); if(!a) return;
+  const list = ((a && a.history) || []).slice().reverse();
+  const rec = list[idx]; if(!rec) return;
+  const panel = document.getElementById('historyPanel'); if(panel) panel.classList.remove('show');
+  const dir = rec.dir === '（自然续写）' ? '' : rec.dir;
+  if(confirm('用这条指令重新生成一章？\n\n「' + rec.dir + '」')) handleContinue(dir);
+};
 
 window.closeReader = () => {
   $('#readerOverlay').classList.remove('show');
   currentArticleId = null;
 }
 
-async function handleContinue() {
-  const dir = $('#readerContInput').value.trim();
+async function handleContinue(dirArg) {
   const a = state.shelf.find(x=>x.id===currentArticleId);
   if(!a) return;
-  
+  const inputEl = $('#readerContInput');
+  const dir = (typeof dirArg === 'string' ? dirArg : (inputEl ? inputEl.value : '')).trim();
+  if(typeof dirArg === 'string' && inputEl) inputEl.value = dirArg;
+
+  // 只记录用户输入的续写方向（最近 5 条，连续重复不重复记）
+  const label = dir || '（自然续写）';
+  a.history = (a.history || []).filter(hh => hh && hh.dir);
+  const lastRec = a.history[a.history.length - 1];
+  if(!lastRec || lastRec.dir !== label) a.history.push({ dir: label, time: Date.now() });
+  a.history = a.history.slice(-5);
+  save();
+
+  const chs = ensureChapters(a);
+  const last = chs[chs.length-1];
+
   const btn = document.querySelector('#readerContent .btn-primary');
   btn.disabled = true; btn.textContent = '续写中...';
-  
+
   try {
-    let p = `以下是前文：\n${a.content}\n\n`;
+    let p = `以下是《${a.title}》目前最后一章（${last.title || '本章'}）的正文：\n${last.content}\n\n`;
     if (dir) {
       p += `续写方向：${dir}\n`;
     } else {
       p += `续写要求：请顺着前文的情节自然续写，保持原有文风，推动剧情发展。\n`;
     }
-    p += `要求：直接输出正文，不要截断，不要解释。`;
-    
+    p += `格式要求：另起新的一章，第一行单独写「第X章 章节标题」（X 用汉字，标题 4-10 字），下一行开始写正文；不要输出任何解释、说明或总结。`;
+
     const txt = await callAI([{role:'system', content: getSysPrompt([])}, {role:'user', content: p}]);
-    
-    a.history = a.history || [];
-    a.history.push({dir: dir || '（自然续写）', text: txt});
-    a.content += '\n\n' + txt;
-    save(); renderShelf(); openReader(a.id);
-    toast('续写成功');
+    const parsed = splitChapters(txt);
+    const hasMarker = parsed.length > 1 || (parsed[0] && parsed[0].title);
+
+    if(hasMarker){
+      parsed.forEach(c=>{
+        chs.push({ title: c.title || ('第'+cnNum(chs.length+1)+'章'), content: c.content });
+      });
+    } else {
+      last.content = (last.content ? last.content + '\n' : '') + txt.trim();
+    }
+
+    a.chapters = chs;
+    a.content = joinChapters(chs);
+    save(); renderShelf();
+    if($('#historyPanel') && $('#historyPanel').classList.contains('show')) renderHistoryPanel();
+    const jumpTo = hasMarker ? chs.length - parsed.length : chs.length - 1;
+    openReader(a.id);
+    if(hasMarker) setTimeout(()=>gotoChapterIdx(jumpTo), 60);
+    toast(hasMarker ? ('已续写 ' + parsed.length + ' 章') : '续写成功');
   } catch(e) {
-    // 这里直接弹窗显示极其详细的错误
     alert('❌ 续写失败：\n' + e.message);
     btn.disabled = false; btn.textContent = '立即续写';
   }
@@ -1646,6 +1856,7 @@ function init(){
   // 阅读器设置事件
   $('#readerBackBtn').onclick = closeReader;
   $('#readerSettingBtn').onclick = openReaderSettings;
+  $('#readerHistoryBtn').onclick = () => { renderHistoryPanel(); $('#historyPanel').classList.add('show'); };
   document.querySelectorAll('#readerBgGroup .r-color-btn').forEach(b => {
     b.onclick = () => { readerSettings.bg = b.dataset.bg; readerSettings.text = b.dataset.txt; applyReaderTheme(); };
   });
