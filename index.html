@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- build: v59-2026-12-13  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
+<!-- build: v60-2026-12-13  小剧场改成独立的「放映厅」：①胶片带改成通栏、酒渍玫瑰色、照片铺满后自己循环慢慢走（两张也能滚），长按胶片任意处添照片；②档案列表改成杂志索引（NO.001 + 文体 + 日期 + 大字标题 + 摘句 + 段数/字数 + ↗）；③顶部加「此间故事」刊头；④小剧场页去掉同人文的底栏，右上角换肤键也不出现；⑤顺手清掉了文件里重复的一整份代码 -->
+<!-- v59  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
 <!-- v58  小剧场「放映厅」：①顶部通栏胶片带（雾橄榄边+暖石墨片基、上下齿孔、缓慢右→左流动、触摸暂停、可拖、每格可传照片、点格放大含编号/日期/替换/删除，编号 FRAME 01 起）；②配色换成珍珠白/香槟银/雾橄榄灰/暖石墨/淡香槟棕；③指令记录改成从顶部标题栏下沿弹出，点页面任意处收起；④列表下面接「作品档案」卡片 -->
 <html lang="zh-CN">
 <head>
@@ -10,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v59-2026-12-13">
+<meta name="app-version" content="v60-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1422,43 +1423,87 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 /* ================= 小剧场 · 放映厅视觉 ================= */
 #page-mini{
   --mp-paper:#F8F7F3; --mp-card:#FBFAF6; --mp-ink:#2E2E28; --mp-sub:#8B877C;
-  --mp-line:#D9D8CF; --mp-accent:#A58D76; --mp-film:#3D3E38; --mp-silver:#E9E5DC;
+  --mp-line:#D9D8CF; --mp-accent:#A58D76; --mp-silver:#E9E5DC;
   --mp-edge:#B8B6A9;
+  --mp-film:#795C5B;        /* 酒渍玫瑰灰：胶片片基 */
+  --mp-film-deep:#6B4F4E;   /* 齿孔、片基暗部 */
+  --mp-film-ink:#EFDFDC;    /* 胶片上的浅字 */
   min-height:calc(100vh - 120px);
 }
 html[data-theme="night"] #page-mini{
   --mp-paper:#1B1C18; --mp-card:#232420; --mp-ink:#E7E5DC; --mp-sub:#98948A;
-  --mp-line:#33342E; --mp-accent:#C0A488; --mp-film:#26271F; --mp-silver:#3A3B33;
+  --mp-line:#33342E; --mp-accent:#C0A488; --mp-silver:#3A3B33;
   --mp-edge:#4A4B42;
+  --mp-film:#4A3738; --mp-film-deep:#3E2E2F; --mp-film-ink:#E8D3D0;
 }
 #page-mini .mini-head{padding:16px 0 10px}
 #page-mini .mini-back{color:var(--mp-sub)}
 #page-mini .mini-new{color:var(--mp-accent);border-color:var(--mp-accent)}
 #page-mini .mini-hint{color:var(--mp-sub);opacity:.9}
 
-/* 胶片带 */
-.film-strip{margin:6px 0 20px;width:100vw;margin-left:calc(50% - 50vw);background:var(--mp-film);padding:0;overflow:hidden;position:relative}
-.film-perf{height:9px;background-image:repeating-linear-gradient(90deg,rgba(248,247,243,.78) 0 9px,transparent 9px 21px);opacity:.85}
-html[data-theme="night"] .film-perf{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.45) 0 9px,transparent 9px 21px)}
-.film-viewport{overflow:hidden;padding:7px 0}
-.film-track{display:flex;align-items:flex-start;will-change:transform}
-.film-cell{flex:0 0 auto;width:78px;margin-right:11px;text-align:center;cursor:pointer}
-.film-img{width:78px;height:78px;border-radius:2px;background:var(--mp-silver) center/cover no-repeat;
-  box-shadow:0 0 0 1px rgba(0,0,0,.18) inset}
-.film-no{font-size:8px;letter-spacing:.16em;color:rgba(248,247,243,.5);margin-top:6px;font-family:-apple-system,monospace}
-.film-cell.add .film-img{background:transparent;border:1px dashed rgba(248,247,243,.4);display:flex;
-  align-items:center;justify-content:center;color:rgba(248,247,243,.6);font-size:20px;box-shadow:none}
-.film-cell:active .film-img{opacity:.85}
+/* 胶片带：整条通栏，酒渍玫瑰，双份循环慢慢往左流 */
+.film-strip{margin:6px 0 0;width:100vw;margin-left:calc(50% - 50vw);background:var(--mp-film);
+  overflow:hidden;position:relative}
+.film-perf{height:10px;background:var(--mp-film-deep);
+  background-image:repeating-linear-gradient(90deg,rgba(248,247,243,.55) 0 9px,transparent 9px 22px)}
+.film-viewport{overflow:hidden;padding:9px 0 11px;touch-action:pan-y}
+.film-track{display:flex;align-items:flex-start;will-change:transform;transition:none}
+.film-track.empty{justify-content:center;padding:0 20px}
+.film-cell{flex:0 0 auto;width:84px;margin-right:12px;text-align:center;cursor:pointer}
+.film-img{width:84px;height:84px;border-radius:1px;background:var(--mp-film-ink) center/cover no-repeat;
+  box-shadow:0 0 0 1px rgba(64,42,42,.35) inset,0 1px 3px rgba(48,30,30,.28)}
+.film-no{font-size:7.5px;letter-spacing:.18em;color:var(--mp-film-ink);opacity:.62;margin-top:7px;
+  font-family:-apple-system,"Helvetica Neue",monospace;white-space:nowrap}
+.film-cell:active .film-img{opacity:.82}
+/* 一张都没有时，给一个虚线格当入口 */
+.film-track.empty .film-cell{width:150px;cursor:pointer}
+.film-track.empty .film-img{width:150px;height:84px;background:rgba(248,247,243,.07);
+  border:1px dashed rgba(239,223,220,.5);box-shadow:none;display:flex;align-items:center;justify-content:center;
+  color:rgba(239,223,220,.75);font-size:17px;letter-spacing:.2em}
+.film-track.empty .film-no{opacity:.5}
 
-/* 档案卡片 */
-#page-mini .mini-card{background:var(--mp-card);border:1px solid var(--mp-line);border-radius:10px;
-  padding:18px 17px 15px;margin-bottom:11px;position:relative}
-#page-mini .mini-card-t{color:var(--mp-ink);font-size:15px;font-weight:600;letter-spacing:.05em;
+/* ---- 刊头：此间故事 ---- */
+.mini-mast{padding:26px 0 20px}
+.mini-mast-top{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:8.5px;letter-spacing:.26em;color:#B8B6A9;text-transform:uppercase}
+.mini-mast-t{margin:18px 0 0;font-family:"Songti SC","SimSun",serif;font-size:30px;font-weight:600;
+  letter-spacing:.16em;color:var(--mp-ink);line-height:1.15}
+.mini-mast-sub{margin-top:10px;font-size:11.5px;letter-spacing:.10em;line-height:1.9;color:var(--mp-sub)}
+.mini-mast-bot{margin-top:16px;padding-top:12px;border-top:1px solid var(--mp-line);
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:8.5px;letter-spacing:.26em;color:#B8B6A9;text-transform:uppercase}
+
+/* ---- 作品档案 ---- */
+.mini-arch-h{display:flex;align-items:baseline;gap:10px;padding:0 0 14px}
+.mini-arch-h b{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--mp-ink);
   font-family:"Songti SC","SimSun",serif}
-#page-mini .mini-card-ex{color:var(--mp-sub)}
-#page-mini .mini-card-m{color:var(--mp-sub);opacity:.9}
-#page-mini .mini-card:before{content:'';position:absolute;left:17px;top:-1px;width:30px;height:2px;background:var(--mp-accent);opacity:.55}
-#page-mini .mini-empty{color:var(--mp-sub)}
+.mini-arch-h i{font-style:normal;flex:1;font-size:8px;letter-spacing:.26em;color:#C3C0B4}
+.mini-arch-h span{font-size:8.5px;letter-spacing:.2em;color:#B8B6A9;font-variant-numeric:tabular-nums}
+
+.mini-item{position:relative;padding:20px 0 18px;border-top:1px solid var(--mp-line);cursor:pointer}
+.mini-item:active{opacity:.62}
+.mini-item-top{display:flex;align-items:baseline;gap:12px;font-size:8px;letter-spacing:.24em;color:#B8B6A9}
+.mini-item-no{color:var(--mp-film);letter-spacing:.2em}
+.mini-item-date{margin-left:auto;font-variant-numeric:tabular-nums}
+.mini-item-t{margin:11px 0 0;font-family:"Songti SC","SimSun",serif;font-size:20px;font-weight:600;
+  letter-spacing:.05em;line-height:1.4;color:var(--mp-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-item-ex{margin:9px 0 0;font-size:11.5px;line-height:1.95;color:var(--mp-sub);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini-item-foot{margin-top:13px;display:flex;align-items:center;justify-content:space-between;
+  font-size:8px;letter-spacing:.22em;color:#B8B6A9;text-transform:uppercase}
+.mini-item-go{font-size:13px;letter-spacing:0;color:var(--mp-film);opacity:.75;line-height:1}
+
+.mini-empty{padding:44px 0 30px;text-align:center;font-size:11.5px;line-height:2.2;
+  letter-spacing:.14em;color:var(--mp-sub)}
+.mini-empty b{display:block;font-family:"Songti SC",serif;font-size:16px;font-weight:600;
+  letter-spacing:.2em;color:var(--mp-ink);margin-bottom:8px}
+.mini-foot{padding:44px 0 8px;text-align:center;font-size:8px;letter-spacing:.36em;color:#C3C0B4}
+
+/* 小剧场是它自己的一个 App：不用同人文的底栏，也不出现换肤键 */
+body.on-mini .bottom-bar{display:none}
+body.on-mini #themeQuickBtn{visibility:hidden}   /* 留出位置，标题才不会被挤到右边 */
+body.on-mini .app{background:#F8F7F3}
+html[data-theme="night"] body.on-mini .app{background:#1B1C18}
 
 /* 大图预览 */
 .film-view{position:fixed;inset:0;z-index:1600;background:rgba(18,18,15,.975);display:flex;
@@ -1473,7 +1518,7 @@ html[data-theme="night"] .film-perf{background-image:repeating-linear-gradient(9
 .fv-btns button:active{opacity:.6}
 
 /* ================= 小剧场（与书架分开的一套界面） ================= */
-#page-mini{padding:0 20px 40px}
+#page-mini{padding:0 18px 72px}
 .mini-head{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px}
 .mini-back{background:transparent;border:none;padding:8px 2px;font-family:inherit;font-size:12px;
   letter-spacing:.12em;color:var(--sub);display:flex;align-items:center;gap:2px}
@@ -1754,8 +1799,15 @@ html[data-theme="night"] .film-perf{background-image:repeating-linear-gradient(9
         <div class="film-viewport"><div class="film-track" id="filmTrack"></div></div>
         <div class="film-perf"></div>
       </div>
-      <div class="mini-hint" id="miniHint">一句指令，一段短篇 · 不占书架</div>
+      <div class="mini-mast">
+        <div class="mini-mast-top"><span>BAI SHUI JIAN XIN</span><span>STORY COLLECTION</span></div>
+        <div class="mini-mast-t">此间故事</div>
+        <div class="mini-mast-sub">关于相遇、离别，以及所有未写完的后来。</div>
+        <div class="mini-mast-bot"><span>TALES IN THIS SPACE</span><span id="miniVol">VOL. 01</span></div>
+      </div>
+      <div class="mini-arch-h"><b>作品档案</b><i>SELECTED WORKS</i><span id="miniArchCount">00 / 2026</span></div>
       <div id="miniList"></div>
+      <div class="mini-foot">白 水 鉴 心 · 小 剧 场</div>
       <input type="file" id="filmInput" accept="image/*" style="display:none">
     </section>
 
@@ -2473,6 +2525,7 @@ function switchPage(p){
     document.querySelectorAll('#page-settings .settings-section.expanded').forEach(s=>s.classList.remove('expanded'));
   }
   if(p === 'settings') syncFabDot();
+  document.body.classList.toggle('on-mini', p === 'mini');
 }
 
 function syncFabDot(){
@@ -4022,7 +4075,13 @@ function miniId(){ return 'm_' + Date.now().toString(36) + Math.random().toStrin
 function miniWords(it){ return (it.chapters||[]).reduce((n,c)=> n + String(c.content||'').replace(/\s/g,'').length, 0); }
 /* 卡片上那句摘引：取第一段的第一句，不随续写变化，像一条题记 */
 function miniExcerpt(it){
-  const first = String(((it.chapters||[])[0]||{}).content || '').replace(/\s+/g,' ').trim();
+  let first = String(((it.chapters||[])[0]||{}).content || '');
+  /* 摘句只取人话：去掉 [[DIARY]] 这类标记、### 小标题、【】块名 */
+  first = first.replace(/\[\[\/?[A-Z]+\]\]/g, ' ')
+    .replace(/^\s*#{1,4}\s*/gm, ' ')
+    .replace(/^\s*(第[一二三四五六七八九十百\d]+章[：:、\s]?)/gm, ' ')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
   if(!first) return '';
   const m = first.match(/^[^。！？!?…]{6,42}[。！？!?…]?/);
   let t = (m ? m[0] : first.slice(0, 42)).trim();
@@ -4059,26 +4118,47 @@ function miniMigrate(){
   save();
 }
 
+const FORM_EN = {'常规叙述':'FEATURE','聊天体':'CHAT','论坛体':'FORUM','知乎体':'Q & A',
+  '直播体':'LIVE','剧本格式':'SCRIPT','新闻体':'NEWS','阅读体':'READING','邮件体':'MAIL','日记体':'DIARY'};
+const MON_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function miniDateEn(it){
+  let d = null;
+  if(it.created) d = new Date(it.created);
+  else if(it.date){
+    const m = String(it.date).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    if(m) d = new Date(+m[1], +m[2] - 1, +m[3]);
+  }
+  if(!d || isNaN(d)) return '';
+  return String(d.getDate()).padStart(2,'0') + ' ' + MON_EN[d.getMonth()] + ' ' + d.getFullYear();
+}
 function renderMini(){
   miniEnsure();
   const box = document.getElementById('miniList'); if(!box) return;
-  const list = state.mini;
-  const hint = document.getElementById('miniHint');
-  if(hint) hint.textContent = list.length ? ('一句指令，一段短篇 · 共 ' + list.length + ' 篇') : '一句指令，一段短篇 · 不占书架';
+  const list = state.mini || [];
+  const cnt = document.getElementById('miniArchCount');
+  if(cnt) cnt.textContent = String(list.length).padStart(2,'0') + ' / ' + new Date().getFullYear();
   if(!list.length){
-    box.innerHTML = '<div class="mini-empty">还没有小剧场<br>点右上角新建一个</div>';
+    box.innerHTML = '<div class="mini-empty"><b>空 棚</b>这里还没有放映过故事<br>点右上角新建一篇</div>';
     return;
   }
-  box.innerHTML = list.map(it => {
-    const n = (it.chapters||[]).length;
+  box.innerHTML = list.map((it,i) => {
+    const seg = (it.chapters||[]).length;
+    const words = miniWords(it).toLocaleString('en-US');
     const ex = miniExcerpt(it);
-    return '<div class="mini-card" data-id="' + it.id + '">'
-      + '<div class="mini-card-t">' + esc(it.title || '未命名') + '</div>'
-      + (ex ? ('<div class="mini-card-ex">' + esc(ex) + '</div>') : '')
-      + '<div class="mini-card-m">' + (it.form && it.form !== '常规叙述' ? (esc(it.form) + ' · ') : '') + n + ' 段 · ' + miniWords(it) + ' 字' + (it.date ? (' · ' + esc(it.date)) : '') + '</div>'
+    const kind = FORM_EN[it.form || '常规叙述'] || 'FEATURE';
+    const d = miniDateEn(it);
+    return '<div class="mini-item" data-id="' + it.id + '">'
+      + '<div class="mini-item-top"><span class="mini-item-no">NO. ' + String(i+1).padStart(3,'0') + '</span>'
+      + '<span>' + kind + '</span>'
+      + (d ? '<span class="mini-item-date">' + d + '</span>' : '')
+      + '</div>'
+      + '<div class="mini-item-t">' + esc(it.title || '未命名') + '</div>'
+      + (ex ? '<div class="mini-item-ex">' + esc(ex) + '</div>' : '')
+      + '<div class="mini-item-foot"><span>' + seg + ' SEGMENT' + (seg > 1 ? 'S' : '') + ' / ' + words + ' WORDS</span>'
+      + '<span class="mini-item-go">↗</span></div>'
       + '</div>';
   }).join('');
-  box.querySelectorAll('.mini-card').forEach(c => {
+  box.querySelectorAll('.mini-item').forEach(c => {
     let t = null, held = false;
     c.addEventListener('touchstart', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; miniMenu(c.dataset.id); }, 600); }, {passive:true});
     c.addEventListener('touchmove', () => { held = true; clearTimeout(t); }, {passive:true});
@@ -4093,21 +4173,37 @@ let filmX = 0, filmPaused = false, filmDrag = null, filmRaf = null, filmPickFor 
 
 function miniFrames(){ if(!Array.isArray(state.miniFrames)) state.miniFrames = []; return state.miniFrames; }
 
-function filmCellHtml(f, idx, duplicated){
+function filmCellHtml(f, idx){
   const no = String(idx + 1).padStart(2, '0');
   return '<div class="film-cell" data-fid="' + f.id + '">'
-    + '<div class="film-img" data-src="' + f.id + '"></div>'
+    + '<div class="film-img"></div>'
     + '<div class="film-no">FRAME ' + no + '</div>'
     + '</div>';
 }
+let filmCopies = 1;
 function renderFilm(){
   const track = document.getElementById('filmTrack'); if(!track) return;
   const list = miniFrames();
-  /* 「＋」放在最前面，进来就能看见；编号只跟着照片走 */
-  const one = '<div class="film-cell add" data-add="1"><div class="film-img">＋</div><div class="film-no">ADD</div></div>'
-    + list.map((f,i) => filmCellHtml(f, i)).join('');
-  track.innerHTML = one;
-  track.style.transform = 'translate3d(' + (-filmX) + 'px,0,0)';
+
+  if(!list.length){
+    filmCopies = 1;
+    track.classList.add('empty');
+    track.innerHTML = '<div class="film-cell" data-add="1"><div class="film-img">＋ 放照片</div>'
+      + '<div class="film-no">TAP TO ADD</div></div>';
+    track.style.transform = 'none';
+    filmX = 0; filmPaused = true;
+    track.querySelector('[data-add]').onclick = () => pickFilm();
+    return;
+  }
+
+  track.classList.remove('empty');
+  /* 同一份内容铺几遍，循环位移取「一份的宽度」，接缝像素级对得上 */
+  const unit = list.length * 96;
+  const vpW = (document.querySelector('.film-viewport') || {}).clientWidth || 390;
+  filmCopies = Math.max(2, Math.ceil((vpW + unit) / unit));
+  let html = '';
+  for(let c = 0; c < filmCopies; c++) html += list.map((f,i) => filmCellHtml(f, i)).join('');
+  track.innerHTML = html;
 
   track.querySelectorAll('.film-cell[data-fid]').forEach(c => {
     const f = miniFrames().find(x => x.id === c.dataset.fid);
@@ -4116,59 +4212,80 @@ function renderFilm(){
   });
   track.querySelectorAll('.film-cell').forEach(c => {
     c.addEventListener('click', () => {
-      if(filmMoved) return;
-      if(c.dataset.add){ filmPickFor = null; const inp = document.getElementById('filmInput'); if(inp){ inp.value=''; inp.click(); } return; }
+      if(filmMoved || filmHeld) return;
       openFilmView(c.dataset.fid);
     });
   });
-  /* 内容太少就居中，不要硬滚 */
-  filmPaused = list.length === 0;
+  filmX = unit ? (filmX % unit) : 0;
+  track.style.transform = 'translate3d(' + (-filmX) + 'px,0,0)';
+  filmPaused = false;
 }
 
-let filmMoved = false;
+function pickFilm(){
+  filmPickFor = null;
+  const inp = document.getElementById('filmInput');
+  if(inp){ inp.value = ''; inp.click(); }
+}
+
+let filmMoved = false, filmHeld = false;
 function filmStart(){
   const track = document.getElementById('filmTrack');
   const vp = document.querySelector('.film-viewport');
-  if(!track || !vp || !track.parentElement) return;
+  if(!track || !vp) return;
   if(filmRaf) return;
 
-  const maxX = () => {
-    const vpW = vp.clientWidth;
-    return Math.max(0, track.scrollWidth - vpW);
-  };
+  const unit = () => { const l = miniFrames(); return l.length ? l.length * 96 : 0; };
 
   const step = () => {
-    const m = maxX();
-    if(!filmPaused && !filmDrag && m > 0 && filmX < m){
-      filmX = Math.min(m, filmX + 0.26);
+    const u = unit();
+    if(!filmPaused && !filmDrag && u > 0){
+      filmX = (filmX + 0.3) % u;                 /* 一份一份地绕，永远接得上 */
       track.style.transform = 'translate3d(' + (-filmX) + 'px,0,0)';
     }
     filmRaf = requestAnimationFrame(step);
   };
   filmRaf = requestAnimationFrame(step);
 
-  let sx = 0, sfx = 0, moved = 0;
+  let sx = 0, sfx = 0, moved = 0, holdT = null;
   vp.addEventListener('pointerdown', e => {
     if(e.pointerType === 'mouse' && e.button !== 0) return;
-    filmDrag = true; filmMoved = false; moved = 0;
+    filmDrag = true; filmMoved = false; filmHeld = false; moved = 0;
     sx = e.clientX; sfx = filmX;
+    clearTimeout(holdT);
+    /* 长按：就地添一张照片 */
+    holdT = setTimeout(() => {
+      if(moved > 6) return;
+      filmHeld = true; filmDrag = null;
+      if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(_){} }
+      pickFilm();
+    }, 550);
   });
   vp.addEventListener('pointermove', e => {
     if(!filmDrag) return;
     const dx = e.clientX - sx;
     moved = Math.max(moved, Math.abs(dx));
-    if(moved > 6) filmMoved = true;
-    filmX = Math.max(0, Math.min(maxX(), sfx - dx));
-    track.style.transform = 'translate3d(' + (-filmX) + 'px,0,0)';
+    if(moved > 6){
+      filmMoved = true; clearTimeout(holdT);
+      const u = unit();
+      let x = sfx - dx;
+      if(u > 0) x = ((x % u) + u) % u;           /* 往哪个方向拖都不会卡死在边上 */
+      filmX = x;
+      track.style.transform = 'translate3d(' + (-filmX) + 'px,0,0)';
+    }
   });
-  const end = () => {
+  const end = e => {
+    clearTimeout(holdT);
+    if(filmHeld){ filmHeld = false; filmDrag = null; return; }
     if(!filmDrag) return;
     filmDrag = null;
+    /* 点在格子外的空白/齿孔上：也当添照片 */
+    const onCell = e && e.target && e.target.closest ? e.target.closest('.film-cell') : null;
+    if(!filmMoved && !onCell && miniFrames().length) pickFilm();
     setTimeout(() => { filmMoved = false; }, 60);
   };
   vp.addEventListener('pointerup', end);
-  vp.addEventListener('pointercancel', end);
-  vp.addEventListener('pointerleave', end);
+  vp.addEventListener('pointercancel', () => { clearTimeout(holdT); filmDrag = null; });
+  vp.addEventListener('pointerleave', () => { clearTimeout(holdT); filmDrag = null; });
 }
 
 /* 大图预览 */
