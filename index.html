@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v52-2026-12-13  在 v51 基础上只动翻页时序与折角纸上的那一层副本，折角几何一处未改：①折角正/反面副本补上横向位移，翻到第 N 页时折角纸上显示的就是第 N 页（原来永远是章首，往回翻会闪出开头）；②往回翻改成和往前翻同一套「纸从平到翻走」的播放，不再倒放（倒放第一帧就是上一页整页）；③预热改成逐帧真实绘制三帧，并在静置 260ms 后就做，不再等 700ms -->
+<!-- build: v53-2026-12-13  修阅读模式互相污染：分页模式会把列宽写进 #readerContent 的行内样式，切回「上下滑动」「单章」时没清掉，文字还是多列排布，于是纵向阅读变成了横向拖动。现在切模式即清掉列宽/列距/位移，并由 applySingleChapter 兜底；翻页（左右）相关代码与折角几何未动 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v52-2026-12-13">
+<meta name="app-version" content="v53-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -4323,6 +4323,10 @@ function updateChapNav(){
 function applySingleChapter(){
   const rc = $('#readerContent'); if(!rc) return;
   const single = readerSettings.mode === 'single';
+  if(readerSettings.mode !== 'page'){
+    rc.style.columnWidth = ''; rc.style.columnGap = '';
+    rc.style.transform = '';
+  }
   rc.querySelectorAll('.chapter').forEach((el, i) => {
     el.classList.toggle('single-active', single && i === curChapterIdx);
   });
@@ -5632,6 +5636,9 @@ function init(){
       $('#readerContent').className = 'reader-content mode-' + readerSettings.mode;
       applySingleChapter();
       const _rc = $('#readerContent');
+      /* 分页模式会把列宽写成行内样式，切回上下滑动 / 单章时必须清掉，
+         否则文字仍是多列排布，越界就成了横向滑动 */
+      if(readerSettings.mode !== 'page'){ _rc.style.columnWidth = ''; _rc.style.columnGap = ''; _rc.style.removeProperty('column-width'); }
       _rc.scrollLeft = 0; _rc.style.transform = ''; pageIdx = 0;
       _rc.parentElement && _rc.parentElement.classList.toggle('paged', readerSettings.mode === 'page');
       if(readerSettings.mode === 'single') _rc.scrollTo({ top: 0, behavior: 'auto' });
