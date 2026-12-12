@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v48-2026-12-13  翻页改成真正的折页：右下角纸角掀起、整页随折痕移走、纸背透淡印；同步修分页步长导致左右被切 -->
+<!-- build: v49-2026-12-13  翻页重写为真实 3D 翻书：右下角纸角先向上掀起、绕折痕整页翻转、纸不透明（纸背仅极淡透印）、底页只在翻板覆盖不到处露出，彻底消除两页文字重叠；保留分页步长修复（文字不被切） -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v48-2026-12-13">
+<meta name="app-version" content="v49-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -492,7 +492,7 @@ html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border:1px so
 .cs-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 /* ===== 左右翻页：翻书动效 ===== */
-.reader-content-wrap{perspective:1500px}
+.reader-content-wrap{perspective:none}
 .reader-content.mode-page{backface-visibility:hidden;will-change:transform;scroll-snap-type:none}
 .reader-content.mode-page.turn-next{animation:flipNext .46s cubic-bezier(.22,.68,.24,1)}
 .reader-content.mode-page.turn-prev{animation:flipPrev .46s cubic-bezier(.22,.68,.24,1)}
@@ -506,30 +506,7 @@ html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border:1px so
   38%{transform:rotateY(3.2deg)}
   100%{transform:rotateY(0deg)}
 }
-.curl{position:absolute;bottom:0;right:0;width:52vw;height:52vw;max-width:280px;max-height:280px;
-  pointer-events:none;z-index:40;opacity:0;transform-origin:100% 100%;
-  clip-path:polygon(100% 0,100% 100%,0 100%);
-  background:linear-gradient(135deg,rgba(0,0,0,0) 49.2%,rgba(0,0,0,.15) 50%,rgba(0,0,0,.04) 50.8%,#FDFBF6 51.6%,#F2ECDC 85%,#E3DBC7 100%);
-  filter:drop-shadow(-6px -9px 13px rgba(0,0,0,.30))}
-.curl.prev{right:auto;left:0;transform-origin:0 100%;clip-path:polygon(0 0,100% 100%,0 100%);
-  background:linear-gradient(225deg,rgba(0,0,0,0) 49.2%,rgba(0,0,0,.15) 50%,rgba(0,0,0,.04) 50.8%,#FDFBF6 51.6%,#F2ECDC 85%,#E3DBC7 100%);
-  filter:drop-shadow(6px -9px 13px rgba(0,0,0,.30))}
-.curl.next{animation:curlNext .52s cubic-bezier(.3,.7,.3,1) forwards}
-.curl.prev{animation:curlPrev .52s cubic-bezier(.3,.7,.3,1) forwards}
-@keyframes curlNext{
-  0%{opacity:0;transform:scale(.2) rotate(0deg)}
-  18%{opacity:1;transform:scale(.55) rotate(-2.5deg)}
-  55%{opacity:1;transform:scale(.9) rotate(-5.5deg)}
-  82%{opacity:.92;transform:scale(1.08) rotate(-8deg)}
-  100%{opacity:0;transform:scale(1.2) rotate(-10deg)}
-}
-@keyframes curlPrev{
-  0%{opacity:0;transform:scale(.25) rotate(0deg)}
-  18%{opacity:1;transform:scale(.55) rotate(2.5deg)}
-  55%{opacity:1;transform:scale(.9) rotate(5.5deg)}
-  82%{opacity:.92;transform:scale(1.08) rotate(8deg)}
-  100%{opacity:0;transform:scale(1.2) rotate(10deg)}
-}
+.curl{display:none}
 
 /* 左右翻页：按屏分栏，翻一屏停一屏 */
 .reader-content.mode-page{
@@ -544,17 +521,19 @@ html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border:1px so
 }
 .reader-content.mode-page.dragging{transition:none}
 .reader-content-wrap.paged{overscroll-behavior-x:none;overscroll-behavior-y:contain;touch-action:pan-y}
-.peel-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:36;visibility:hidden;transform:translateZ(2px)}
+.peel-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:36;visibility:hidden;transform:translateZ(2px);isolation:isolate}
 .peel-wrap.show{visibility:visible}
 .peel-base{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
-.peel-shade{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1}
-.peel-sheet,.peel-flap{position:absolute;left:0;top:0;width:100%;height:100%}
-.peel-sheet{z-index:2}.peel-flap{z-index:3}
-.peel-sheet,.peel-flap{will-change:transform,clip-path}
-.peel-base .reader-content,.peel-base .reader-content,.peel-sheet .reader-content,.peel-flap .reader-content{position:absolute;left:0;top:0;width:100%;height:100%;transition:none!important;will-change:auto!important;contain:none!important}
-.peel-shade{background:radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.16),rgba(0,0,0,0) 60%);opacity:0}
-.peel-flap-in{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
-.peel-paper{position:absolute;left:0;top:0;width:100%;height:100%}
+.peel-shade{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;background:radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.16),rgba(0,0,0,0) 60%);opacity:0}
+.peel-cshadow{position:absolute;z-index:1;pointer-events:none;background-repeat:no-repeat}
+.peel-sheet{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2}
+.peel-flap{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;perspective:none}
+.peel-flap-in{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;transform-style:preserve-3d}
+.flap-face{position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap-back{transform:rotateY(180deg)}
+.peel-base .reader-content,.peel-sheet .reader-content,.flap-face .reader-content{position:absolute;left:0;top:0;width:100%;height:100%;transition:none!important;will-change:auto!important;contain:none!important}
+.flap-paper{position:absolute;left:0;top:0;width:100%;height:100%}
+.sheet-paper{position:absolute;left:0;top:0;width:100%;height:100%}
 .reader-content.mode-page .chapter{break-inside:auto;}
 .reader-content.mode-page .chapter+.chapter{break-before:column;}
 
@@ -4480,20 +4459,7 @@ function syncChapterByPage(idx){
   if(i !== curChapterIdx){ curChapterIdx = i; updateChapNav(); }
 }
 
-/* 翻书动效：只折页角 */
-function flipFx(dir){
-  const rc = $('#readerContent'); if(!rc) return;
-  const wrap = rc.parentElement; if(!wrap) return;
-  const _now = Date.now();
-  if(rc._curlAt && _now - rc._curlAt < 160) return;
-  rc._curlAt = _now;
-  wrap.querySelectorAll('.curl').forEach(e => e.remove());
-  const curl = document.createElement('div');
-  curl.className = 'curl ' + (dir > 0 ? 'next' : 'prev');
-  wrap.appendChild(curl);
-  setTimeout(()=>curl.remove(), 600);
-}
-
+/* 折页：角先掀起来，能看到纸背，再整页翻过去（真实 3D 翻书） */
 function goPage(i, animate){
   const rc = $('#readerContent'); if(!rc) return;
   const _w = rc.parentElement; if(_w) _w.classList.toggle('paged', readerSettings.mode === 'page');
@@ -4515,7 +4481,7 @@ function buildPeel(iW){
   if(!peelWrap){
     peelWrap = document.createElement('div');
     peelWrap.className = 'peel-wrap';
-    peelWrap.innerHTML = '<div class="peel-base"></div><div class="peel-shade"></div><div class="peel-sheet"></div><div class="peel-flap"></div>';
+    peelWrap.innerHTML = '<div class="peel-base"></div><div class="peel-cshadow"></div><div class="peel-shade"></div><div class="peel-sheet"></div><div class="peel-flap"></div>';
     wrap.appendChild(peelWrap);
   }
   const baseBox  = peelWrap.querySelector('.peel-base');
@@ -4532,30 +4498,38 @@ function buildPeel(iW){
     return c;
   };
   baseBox.innerHTML = ''; sheetBox.innerHTML = ''; flapBox.innerHTML = '';
+  const bc = mk();
+  bc.style.left = (-(iW + peelDir * pageStep())) + 'px';
+  bc.style.transform = 'none';
+  baseBox.appendChild(bc);
+  const spaper = document.createElement('div');
+  spaper.className = 'sheet-paper';
+  sheetBox.appendChild(spaper);
+  sheetBox.appendChild(mk());
   const flapIn = document.createElement('div');
   flapIn.className = 'peel-flap-in';
   flapBox.appendChild(flapIn);
-  const bc = mk();
-  bc.style.transform = 'translateX(' + (-(iW + peelDir * pageStep())) + 'px)';
-  baseBox.appendChild(bc);
-  sheetBox.appendChild(mk());
-  const fpaper = document.createElement('div');
-  fpaper.className = 'peel-paper';
-  flapIn.appendChild(fpaper);
-  const fc = mk();
-  fc.style.opacity = '.12';           // 纸背透出来的字，极淡，只当纹路
-  fc.style.filter = 'grayscale(.6)';
-  flapIn.appendChild(fc);
+  const front = document.createElement('div');
+  front.className = 'flap-face flap-front';
+  const fp1 = document.createElement('div'); fp1.className = 'flap-paper';
+  front.appendChild(fp1); front.appendChild(mk());
+  const back = document.createElement('div');
+  back.className = 'flap-face flap-back';
+  const fp2 = document.createElement('div'); fp2.className = 'flap-paper';
+  const bclone = mk(); bclone.style.opacity = '.14'; bclone.style.filter = 'grayscale(.6)';
+  back.appendChild(fp2); back.appendChild(bclone);
+  flapIn.appendChild(front); flapIn.appendChild(back);
   const ov = document.getElementById('readerOverlay');
   const bg = ov ? getComputedStyle(ov).backgroundColor : '#fff';
-  const paper = (bg && bg !== 'rgba(0, 0, 0, 0)') ? bg : '#FFFDF9';
+  let paper = (bg && bg !== 'rgba(0, 0, 0, 0)') ? bg : '#FFFDF9';
+  const pl = paper.toLowerCase();
+  if(pl === '#ffffff' || pl === '#fff' || /^rgb\(255,\s*255,\s*255\)$/.test(paper)) paper = '#fefefe';
   baseBox.style.background = paper;
-  rc.style.visibility = 'hidden';
   sheetBox.style.background = paper;
-  flapBox.style.background = paper;
-  fpaper.style.backgroundColor = paper;
-  fpaper.style.backgroundImage = 'linear-gradient(' + (peelDir > 0 ? '315deg' : '45deg') + ',rgba(0,0,0,.12),rgba(0,0,0,0) 60%)';
-  peel = { baseBox, sheetBox, flapBox, shade: peelWrap.querySelector('.peel-shade') };
+  spaper.style.background = paper;
+  fp1.style.background = paper; fp2.style.background = paper;
+  rc.style.visibility = 'hidden';
+  peel = { baseBox, sheetBox, flapBox, cshadow: peelWrap.querySelector('.peel-cshadow'), shade: peelWrap.querySelector('.peel-shade') };
   peel.dir = peelDir; peel.off = iW;
   peelWrap.classList.add('show');
   return peel;
@@ -4586,31 +4560,63 @@ function peelRender(p){
   const rc = $('#readerContent'); if(!rc) return;
   const W = rc.clientWidth, H = rc.clientHeight, off = peel.off || 0;
   const rect = [[0,0],[W,0],[W,H],[0,H]];
-  let keepPaper, foldPaper, mat, c;
-  if(peelDir > 0){                    // 右下角往上折
+  let keepPaper, foldPaper, c;
+  if(peelDir > 0){
     c = (W + H) * (1 - p);
-    keepPaper = clipHalf(rect, 1, 1, c);        // x+y <= c
-    foldPaper = clipHalf(rect, -1, -1, -c);     // x+y >= c
-    mat = 'matrix(0,-1,-1,0,' + c + ',' + c + ')';
-  }else{                              // 左下角往上折
+    keepPaper = clipHalf(rect, 1, 1, c);
+    foldPaper = clipHalf(rect, -1, -1, -c);
+  }else{
     c = H - (W + H) * p;
-    keepPaper = clipHalf(rect, -1, 1, c);       // -x+y <= c
-    foldPaper = clipHalf(rect, 1, -1, -c);      // -x+y >= c
-    mat = 'matrix(0,1,1,0,' + (-c) + ',' + c + ')';
+    keepPaper = clipHalf(rect, -1, 1, c);
+    foldPaper = clipHalf(rect, 1, -1, -c);
   }
   const shift = pts => pts.map(pt => [pt[0] + off, pt[1]]);
-  const { sheetBox, flapBox, shade } = peel;
+  const { baseBox, sheetBox, flapBox, cshadow, shade } = peel;
   sheetBox.style.transform = 'translateX(' + (-off) + 'px)';
   sheetBox.style.clipPath = polyStr(shift(keepPaper));
-  const fin = flapBox.querySelector('.peel-flap-in');
-  if(fin) fin.style.transform = mat + ' translateX(' + (-off) + 'px)';
   flapBox.style.clipPath = polyStr(shift(foldPaper));
-  if(shade){
-    shade.style.opacity = String(Math.min(.85, p * 1.15));
-    shade.style.background = peelDir > 0
-      ? 'radial-gradient(130% 95% at 100% 100%,rgba(0,0,0,.20),rgba(0,0,0,0) 58%)'
-      : 'radial-gradient(130% 95% at 0% 100%,rgba(0,0,0,.20),rgba(0,0,0,0) 58%)';
+  let th;
+  if(p <= 0.85){ th = (65 * Math.PI / 180) * (p / 0.85); }
+  else { th = (65 * Math.PI / 180) + (115 * Math.PI / 180) * ((p - 0.85) / 0.15); }
+  const co = Math.cos(th), si = Math.sin(th), s2 = 1 / Math.sqrt(2);
+  let basePaper = foldPaper;
+  if(co > 0){
+    if(peelDir > 0){
+      const edge = c + (W + H - c) * co;
+      basePaper = clipHalf(foldPaper, -1, -1, -edge);
+    }else{
+      const edge = c + (H - c) * co;
+      basePaper = clipHalf(foldPaper, 1, -1, -edge);
+    }
   }
+  baseBox.style.clipPath = polyStr(basePaper);
+  if(cshadow){
+    cshadow.style.width = (2 * W) + 'px';
+    cshadow.style.height = (2 * H) + 'px';
+    cshadow.style.clipPath = polyStr(basePaper);
+    if(peelDir > 0){
+      cshadow.style.background = 'linear-gradient(135deg, rgba(0,0,0,.2) 0px, rgba(0,0,0,0) 34px)';
+      if(c <= H){ cshadow.style.left = '0px'; cshadow.style.top = c + 'px'; }
+      else { cshadow.style.left = (c - H) + 'px'; cshadow.style.top = H + 'px'; }
+    }else{
+      cshadow.style.background = 'linear-gradient(225deg, rgba(0,0,0,.2) 0px, rgba(0,0,0,0) 34px)';
+      if(c <= H){ cshadow.style.left = (-2 * W) + 'px'; cshadow.style.top = c + 'px'; }
+      else { cshadow.style.left = (c - H - 2 * W) + 'px'; cshadow.style.top = H + 'px'; }
+    }
+  }
+  let ux, uy, p0x, p0y;
+  if(peelDir > 0){ ux = -s2; uy = s2; p0x = W; p0y = c - W; }
+  else{ ux = s2; uy = s2; p0x = 0; p0y = c; }
+  const R00 = co + ux*ux*(1-co), R01 = ux*uy*(1-co), R02 = uy*si;
+  const R10 = uy*ux*(1-co), R11 = co + uy*uy*(1-co), R12 = -ux*si;
+  const R20 = -uy*si, R21 = ux*si, R22 = co;
+  const t03 = p0x - R00*p0x - R01*p0y;
+  const t13 = p0y - R10*p0x - R11*p0y;
+  const t23 = -R20*p0x - R21*p0y;
+  const fin = flapBox.querySelector('.peel-flap-in');
+  const nums = [R00,R01,R02,0,R10,R11,R12,0,R20,R21,R22,0,t03,t13,t23,1];
+  fin.style.transform = 'matrix3d(' + nums.map(n => Number(n).toFixed(4)).join(',') + ')';
+  if(shade) shade.style.opacity = String(Math.min(.32, p * 0.7));
 }
 
 function peelOpen(iW){
@@ -4645,23 +4651,14 @@ function turnPage(dir){
   const next = pageIdx + dir;
   if(next < 0 || next > n - 1) return;
   peelBusy = true; peelDir = dir;
-  if(!peelOpen()){ goPage(next, false); peelBusy = false; return; }
+  const iW = pageIdx * pageStep();
+  if(!peelOpen(iW)){ goPage(next, false); peelBusy = false; return; }
   goPage(next, false);
-  const MAXP = .55;                       // 折角掀到这里就足已看出「纸在动」
   const fin = ()=>{ peelClose(); peelBusy = false; };
-  const fadeOut = ()=>{
-    peelWrap.style.transition = 'opacity .16s linear';
-    peelWrap.style.opacity = '0';
-    setTimeout(()=>{ peelWrap.style.transition = ''; peelWrap.style.opacity = ''; fin(); }, 170);
-  };
   if(dir > 0){
-    peelAnimate(0.001, MAXP, 400, fadeOut);
+    peelAnimate(0.001, 1, 460, fin);
   }else{
-    peelWrap.style.opacity = '0';
-    peelWrap.style.transition = 'opacity .16s linear';
-    peelWrap.style.opacity = '1';
-    setTimeout(()=>{ peelWrap.style.transition = ''; }, 200);
-    peelAnimate(MAXP, 0.001, 400, fin);
+    peelAnimate(1, 0.001, 460, fin);
   }
 }
 window.turnPage = turnPage;
