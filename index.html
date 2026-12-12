@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v39-2026-12-12">
+<meta name="app-version" content="v42-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1216,6 +1216,142 @@ html[data-layout="classic"] #page-search>.adv[open] .tag-group-title{font-size:1
   font-size:12.5px;line-height:1.6;padding:9px 12px;margin-bottom:14px;border-radius:8px;
   background:rgba(128,128,128,.09);color:var(--text)}
 .seed-line button{flex:0 0 auto;font-size:11px;opacity:.6;border-bottom:1px solid currentColor;padding-bottom:1px}
+
+/* 简约提示弹窗 */
+.uialert-overlay{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
+  background:rgba(20,20,20,.34);opacity:0;pointer-events:none;transition:opacity .22s;padding:0 34px}
+.uialert-overlay.show{opacity:1;pointer-events:auto}
+.uialert-card{width:100%;max-width:320px;background:var(--bg);border-radius:14px;padding:22px 20px 16px;
+  box-shadow:0 18px 44px rgba(0,0,0,.16);transform:translateY(8px) scale(.98);transition:transform .22s}
+.uialert-overlay.show .uialert-card{transform:none}
+.uialert-title{font-size:14.5px;font-weight:600;letter-spacing:.06em;color:var(--text);margin-bottom:10px}
+.uialert-msg{font-size:13px;line-height:1.75;color:var(--sub);word-break:break-word;max-height:38vh;overflow-y:auto;
+  padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:2px;white-space:pre-wrap}
+.uialert-btn{display:block;width:100%;padding:12px 0 6px;font-size:13.5px;letter-spacing:.24em;text-indent:.24em;
+  color:var(--text);background:transparent}
+.uialert-btn:active{opacity:.5}
+
+.r-bg-row{display:flex;align-items:center;gap:8px;width:100%}
+.r-mini-btn{font-size:12px;padding:7px 13px;border:1px solid var(--border);border-radius:8px;
+  color:var(--text);background:transparent;letter-spacing:.06em}
+.r-mini-btn:active{opacity:.6}
+.r-mini-tip{font-size:11px;color:var(--sub);letter-spacing:.04em;margin-left:auto;
+  max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-settings-panel{max-height:82vh;overflow-y:auto}
+
+/* 搜索入口只留在首页；书架与设置页退回纯标题 */
+.header-search.plain{border-color:transparent!important;background:transparent!important;pointer-events:none;padding-left:0;padding-right:0}
+.header-search.plain .hs-ico{display:none}
+
+/* ===== 正文里的「特殊段落」：聊天 / 书信 / 热搜 / 报道 / 动态 / 论坛 / 邮件 / 日记 / 剧本 ===== */
+.sp{margin:16px 0;line-height:1.75;font-size:.94em}
+.sp-tag{font-size:9px;letter-spacing:.22em;color:var(--sub);margin-bottom:8px;text-transform:uppercase}
+
+/* 聊天记录 */
+.sp-chat{padding:14px 14px 10px;border-radius:12px;background:rgba(128,128,128,.07)}
+html[data-theme="night"] .sp-chat{background:rgba(255,255,255,.05)}
+.sp-sys{font-size:10.5px;color:var(--sub);text-align:center;margin:6px 0;letter-spacing:.04em}
+.sp-msg{display:flex;flex-direction:column;margin:9px 0;max-width:82%}
+.sp-msg.l{align-items:flex-start}
+.sp-msg.r{align-items:flex-end;margin-left:auto}
+.sp-who{font-size:9.5px;color:var(--sub);margin:0 4px 3px;letter-spacing:.08em}
+.sp-bub{display:inline-block;padding:8px 12px;border-radius:12px;background:var(--card);
+  border:1px solid var(--border);word-break:break-word;font-size:.95em}
+.sp-msg.l .sp-bub{border-top-left-radius:3px}
+.sp-msg.r .sp-bub{border-top-right-radius:3px;background:rgba(156,123,59,.14);border-color:rgba(156,123,59,.3)}
+html[data-theme="night"] .sp-msg.r .sp-bub{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.16)}
+
+/* 书信 / 日记 */
+.sp-letter,.sp-diary{position:relative;padding:20px 20px 18px;background:var(--card);border:1px solid var(--border);
+  border-radius:6px;font-family:"Songti SC",Georgia,serif;font-size:.98em;line-height:2}
+.sp-letter p,.sp-diary p{margin:0 0 6px}
+.sp-letter .sp-sign{text-align:right;margin-top:12px;color:var(--sub);font-size:.9em}
+.sp-diary .sp-date{font-size:10px;letter-spacing:.2em;color:var(--sub);margin-bottom:10px;
+  border-bottom:1px dashed var(--border);padding-bottom:8px}
+
+/* 热搜 */
+.sp-hot{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.sp-hot-h{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;
+  letter-spacing:.2em;color:var(--accent);margin-bottom:8px}
+.sp-hot-row{display:flex;gap:9px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border)}
+.sp-hot-row:last-child{border-bottom:0}
+.sp-hot-no{flex:0 0 16px;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.sp-hot-row.top .sp-hot-no{color:var(--accent)}
+.sp-hot-row.top .sp-hot-t{color:var(--text);font-weight:600}
+.sp-hot-t{flex:1;min-width:0;font-size:.95em}
+.sp-hot-h2{flex:0 0 auto;font-size:10px;color:var(--sub)}
+
+/* 报道 / 新闻 */
+.sp-news{padding:16px 2px 6px;border-top:2px solid var(--text);border-bottom:1px solid var(--border)}
+.sp-news-h{font-family:Georgia,"Songti SC",serif;font-size:1.22em;font-weight:700;line-height:1.4;
+  margin-bottom:10px;letter-spacing:.01em}
+.sp-news-b{font-size:.95em;line-height:1.9;color:var(--text);opacity:.9}
+.sp-news-b p{margin:0 0 8px;text-indent:2em}
+
+/* 社交动态 */
+.sp-social{display:flex;flex-direction:column;gap:9px}
+.sp-post{display:flex;gap:10px;padding:11px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.sp-ava{flex:0 0 28px;height:28px;border-radius:50%;background:rgba(128,128,128,.16);color:var(--sub);
+  display:flex;align-items:center;justify-content:center;font-size:11px}
+.sp-post-main{flex:1;min-width:0}
+.sp-post-name{font-size:10px;color:var(--sub);letter-spacing:.06em;margin-bottom:4px}
+.sp-post-txt{font-size:.95em;line-height:1.7;word-break:break-word}
+.sp-post-bar{font-size:9.5px;color:var(--sub);margin-top:6px;letter-spacing:.08em}
+
+/* 论坛 */
+.sp-forum{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.sp-forum-h{padding:10px 14px;font-size:10px;letter-spacing:.2em;color:var(--sub);border-bottom:1px solid var(--border)}
+.sp-floor{padding:11px 14px;border-bottom:1px solid var(--border)}
+.sp-floor:last-child{border-bottom:0}
+.sp-floor-id{font-size:10px;color:var(--sub);letter-spacing:.06em;margin-bottom:3px}
+.sp-floor-t{font-size:.94em;line-height:1.7}
+
+/* 邮件 */
+.sp-mail{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.sp-mail-h{padding:11px 14px;border-bottom:1px solid var(--border);font-size:10.5px;line-height:1.9;color:var(--sub)}
+.sp-mail-h b{color:var(--text);font-weight:500;margin-left:4px}
+.sp-mail-b{padding:13px 14px;font-size:.95em;line-height:1.85}
+
+/* 剧本 */
+.sp-script{font-family:"Courier New","Songti SC",monospace;font-size:.9em;line-height:1.85;
+  background:rgba(128,128,128,.06);padding:13px 14px;border-radius:8px;white-space:pre-wrap}
+.sp-script .sc-scene{font-weight:700;letter-spacing:.1em;color:var(--text)}
+.sp-script .sc-name{color:var(--sub);letter-spacing:.06em}
+
+/* ===== 悬浮 API 切换按钮 ===== */
+.api-fab{position:fixed;right:14px;bottom:78px;z-index:900;width:46px;height:46px;border-radius:50%;
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.06em;
+  box-shadow:0 8px 22px rgba(0,0,0,.14);transition:transform .2s,opacity .2s}
+.api-fab:active{transform:scale(.94)}
+.api-fab .fab-dot{position:absolute;right:9px;top:9px;width:5px;height:5px;border-radius:50%;background:#4E9A5B}
+.api-fab.off .fab-dot{background:#B4553F}
+html[data-theme="shuge"] .api-fab{border-color:#D9C7A4;box-shadow:0 8px 20px rgba(90,70,40,.14)}
+
+.api-panel{position:fixed;right:12px;bottom:132px;z-index:1300;width:min(310px,calc(100vw - 32px));
+  background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;
+  box-shadow:0 20px 44px rgba(0,0,0,.18);opacity:0;transform:translateY(8px) scale(.98);
+  pointer-events:none;transition:.2s}
+.api-panel.show{opacity:1;transform:none;pointer-events:auto}
+.api-panel-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.api-panel-h b{font-size:13px;letter-spacing:.10em;font-weight:600}
+.api-panel-h span{font-size:9.5px;color:var(--sub);letter-spacing:.1em}
+.api-cur{font-size:10.5px;color:var(--sub);line-height:1.7;word-break:break-all;margin-bottom:10px;
+  padding-bottom:9px;border-bottom:1px solid var(--border)}
+.api-list{display:flex;flex-direction:column;gap:7px;max-height:44vh;overflow-y:auto}
+.api-item{outline:none;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:9px;padding:10px 11px;border:1px solid var(--border);
+  border-radius:9px;background:var(--card);text-align:left}
+.api-item.on{border-color:rgba(156,123,59,.55);background:rgba(156,123,59,.09)}
+html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
+.api-item:focus{outline:none}
+.api-item-main{flex:1;min-width:0}
+.api-item-n{font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.api-item-m{font-size:9.5px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.api-item i{font-style:normal;font-size:9px;letter-spacing:.1em;color:var(--sub)}
+.api-empty{font-size:11.5px;color:var(--sub);line-height:1.8;padding:4px 2px 8px}
+.api-foot{display:flex;gap:8px;margin-top:11px}
+.api-foot button{flex:1;padding:9px;font-size:11.5px;letter-spacing:.1em;border:1px solid var(--border);
+  border-radius:9px;color:var(--text);background:transparent}
 </style>
 </head>
 <body>
@@ -1694,6 +1830,9 @@ html[data-layout="classic"] #page-search>.adv[open] .tag-group-title{font-size:1
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </button>
     <div class="reader-title" id="readerTitle">文章详情</div>
+    <button class="icon-btn" id="readerApiBtn" aria-label="切换接口">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M4 12h13M4 17h6"></path><circle cx="17.5" cy="7" r="1.8"></circle><circle cx="14" cy="17" r="1.8"></circle></svg>
+    </button>
     <button class="icon-btn" id="readerSettingBtn">Aa</button>
   </div>
   <div class="reader-content-wrap">
@@ -1727,6 +1866,15 @@ html[data-layout="classic"] #page-search>.adv[open] .tag-group-title{font-size:1
   <!-- 导出面板 -->
   <!-- 阅读器设置面板 -->
   <div class="reader-settings-panel" id="readerSettingsPanel">
+    <div class="r-setting-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <span class="r-setting-label">背景图片</span>
+      <div class="r-bg-row">
+        <button class="r-mini-btn" id="readerBgUpload">上传图片</button>
+        <button class="r-mini-btn" id="readerBgClear">去掉图片</button>
+        <span class="r-mini-tip" id="readerBgState">纯色</span>
+      </div>
+      <input type="file" id="readerBgInput" accept="image/*" style="display:none">
+    </div>
     <div class="r-setting-row">
       <span class="r-setting-label">背景颜色</span>
       <div class="r-color-group" id="readerBgGroup">
@@ -1779,6 +1927,20 @@ html[data-layout="classic"] #page-search>.adv[open] .tag-group-title{font-size:1
     <div class="modal-header"><h2 id="modalTitle">标题</h2><button class="icon-btn" id="modalClose">✕</button></div>
     <div class="modal-body" id="modalBody"></div>
     <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<button class="api-fab" id="apiFab" aria-label="切换接口">
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M4 12h13M4 17h6"></path><circle cx="17.5" cy="7" r="1.8"></circle><circle cx="14" cy="17" r="1.8"></circle></svg>
+  <span class="fab-dot"></span>
+</button>
+<div class="api-panel" id="apiPanel">
+  <div class="api-panel-h"><b>接 口</b><span id="apiPanelModel"></span></div>
+  <div class="api-cur" id="apiPanelCur"></div>
+  <div class="api-list" id="apiPanelList"></div>
+  <div class="api-foot">
+    <button id="apiPanelGo">去设置里改</button>
+    <button id="apiPanelClose">收起</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -1869,6 +2031,12 @@ function joinChapters(chs){
 const APP_VERSION = (document.querySelector('meta[name="app-version"]')||{}).content || 'dev';
 
 /* ================= 状态管理 ================= */
+const DEFAULT_STYLES = [
+  {id:'s1', title:'晋江文学', content:'侧重人物内心与情感张力，心理描写细密，节奏舒缓克制；对话含蓄有潜台词，多用留白与细节（眼神、手指、呼吸）传情绪；避免狗血直给和大段解释，结尾留一点余味。'},
+  {id:'s2', title:'起点文学', content:'节奏明快，信息密度高，冲突推进爽利；多用短句和动作描写，场面感强，重视设定自洽与力量/资源的具体化；对话带目的性，少铺陈抒情。'},
+  {id:'s3', title:'番茄文学', content:'开场即冲突，钩子密，短句短段，情绪强对比（憋屈—反转—打脸）；多用口语化表达与内心吐槽，忌长段环境描写与慢热铺陈。'},
+  {id:'s4', title:'LOFTER文学', content:'偏同人向，重氛围与意象，语言有个人风格与轻微文艺感；善用感官细节与隐喻，情绪克制但后劲足，可适度使用碎片化叙事与留白。'}
+];
 const state = {
   theme:'shuge', profile:{name:'', avatar:''}, ao3Draft:null, genLog:[], seeds:[], selectedTags:{}, customTags:{}, hiddenTags:{}, shelf:[], 
   apiUrl:'', apiKey:'', apiModel:'gpt-3.5-turbo',
@@ -1876,7 +2044,7 @@ const state = {
   updateUrl: '',
   streaming: true,
   characters: [], masks: [], worldviews: [], worldbooks: [],
-  styles: [{id:'s1', title:'晋江文学', content:''}, {id:'s2', title:'起点文学', content:''}, {id:'s3', title:'番茄文学', content:''}, {id:'s4', title:'LOFTER文学', content:''}],
+  styles: DEFAULT_STYLES.map(s=>({...s})),
   appIcon: '', // 存储自定义图标 base64
   customFont: null // 存储用户上传的自定义字体
 };
@@ -1923,7 +2091,14 @@ function load(){
     ['characters','masks','worldviews','worldbooks','apiPresets','styles'].forEach(k => {
       if(!Array.isArray(state[k])) state[k] = [];
     });
-    if(!state.styles.length) state.styles = [{id:'s1', title:'晋江文学', content:''}, {id:'s2', title:'起点文学', content:''}];
+    if(!state.styles.length) state.styles = DEFAULT_STYLES.map(s=>({...s}));
+    else {
+      // 老版本的文风预设内容为空，补上默认说明（只补空的，不覆盖用户改过的）
+      DEFAULT_STYLES.forEach(d=>{
+        const t = state.styles.find(s=>s.title===d.title);
+        if(t && !String(t.content||'').trim()) t.content = d.content;
+      });
+    }
     if(!state.profile || typeof state.profile !== 'object') state.profile = {name:'', avatar:''};
     if(!Array.isArray(state.genLog)) state.genLog = [];
     if(!Array.isArray(state.seeds)) state.seeds = [];
@@ -2039,6 +2214,17 @@ function switchPage(p){
   document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+p));
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===p));
   $('#headerTitle').textContent = pageTitleFor(p, layoutNow());
+  const hs = document.getElementById('headerSearchBtn');
+  if(hs) hs.classList.toggle('plain', p !== 'search');
+  if(p !== 'settings'){
+    document.querySelectorAll('#page-settings .settings-section.expanded').forEach(s=>s.classList.remove('expanded'));
+  }
+  if(p === 'settings') syncFabDot();
+}
+
+function syncFabDot(){
+  const f = document.getElementById('apiFab');
+  if(f) f.classList.toggle('off', !state.apiUrl);
 }
 
 /* ================= 标签渲染 ================= */
@@ -2562,7 +2748,7 @@ async function aiSeeds(){
     state.seeds = arr.slice(0,5).map(x=>({title:x.title, intro:x.intro, tags:tags.slice(), ts:Date.now()}));
     save(); ssRenderSeeds();
   }catch(e){
-    alert('❌ AI 起名失败：\n' + e.message);
+    uiAlert(e.message, 'AI 起名失败');
   }
   if(btn){ btn.disabled=false; btn.textContent=btn.dataset.old||'让 AI 拟 5 个书名与简介'; }
 }
@@ -2704,7 +2890,7 @@ function renderLibs() {
       <div class="item-card">
         <div class="item-info" onclick="editLibItem('${key}', '${item.id}')">
           <div class="item-title">${esc(item.title)}</div>
-          ${item.content ? `<div class="item-desc">${esc(item.content.substring(0,20))}...</div>` : ''}
+          ${item.content ? `<div class="item-desc">${esc(item.content.replace(/\s+/g,' ').substring(0, key==='styles'?58:20))}${item.content.length>(key==='styles'?58:20)?'…':''}</div>` : `<div class="item-desc" style="opacity:.6">${key==='styles'?'还没有写说明，点进去补一句':'无内容'}</div>`}
         </div>
         <button class="item-del" onclick="delLibItem('${key}', '${item.id}')">删除</button>
       </div>
@@ -2727,21 +2913,20 @@ window.editLibItem = function(key, id = null) {
     <div class="field"><label class="field-label">${isStyle ? '文风名称' : '标题 / 名称'}</label>
       <input type="text" id="libTitle" class="text-input" value="${esc(item.title)}" placeholder="${isStyle ? '例如：古风、悬疑' : '例如：男主设定、末世背景'}">
     </div>
-    ${isStyle ? '' : `
     <div class="field">
-      <label class="field-label">详细内容</label>
+      <label class="field-label">${isStyle ? '文风说明（会写进生成指令）' : '详细内容'}</label>
       <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
         <button class="btn btn-outline" style="flex:1" onclick="importToTextarea()">导入 docx/txt/json 自动填充</button>
       </div>
-      <textarea id="libContent" class="text-area" rows="8" placeholder="填写具体设定...">${esc(item.content)}</textarea>
+      <textarea id="libContent" class="text-area" rows="8" placeholder="${isStyle ? '写清这套文风要什么：句式长短、情绪浓度、对话风格、忌讳什么…' : '填写具体设定...'}">${esc(item.content)}</textarea>
+      ${isStyle ? '<div style="font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6;">这段文字会原样附在生成提示里，越具体越像。</div>' : ''}
     </div>
-    `}
   `;
   
   openModal('编辑设定', body, [
     {label:'保存', type:'primary', onclick:()=>{
       const t = $('#libTitle').value.trim();
-      const c = isStyle ? '' : $('#libContent').value.trim();
+      const c = ($('#libContent') ? $('#libContent').value.trim() : '');
       if(!t) return toast('请填写名称');
       if(id) {
         const target = state[key].find(x=>x.id===id);
@@ -3051,6 +3236,10 @@ function openGenerateModal() {
     </div>
     <div class="field"><label class="field-label">文风设定</label>
       <select class="select" id="mStyle">${styleOptions}</select>
+      <div id="mStyleHint" style="font-size:12px;color:var(--sub);line-height:1.65;margin-top:7px;">${esc((state.styles.find(s=>s.title===state.styles[0].title)||{}).content||'')}</div>
+    </div>
+    <div class="field"><label class="field-label">文体形式</label>
+      <select class="select" id="mForm">${WRITE_FORMS.map(f=>`<option value="${f}">${f}</option>`).join('')}</select>
     </div>
     <div class="field"><label class="field-label">AI扩写指令（选填）</label>
       <textarea class="text-area" id="mExpand" rows="3" placeholder="例如：两人在雨夜重逢，气氛暧昧...">${esc(state.seedIntro || state.ideaDraft || '')}</textarea>
@@ -3059,6 +3248,13 @@ function openGenerateModal() {
       <textarea class="text-area" id="mForbidden" rows="2" placeholder="例如：政治敏感、暴力、OOC..."></textarea>
     </div>
   `;
+  setTimeout(()=>{
+    const sel = $('#mStyle'), hint = $('#mStyleHint');
+    if(sel && hint){
+      const upd = () => { const o = (state.styles||[]).find(s=>s.title===sel.value); hint.textContent = (o && o.content) ? o.content : '这套文风还没写说明，到「文风预设」里点进去补，生成时会按它写。'; };
+      sel.onchange = upd; upd();
+    }
+  }, 30);
   openModal('生成设置', body, [
     {label: '取消', type: 'outline', onclick: closeModal},
     {label: '开始生成', type: 'primary', onclick: ()=>handleGenerate(tags)}
@@ -3076,6 +3272,9 @@ async function handleGenerate(tags) {
   const wc = parseInt($('#mWordCount').value,10) || 1000;
   const cn = parseInt(($('#mChapterCount')||{}).value,10) || 3;
   const ex = $('#mExpand').value.trim(), st = $('#mStyle').value;
+  const fm = ($('#mForm') && $('#mForm').value) || '常规叙述';
+  const styleObj = (state.styles || []).find(s => s.title === st);
+  const stylePrompt = (styleObj && (styleObj.content || '').trim()) || '';
   
   const selectedIds = [];
   document.querySelectorAll('#modalBody input[type="checkbox"]:checked').forEach(cb => selectedIds.push(cb.value));
@@ -3086,7 +3285,10 @@ async function handleGenerate(tags) {
   btn.disabled = true; btn.textContent = '生成中...';
   
   try {
-    const p = `请以【${st}】文风创作同人小说，共 ${cn} 章，每章约 ${wc} 字。\n标签：${tags.join('、')}\n${ex ? '具体指令：' + ex + '\n' : ''}严禁内容：${f}${ao3PromptBlock(ao3Meta)}\n\n格式要求（严格遵守）：\n1. 每一章的第一行单独写「第X章 章节标题」，X 用汉字（第一章、第二章…），标题 4-10 字，要像小说章节名；\n2. 章节标题的下一行开始写该章正文，段落之间空一行；\n3. 不要使用 Markdown 符号（#、*、-、>），不要输出任何解释、说明、总结或"全文完"之类的话。`;
+    const p = `请以【${st}】文风创作同人小说，共 ${cn} 章，每章约 ${wc} 字。\n标签：${tags.join('、')}\n${stylePrompt ? '【文风要求】\n' + stylePrompt + '\n' : ''}${ex ? '具体指令：' + ex + '\n' : ''}严禁内容：${f}${ao3PromptBlock(ao3Meta)}\n`
+      + formRule(fm)
+      + spPromptRule()
+      + `\n格式要求（严格遵守）：\n1. 每一章的第一行单独写「第X章 章节标题」，X 用汉字（第一章、第二章…），标题 4-10 字，要像小说章节名；\n2. 章节标题的下一行开始写该章正文，段落之间空行；\n3. 不要使用 Markdown 符号（#、*、-、>），不要输出任何解释、说明、总结或"全文完"之类的话。`;
     const box = document.createElement('div');
     box.className = 'stream-box';
     box.style.marginTop = '14px';
@@ -3134,6 +3336,9 @@ async function handleGenerate(tags) {
       settingIds: selectedIds.slice(),
       threads: '',
       cover: '',
+      form: fm,
+      styleName: st,
+      stylePrompt: stylePrompt,
       ao3: ao3Meta || null
     };
     state.shelf.unshift(newArticle); 
@@ -3147,9 +3352,211 @@ async function handleGenerate(tags) {
     openReader(newArticle.id);
   } catch (e) {
     // 这里由于 callAI 的强化，会显示非常详细的原因
-    alert('❌ 生成失败：\n' + e.message); 
+    uiAlert(e.message, '生成失败');
     btn.disabled = false; btn.textContent = '开始生成';
   }
+}
+
+
+
+/* ================= 文体形式 / 特殊段落规则 ================= */
+const WRITE_FORMS = ['常规叙述','聊天体','论坛体','知乎体','直播体','剧本格式','新闻体','阅读体','邮件体','日记体'];
+function formRule(fm){
+  if(!fm || fm === '常规叙述') return '';
+  const map = {
+    '聊天体':'整章以聊天软件对话为主推进，用 [[CHAT]] 块承载对话，可夹少量旁白交代时间与动作。',
+    '论坛体':'整章以论坛/贴吧帖子与回复推进，用 [[FORUM]] 块写楼层，标题与楼主人设要贴。',
+    '知乎体':'整章以知乎提问 + 高赞回答推进，可用 [[NEWS]] 写提问标题、[[FORUM]] 写回答与评论。',
+    '直播体':'整章以直播间视角推进，弹幕、礼物、主播口播交替，弹幕可用 [[SOCIAL]] 或 [[CHAT]]。',
+    '剧本格式':'整章按剧本写：场次标题、场景、人物、对白、动作提示，用 [[SCRIPT]] 块承载。',
+    '新闻体':'整章以报道口吻写，用 [[NEWS]] 写标题与正文，可插入 [[HOTSEARCH]] 反映舆论。',
+    '阅读体':'角色一起读原作/读档案的形式，读到的段落用 [[LETTER]] 或 [[NEWS]] 呈现，穿插角色反应。',
+    '邮件体':'整章以邮件往来推进，用 [[MAIL]] 块，每封写清收件人、主题与正文。',
+    '日记体':'整章以日记推进，用 [[DIARY]] 块，每天标日期，语气贴人物。'
+  };
+  return `\n文体形式：${fm}。${map[fm]||''}\n`;
+}
+function spPromptRule(){
+  return '\n【可选：特殊段落】如果情节合适，可插入 1–2 处特殊段落增强现场感（不必每章都有）。'
+    + '用成对标记整段包裹，标记必须独占一行，块内不要用 Markdown：\n'
+    + '[[CHAT]] 每行「角色名：说的话」 [[/CHAT]] 聊天记录\n'
+    + '[[SOCIAL]] 每行「角色名：动态内容」 [[/SOCIAL]] 社交平台动态\n'
+    + '[[HOTSEARCH]] 每行「1. 话题 热度值」 [[/HOTSEARCH]] 热搜榜\n'
+    + '[[NEWS]] 第一行标题，其后每行一段正文 [[/NEWS]] 新闻报道\n'
+    + '[[LETTER]] 每行一段 [[/LETTER]] 书信\n'
+    + '[[FORUM]] 每行「ID：回帖内容」 [[/FORUM]] 论坛楼层\n'
+    + '[[MAIL]] 先写「收件人：」「主题：」，空行后写正文 [[/MAIL]] 邮件\n'
+    + '[[DIARY]] 第一行日期，其后每行一段 [[/DIARY]] 日记\n'
+    + '[[SCRIPT]] 场次/场景/人物/对白 [[/SCRIPT]] 剧本\n';
+}
+
+/* ================= 正文特殊段落渲染（聊天/书信/热搜/报道/动态/论坛/邮件/日记/剧本） ================= */
+const SP_BLOCKS = ['CHAT','SOCIAL','HOTSEARCH','NEWS','LETTER','FORUM','MAIL','DIARY','SCRIPT'];
+function spLines(body){
+  return String(body||'').replace(/\r/g,'').split('\n').map(s=>s.trim()).filter(Boolean);
+}
+function spSpeak(line){
+  const m = String(line).match(/^\s*([^：:]{1,14})[：:]\s*([\s\S]+)$/);
+  return m ? {who:m[1].trim(), txt:m[2].trim()} : null;
+}
+function spRender(tag, body){
+  const lines = spLines(body);
+  if(!lines.length) return '';
+  if(tag === 'CHAT'){
+    const order = [];
+    const rows = lines.map(l=>{
+      const s = spSpeak(l);
+      if(!s) return `<div class="sp-sys">${esc(l)}</div>`;
+      if(order.indexOf(s.who) < 0) order.push(s.who);
+      const side = order.indexOf(s.who) === 0 ? 'l' : 'r';
+      return `<div class="sp-msg ${side}"><span class="sp-who">${esc(s.who)}</span><span class="sp-bub">${esc(s.txt)}</span></div>`;
+    }).join('');
+    return `<div class="sp sp-chat">${rows}</div>`;
+  }
+  if(tag === 'SOCIAL'){
+    const posts = lines.map(l=>{
+      const s = spSpeak(l) || {who:'动态', txt:l};
+      const ch = (s.who||'·').slice(0,1);
+      return `<div class="sp-post"><div class="sp-ava">${esc(ch)}</div><div class="sp-post-main">
+        <div class="sp-post-name">${esc(s.who)}</div><div class="sp-post-txt">${esc(s.txt)}</div>
+        <div class="sp-post-bar">♡ 转发 · 评论 · 赞</div></div></div>`;
+    }).join('');
+    return `<div class="sp sp-social">${posts}</div>`;
+  }
+  if(tag === 'HOTSEARCH'){
+    const rows = lines.map((l,i)=>{
+      const m = l.match(/^(\d+)[.、,，\s]+([\s\S]+)$/);
+      const no = m ? m[1] : String(i+1);
+      let txt = m ? m[2] : l;
+      let heat = '';
+      const hm = txt.match(/^(.*?)[\s｜|]+([\d.,]+\s*[万亿wW]?)$/);
+      if(hm){ txt = hm[1]; heat = hm[2]; }
+      return `<div class="sp-hot-row${i<3?' top':''}"><span class="sp-hot-no">${esc(no)}</span>
+        <span class="sp-hot-t">${esc(txt)}</span><span class="sp-hot-h2">${esc(heat)}</span></div>`;
+    }).join('');
+    return `<div class="sp sp-hot"><div class="sp-hot-h"><span>热 搜</span><span>实时</span></div>${rows}</div>`;
+  }
+  if(tag === 'NEWS'){
+    const head = lines[0];
+    const ps = lines.slice(1).map(x=>`<p>${esc(x)}</p>`).join('');
+    return `<div class="sp sp-news"><div class="sp-news-h">${esc(head)}</div><div class="sp-news-b">${ps}</div></div>`;
+  }
+  if(tag === 'LETTER' || tag === 'DIARY'){
+    let date = '';
+    let body2 = lines;
+    if(tag === 'DIARY' && /^\d|月|日|周|星期/.test(lines[0]) && lines[0].length <= 24){
+      date = lines[0]; body2 = lines.slice(1);
+    }
+    const ps = body2.map(x=>`<p>${esc(x)}</p>`).join('');
+    const cls = tag === 'LETTER' ? 'sp-letter' : 'sp-diary';
+    return `<div class="sp ${cls}">${date?`<div class="sp-date">${esc(date)}</div>`:''}${ps}</div>`;
+  }
+  if(tag === 'FORUM'){
+    const rows = lines.map((l,i)=>{
+      const s = spSpeak(l) || {who:'匿名 ' + (i+1) + 'L', txt:l};
+      return `<div class="sp-floor"><div class="sp-floor-id">${esc(s.who)}</div><div class="sp-floor-t">${esc(s.txt)}</div></div>`;
+    }).join('');
+    return `<div class="sp sp-forum"><div class="sp-forum-h">讨论区 · ${lines.length} 条回复</div>${rows}</div>`;
+  }
+  if(tag === 'MAIL'){
+    const head = [];
+    let i = 0;
+    while(i < lines.length && /^(收件人|发件人|主题|抄送|时间|From|To|Subject)[：:]/i.test(lines[i])){ head.push(lines[i]); i++; }
+    const bodyLines = lines.slice(i);
+    const hd = head.map(x=>{ const m = x.match(/^([^：:]+)[：:]\s*([\s\S]*)$/); return m?`<div>${esc(m[1])}<b>${esc(m[2])}</b></div>`:esc(x); }).join('');
+    return `<div class="sp sp-mail">${hd?`<div class="sp-mail-h">${hd}</div>`:''}<div class="sp-mail-b">${bodyLines.map(x=>esc(x)).join('<br>')}</div></div>`;
+  }
+  // SCRIPT
+  const rows = lines.map(l=>{
+    if(/^[【\[]/.test(l) || /^(场景|地点|时间|人物)[：:]/.test(l)) return `<span class="sc-scene">${esc(l)}</span>`;
+    const s = spSpeak(l);
+    if(s) return `<span class="sc-name">${esc(s.who)}：</span>${esc(s.txt)}`;
+    return esc(l);
+  }).join('\n');
+  return `<div class="sp sp-script">${rows}</div>`;
+}
+function richText(txt){
+  const raw = String(txt || '').replace(/\[\[\/?[A-Z]+\]\]\s*$/gm, m => m); // 保持原样，交给下面解析
+  const OPEN = /\[\[([A-Z]+)\]\]/;
+  let out = '', i = 0, guard = 0;
+  const plain = s => esc(s.replace(/\[\[\/?[A-Z]+\]\]/g, '')).replace(/\n/g, '<br>');
+  while(guard++ < 400){
+    const rest = raw.slice(i);
+    const m = OPEN.exec(rest);
+    if(!m){ out += plain(rest); break; }
+    const start = i + m.index;
+    out += plain(raw.slice(i, start));
+    const tag = m[1];
+    const after = start + m[0].length;
+    const body0 = raw.slice(after);
+    const cm = new RegExp('\\[\\[/' + tag + '\\]\\]').exec(body0);
+    let body, next;
+    if(cm){ body = body0.slice(0, cm.index); next = after + cm.index + cm[0].length; }
+    else {
+      const nm = OPEN.exec(body0);
+      if(nm){ body = body0.slice(0, nm.index); next = after + nm.index; }
+      else { body = body0; next = raw.length; }
+    }
+    out += (SP_BLOCKS.indexOf(tag) >= 0 && body.trim()) ? spRender(tag, body) : plain(body);
+    // 跳过多余空行
+    while(next < raw.length && raw[next] === '\n') next++;
+    i = next;
+  }
+  return out;
+}
+/* 导出时把标记去掉，只留干净文本 */
+function stripSpMarkers(txt){
+  return String(txt||'').replace(/\[\[\/?[A-Z]+\]\]/g, m => m[2] === '/' ? '' : '').replace(/\n{3,}/g,'\n\n');
+}
+
+
+/* ================= 悬浮接口切换 ================= */
+function apiMask(u){
+  try{
+    const s = String(u||'').replace(/^https?:\/\//,'');
+    return s.length > 34 ? s.slice(0,34)+'…' : s;
+  }catch(e){ return u||''; }
+}
+function renderApiPanel(){
+  const list = document.getElementById('apiPanelList');
+  const cur = document.getElementById('apiPanelCur');
+  const mdl = document.getElementById('apiPanelModel');
+  const presets = state.apiPresets || [];
+  if(mdl) mdl.textContent = state.apiModel || '未设模型';
+  if(cur) cur.innerHTML = (state.apiUrl ? '当前：' + esc(apiMask(state.apiUrl)) : '当前：还没填 API 地址')
+    + (state.apiKey ? ' · 已存密钥' : ' · 无密钥');
+  if(!list) return;
+  if(!presets.length){
+    list.innerHTML = '<div class="api-empty">还没有预设。去设置里「API 预设管理」建一套，以后这里一点就切过去。</div>';
+    return;
+  }
+  list.innerHTML = presets.map((pp,i)=>{
+    const on = pp.url === state.apiUrl && (pp.model||'') === (state.apiModel||'');
+    return `<button class="api-item${on?' on':''}" data-i="${i}">
+      <div class="api-item-main">
+        <div class="api-item-n">${esc(pp.name||('预设 '+(i+1)))}</div>
+        <div class="api-item-m">${esc(pp.model||'未设模型')} · ${esc(apiMask(pp.url))}</div>
+      </div>${on?'<i>使用中</i>':''}
+    </button>`;
+  }).join('');
+  list.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+    const pp = presets[parseInt(b.dataset.i,10)]; if(!pp) return;
+    state.apiUrl = pp.url || '';
+    state.apiKey = pp.key || '';
+    state.apiModel = pp.model || state.apiModel;
+    save();
+    const u=$('#apiUrl'), k=$('#apiKey'), m=$('#apiModel');
+    if(u) u.value = state.apiUrl; if(k) k.value = state.apiKey; if(m) m.value = state.apiModel;
+    const sel = $('#presetSelector'); if(sel) sel.value = pp.name || '';
+    renderApiPanel();
+    toast('已切到：' + (pp.name||'预设'));
+  });
+}
+function toggleApiPanel(force){
+  const pnl = document.getElementById('apiPanel'); if(!pnl) return;
+  const show = typeof force === 'boolean' ? force : !pnl.classList.contains('show');
+  if(show){ renderApiPanel(); pnl.classList.add('show'); }
+  else pnl.classList.remove('show');
 }
 
 /* ================= 书架与阅读器 ================= */
@@ -3543,7 +3950,7 @@ function openReader(id) {
   chs.forEach((c,i)=>{
     html += `<section class="chapter" id="chap-${i}">`;
     if(c.title) html += `<h2 class="chapter-title">${esc(c.title)}</h2>`;
-    html += `<div class="reader-text">${esc(c.content||'').replace(/\n/g, '<br>')}</div>`;
+    html += `<div class="reader-text">${richText(c.content||'')}</div>`;
     html += `</section>`;
   });
 
@@ -3814,13 +4221,13 @@ function articleToText(a, mode){
   if(mode === 'md'){
     let out = '# ' + (a.title || '未命名') + '\n\n';
     if(a.date) out += '> ' + a.date + '\n\n';
-    out += chs.map(c => (c.title ? '## ' + c.title + '\n\n' : '') + (c.content || '')).join('\n\n');
+    out += chs.map(c => (c.title ? '## ' + c.title + '\n\n' : '') + stripSpMarkers(c.content || '')).join('\n\n');
     return out;
   }
   let out = (a.title || '未命名') + '\n';
   if(a.date) out += a.date + '\n';
   out += '\n';
-  out += chs.map(c => (c.title ? c.title + '\n\n' : '') + (c.content || '')).join('\n\n');
+  out += chs.map(c => (c.title ? c.title + '\n\n' : '') + stripSpMarkers(c.content || '')).join('\n\n');
   return out;
 }
 function copyPlain(text){
@@ -4052,6 +4459,9 @@ async function handleContinue(dirArg) {
     } else {
       p += `续写要求：请顺着前文的情节自然续写，保持原有文风，推动剧情发展。\n`;
     }
+    if(a.form && a.form !== '常规叙述') p += formRule(a.form);
+    if(a.stylePrompt) p += `【文风要求】\n${a.stylePrompt}\n`;
+    p += spPromptRule();
     p += `格式要求：另起新的一章，第一行单独写「第X章 章节标题」（X 用汉字，标题 4-10 字），下一行开始写正文；不要输出任何解释、说明或总结。`;
 
     ensureStreamBox();
@@ -4083,7 +4493,7 @@ async function handleContinue(dirArg) {
     removeStreamBox();
     btns.forEach(b => { b.disabled = false; });
     if(cbtn) cbtn.textContent = '续写下一章';
-    alert('❌ 续写失败：\n' + e.message);
+    uiAlert(e.message, '续写失败');
   }
 }
 
@@ -4156,23 +4566,24 @@ async function regenerateChapter(){
     removeStreamBox();
     btns.forEach(b => { b.disabled = false; });
     if(rbtn) rbtn.textContent = '重新生成这章';
-    alert('❌ 重写失败：\n' + e.message);
+    uiAlert(e.message, '重写失败');
   }
 }
 
 /* ================= 阅读器设置 ================= */
-const readerSettings = { bg:'#FFFFFF', text:'#111111', fs:16, mode:'scroll', font:'kaiti' };
+const readerSettings = { bg:'#FFFFFF', text:'#111111', fs:16, mode:'scroll', font:'kaiti', bgImg:'' };
 function loadReaderSettings(){
   try{
     const s = state.readerSettings;
     if(s && typeof s === 'object'){
-      ['bg','text','font','mode'].forEach(k => { if(typeof s[k] === 'string' && s[k]) readerSettings[k] = s[k]; });
+      ['bg','text','font','mode','bgImg'].forEach(k => { if(typeof s[k] === 'string' && s[k]) readerSettings[k] = s[k]; });
+      if(!readerSettings.bgImg) readerSettings.bgImg = '';
       if(typeof s.fs === 'number' && s.fs >= 12 && s.fs <= 26) readerSettings.fs = s.fs;
     }
   }catch(e){}
 }
 function saveReaderSettings(){
-  state.readerSettings = { bg:readerSettings.bg, text:readerSettings.text, fs:readerSettings.fs, mode:readerSettings.mode, font:readerSettings.font };
+  state.readerSettings = { bg:readerSettings.bg, text:readerSettings.text, fs:readerSettings.fs, mode:readerSettings.mode, font:readerSettings.font, bgImg:readerSettings.bgImg || '' };
   save();
 }
 
@@ -4181,8 +4592,25 @@ function closeReaderSettings() { $('#readerSettingsPanel').classList.remove('sho
 
 function applyReaderTheme() {
   const rc = $('#readerContent');
-  $('#readerOverlay').style.background = readerSettings.bg;
-  $('#readerOverlay').style.color = readerSettings.text;
+  const ov = $('#readerOverlay');
+  ov.style.backgroundColor = readerSettings.bg;
+  if(readerSettings.bgImg){
+    // 图片上压一层同色薄纱，保证正文可读
+    const dark = /^#(0|1|2|3)/i.test(readerSettings.text) ? false : true;
+    const scrim = dark ? 'rgba(0,0,0,.40)' : 'rgba(255,255,255,.46)';
+    ov.style.backgroundImage = `linear-gradient(${scrim},${scrim}),url("${readerSettings.bgImg}")`;
+    ov.style.backgroundSize = 'cover,cover';
+    ov.style.backgroundPosition = 'center,center';
+    ov.style.backgroundRepeat = 'no-repeat,no-repeat';
+  }else{
+    ov.style.backgroundImage = 'none';
+    ov.style.backgroundSize = '';
+    ov.style.backgroundPosition = '';
+    ov.style.backgroundRepeat = '';
+  }
+  ov.style.color = readerSettings.text;
+  const bgState = document.getElementById('readerBgState');
+  if(bgState) bgState.textContent = readerSettings.bgImg ? '已用图片' : '纯色';
   rc.style.fontSize = readerSettings.fs + 'px';
 
   const fontMap = {
@@ -4259,6 +4687,25 @@ window.deletePreset = () => {
 };
 
 /* ================= 系统弹窗与初始化 ================= */
+
+/* ================= 简约提示弹窗（替代浏览器 alert） ================= */
+function uiAlert(msg, title){
+  let ov = document.getElementById('uiAlertOverlay');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'uiAlertOverlay'; ov.className = 'uialert-overlay';
+    ov.innerHTML = '<div class="uialert-card"><div class="uialert-title"></div><div class="uialert-msg"></div><button class="uialert-btn">知 道 了</button></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if(e.target === ov || e.target.classList.contains('uialert-btn')) uiAlertClose(); });
+  }
+  ov.querySelector('.uialert-title').textContent = title || '出错了';
+  ov.querySelector('.uialert-msg').textContent = String(msg || '').replace(/^❌\s*/, '').replace(/^\s*[\r\n]+/, '');
+  requestAnimationFrame(()=>ov.classList.add('show'));
+}
+function uiAlertClose(){
+  const ov = document.getElementById('uiAlertOverlay');
+  if(ov) ov.classList.remove('show');
+}
 function openModal(title,body,actions){
   $('#modalTitle').textContent=title;
   const b=$('#modalBody'); b.innerHTML=typeof body==='string'?body:'';
@@ -4282,6 +4729,36 @@ function init(){
   // 导航栏与抽屉
   document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
   document.querySelectorAll('.section-header').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('expanded'));
+
+  /* 悬浮接口按钮 */
+  const fab = document.getElementById('apiFab');
+  if(fab) fab.onclick = e => { e.stopPropagation(); toggleApiPanel(); };
+  const rapi = document.getElementById('readerApiBtn');
+  if(rapi) rapi.onclick = () => toggleApiPanel(true);
+  const pclose0 = document.getElementById('apiPanelClose');
+  if(pclose0) pclose0.onclick = () => toggleApiPanel(false);
+  const pgo = document.getElementById('apiPanelGo');
+  if(pgo) pgo.onclick = () => { toggleApiPanel(false); switchPage('settings');
+    setTimeout(()=>{ const s=document.getElementById('sec-preset'); if(s){ s.classList.add('expanded'); s.scrollIntoView({behavior:'smooth',block:'center'}); } }, 260); };
+  document.addEventListener('click', e => {
+    const pnl = document.getElementById('apiPanel');
+    if(pnl && pnl.classList.contains('show') && !pnl.contains(e.target) && !e.target.closest('#apiFab') && !e.target.closest('#readerApiBtn')) pnl.classList.remove('show');
+  });
+  syncFabDot();
+  /* 设置页：选完下拉 / 手离开设置页就自动收起 */
+  const pageSettings = document.getElementById('page-settings');
+  if(pageSettings){
+    pageSettings.addEventListener('click', e => {
+      if(e.target.closest('#themeChips .theme-chip')){
+        const sec = e.target.closest('.settings-section');
+        if(sec) setTimeout(()=>sec.classList.remove('expanded'), 320);
+      }
+    });
+    pageSettings.addEventListener('change', e => {
+      const sec = e.target.closest('.settings-section');
+      if(sec && e.target.matches('select')) setTimeout(()=>sec.classList.remove('expanded'), 180);
+    });
+  }
   
   const hs = document.getElementById('headerSearchBtn');
   if(hs) hs.onclick = openSearch;
@@ -4315,7 +4792,7 @@ function init(){
             const txt=await callAI([{role:'system',content:sys},{role:'user',content:`指令：${ins}`}]);
             const a = { id:'a_'+Date.now(), title:'捡手机·聊天记录', date:new Date().toLocaleDateString(), content:txt, history:[], cover:'' };
             state.shelf.unshift(a); save(); renderShelf(); closeModal(); toast('生成成功'); openReader(a.id);
-          }catch(e){alert('❌ 生成失败：\n' + e.message);btn.disabled=false;btn.textContent='生成'}
+          }catch(e){uiAlert(e.message, '生成失败');btn.disabled=false;btn.textContent='生成'}
         }},{label:'取消',type:'outline',onclick:closeModal}
       ]);
     }else if(type==='drama'){
@@ -4336,7 +4813,7 @@ function init(){
             const a = { id: 'a_' + Date.now(), title: '小剧场·' + ins.slice(0, 8), date: new Date().toLocaleDateString(), content: txt, history: [], cover:''};
             state.shelf.unshift(a); save(); renderShelf(); closeModal(); toast('生成成功'); openReader(a.id);
           } catch (e) {
-            alert('❌ 生成失败：\n' + e.message); btn.disabled = false; btn.textContent = '生成';
+            uiAlert(e.message, '生成失败'); btn.disabled = false; btn.textContent = '生成';
           }
         }},
         {label: '取消', type: 'outline', onclick: closeModal}
@@ -4372,8 +4849,44 @@ function init(){
   const uSt = $('#updateStatus');
   if(uSt) uSt.innerHTML = '当前版本：<b id="curVersion">' + APP_VERSION + '</b>';
   document.querySelectorAll('#readerBgGroup .r-color-btn').forEach(b => {
-    b.onclick = () => { readerSettings.bg = b.dataset.bg; readerSettings.text = b.dataset.txt; applyReaderTheme(); saveReaderSettings(); };
+    b.onclick = () => { readerSettings.bg = b.dataset.bg; readerSettings.text = b.dataset.txt; readerSettings.bgImg = ''; applyReaderTheme(); saveReaderSettings(); };
   });
+  const bgUp = document.getElementById('readerBgUpload'), bgIn = document.getElementById('readerBgInput');
+  if(bgUp && bgIn){
+    bgUp.onclick = () => bgIn.click();
+    bgIn.onchange = function(e){
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if(!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1200;
+          const s = Math.min(1, maxW / img.width);
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * s);
+          cv.height = Math.round(img.height * s);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          readerSettings.bgImg = cv.toDataURL('image/jpeg', 0.78);
+          // 图片亮暗决定正文用深色还是浅色
+          try{
+            const px = cv.getContext('2d').getImageData(0,0,Math.min(40,cv.width),Math.min(40,cv.height)).data;
+            let sum = 0;
+            for(let i=0;i<px.length;i+=4) sum += (px[i]*0.299 + px[i+1]*0.587 + px[i+2]*0.114);
+            const avg = sum / (px.length/4);
+            if(avg < 120){ readerSettings.text = '#EFEFEA'; }
+            else { readerSettings.text = '#2A2A26'; }
+          }catch(err){}
+          applyReaderTheme(); saveReaderSettings(); toast('背景图已换好');
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    };
+  }
+  const bgClr = document.getElementById('readerBgClear');
+  if(bgClr) bgClr.onclick = () => { readerSettings.bgImg = ''; applyReaderTheme(); saveReaderSettings(); toast('已改回纯色底'); };
 
   // 字体选择
   $('#readerFontSelect').onchange = (e) => {
@@ -4513,7 +5026,7 @@ function init(){
         throw new Error('返回格式不支持');
       }
     } catch(e) {
-      alert('❌ 拉取失败：\n' + e.message);
+      uiAlert(e.message, '模型列表拉取失败');
     } finally {
       btn.disabled = false; btn.textContent = oldText;
     }
@@ -4522,7 +5035,7 @@ function init(){
   $('#testApiBtn').onclick = async () => {
     const b=$('#testApiBtn');b.textContent='测试中...';b.disabled=true;
     try{ await callAI([{role:'user',content:'回复正常'}]); toast('连接成功'); }
-    catch(e){ alert('❌ 连接测试失败：\n' + e.message); }
+    catch(e){ uiAlert(e.message, '连接测试失败'); }
     b.textContent='测试连接';b.disabled=false;
   };
 
