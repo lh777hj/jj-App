@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<!-- build: v60-2026-12-13  小剧场改成独立的「放映厅」：①胶片带改成通栏、酒渍玫瑰色、照片铺满后自己循环慢慢走（两张也能滚），长按胶片任意处添照片；②档案列表改成杂志索引（NO.001 + 文体 + 日期 + 大字标题 + 摘句 + 段数/字数 + ↗）；③顶部加「此间故事」刊头；④小剧场页去掉同人文的底栏，右上角换肤键也不出现；⑤顺手清掉了文件里重复的一整份代码 -->
+<!-- build: v62-2026-12-13  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
+<!-- v61  小剧场版式微调：「此间故事」刊头挪到胶片上方，顶栏不再重复显示「小剧场」字样，页面自上而下就是 刊头 → 胶片 → 作品档案 -->
+<!-- v60  小剧场改成独立的「放映厅」：①胶片带改成通栏、酒渍玫瑰色、照片铺满后自己循环慢慢走（两张也能滚），长按胶片任意处添照片；②档案列表改成杂志索引（NO.001 + 文体 + 日期 + 大字标题 + 摘句 + 段数/字数 + ↗）；③顶部加「此间故事」刊头；④小剧场页去掉同人文的底栏，右上角换肤键也不出现；⑤顺手清掉了文件里重复的一整份代码 -->
 <!-- v59  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
 <!-- v58  小剧场「放映厅」：①顶部通栏胶片带（雾橄榄边+暖石墨片基、上下齿孔、缓慢右→左流动、触摸暂停、可拖、每格可传照片、点格放大含编号/日期/替换/删除，编号 FRAME 01 起）；②配色换成珍珠白/香槟银/雾橄榄灰/暖石墨/淡香槟棕；③指令记录改成从顶部标题栏下沿弹出，点页面任意处收起；④列表下面接「作品档案」卡片 -->
 <html lang="zh-CN">
@@ -11,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v60-2026-12-13">
+<meta name="app-version" content="v62-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1425,8 +1427,8 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
   --mp-paper:#F8F7F3; --mp-card:#FBFAF6; --mp-ink:#2E2E28; --mp-sub:#8B877C;
   --mp-line:#D9D8CF; --mp-accent:#A58D76; --mp-silver:#E9E5DC;
   --mp-edge:#B8B6A9;
-  --mp-film:#795C5B;        /* 酒渍玫瑰灰：胶片片基 */
-  --mp-film-deep:#6B4F4E;   /* 齿孔、片基暗部 */
+  --mp-film:#9A7975;        /* 酒渍玫瑰：片基提亮，齿孔透纸色 */
+  --mp-film-deep:#8A6A66;   /* 描边、暗部 */
   --mp-film-ink:#EFDFDC;    /* 胶片上的浅字 */
   min-height:calc(100vh - 120px);
 }
@@ -1434,25 +1436,26 @@ html[data-theme="night"] #page-mini{
   --mp-paper:#1B1C18; --mp-card:#232420; --mp-ink:#E7E5DC; --mp-sub:#98948A;
   --mp-line:#33342E; --mp-accent:#C0A488; --mp-silver:#3A3B33;
   --mp-edge:#4A4B42;
-  --mp-film:#4A3738; --mp-film-deep:#3E2E2F; --mp-film-ink:#E8D3D0;
+  --mp-film:#533D3C; --mp-film-deep:#442F30; --mp-film-ink:#E8D3D0;
 }
-#page-mini .mini-head{padding:16px 0 10px}
+#page-mini .mini-head{padding:2px 0 8px}
 #page-mini .mini-back{color:var(--mp-sub)}
 #page-mini .mini-new{color:var(--mp-accent);border-color:var(--mp-accent)}
 #page-mini .mini-hint{color:var(--mp-sub);opacity:.9}
 
 /* 胶片带：整条通栏，酒渍玫瑰，双份循环慢慢往左流 */
-.film-strip{margin:6px 0 0;width:100vw;margin-left:calc(50% - 50vw);background:var(--mp-film);
+.film-strip{margin:0;width:100vw;margin-left:calc(50% - 50vw);background:var(--mp-film);
   overflow:hidden;position:relative}
-.film-perf{height:10px;background:var(--mp-film-deep);
-  background-image:repeating-linear-gradient(90deg,rgba(248,247,243,.55) 0 9px,transparent 9px 22px)}
+.film-perf{height:12px;background:var(--mp-film);
+  background-image:repeating-linear-gradient(90deg,var(--mp-paper) 0 9px,transparent 9px 23px);
+  background-size:auto 7px;background-position:0 3px;background-repeat:repeat-x}
 .film-viewport{overflow:hidden;padding:9px 0 11px;touch-action:pan-y}
 .film-track{display:flex;align-items:flex-start;will-change:transform;transition:none}
 .film-track.empty{justify-content:center;padding:0 20px}
 .film-cell{flex:0 0 auto;width:84px;margin-right:12px;text-align:center;cursor:pointer}
 .film-img{width:84px;height:84px;border-radius:1px;background:var(--mp-film-ink) center/cover no-repeat;
-  box-shadow:0 0 0 1px rgba(64,42,42,.35) inset,0 1px 3px rgba(48,30,30,.28)}
-.film-no{font-size:7.5px;letter-spacing:.18em;color:var(--mp-film-ink);opacity:.62;margin-top:7px;
+  box-shadow:0 0 0 1px rgba(96,66,62,.30) inset,0 1px 3px rgba(70,46,44,.22)}
+.film-no{font-size:7.5px;letter-spacing:.18em;color:var(--mp-film-ink);opacity:.72;margin-top:7px;
   font-family:-apple-system,"Helvetica Neue",monospace;white-space:nowrap}
 .film-cell:active .film-img{opacity:.82}
 /* 一张都没有时，给一个虚线格当入口 */
@@ -1463,7 +1466,7 @@ html[data-theme="night"] #page-mini{
 .film-track.empty .film-no{opacity:.5}
 
 /* ---- 刊头：此间故事 ---- */
-.mini-mast{padding:26px 0 20px}
+.mini-mast{padding:10px 0 16px}
 .mini-mast-top{display:flex;justify-content:space-between;align-items:baseline;
   font-size:8.5px;letter-spacing:.26em;color:#B8B6A9;text-transform:uppercase}
 .mini-mast-t{margin:18px 0 0;font-family:"Songti SC","SimSun",serif;font-size:30px;font-weight:600;
@@ -1474,7 +1477,7 @@ html[data-theme="night"] #page-mini{
   font-size:8.5px;letter-spacing:.26em;color:#B8B6A9;text-transform:uppercase}
 
 /* ---- 作品档案 ---- */
-.mini-arch-h{display:flex;align-items:baseline;gap:10px;padding:0 0 14px}
+.mini-arch-h{display:flex;align-items:baseline;gap:10px;padding:24px 0 14px}
 .mini-arch-h b{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--mp-ink);
   font-family:"Songti SC","SimSun",serif}
 .mini-arch-h i{font-style:normal;flex:1;font-size:8px;letter-spacing:.26em;color:#C3C0B4}
@@ -1501,7 +1504,8 @@ html[data-theme="night"] #page-mini{
 
 /* 小剧场是它自己的一个 App：不用同人文的底栏，也不出现换肤键 */
 body.on-mini .bottom-bar{display:none}
-body.on-mini #themeQuickBtn{visibility:hidden}   /* 留出位置，标题才不会被挤到右边 */
+body.on-mini #themeQuickBtn{visibility:hidden}
+body.on-mini .header-search{visibility:hidden}   /* 标题交给下面的刊头 */   /* 留出位置，标题才不会被挤到右边 */
 body.on-mini .app{background:#F8F7F3}
 html[data-theme="night"] body.on-mini .app{background:#1B1C18}
 
@@ -1794,16 +1798,16 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
         <button class="mini-back" id="miniHomeBtn">‹ 首页</button>
         <button class="mini-new" id="miniNewBtn">＋ 新建</button>
       </div>
-      <div class="film-strip" id="filmStrip">
-        <div class="film-perf"></div>
-        <div class="film-viewport"><div class="film-track" id="filmTrack"></div></div>
-        <div class="film-perf"></div>
-      </div>
       <div class="mini-mast">
         <div class="mini-mast-top"><span>BAI SHUI JIAN XIN</span><span>STORY COLLECTION</span></div>
         <div class="mini-mast-t">此间故事</div>
         <div class="mini-mast-sub">关于相遇、离别，以及所有未写完的后来。</div>
         <div class="mini-mast-bot"><span>TALES IN THIS SPACE</span><span id="miniVol">VOL. 01</span></div>
+      </div>
+      <div class="film-strip" id="filmStrip">
+        <div class="film-perf"></div>
+        <div class="film-viewport"><div class="film-track" id="filmTrack"></div></div>
+        <div class="film-perf"></div>
       </div>
       <div class="mini-arch-h"><b>作品档案</b><i>SELECTED WORKS</i><span id="miniArchCount">00 / 2026</span></div>
       <div id="miniList"></div>
