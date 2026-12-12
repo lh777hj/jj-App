@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v64-2026-12-13  指令抽屉收干净：收起位移从 translateY(-140%) 改成 calc(-100% - 58px)，面板再矮也整块滑出标题栏上沿，不再在状态栏下面留一截白圆角和影子  顶栏合行 + 胶片同色呼应：①小剧场页收起全局顶栏（连同那条金线），三条横线并进「首页 / 新建」同一行，菜单仍可点开抽屉；②全页补 #9A7975 同色系：刊头分隔线、作品档案前竖条、新建按钮描边、页脚短线与文字、胶片上下沿描边，夜间另有对应色  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
+<!-- build: v65-2026-12-13  设置加温度滑杆（0–2，默认 0.85，存本机）；小剧场新建可勾选角色卡/世界观（可不选，选中的存进该篇、续写沿用）；页内更新后落到首页而不是书架  指令抽屉收干净：收起位移从 translateY(-140%) 改成 calc(-100% - 58px)，面板再矮也整块滑出标题栏上沿，不再在状态栏下面留一截白圆角和影子  顶栏合行 + 胶片同色呼应：①小剧场页收起全局顶栏（连同那条金线），三条横线并进「首页 / 新建」同一行，菜单仍可点开抽屉；②全页补 #9A7975 同色系：刊头分隔线、作品档案前竖条、新建按钮描边、页脚短线与文字、胶片上下沿描边，夜间另有对应色  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
 <!-- v61  小剧场版式微调：「此间故事」刊头挪到胶片上方，顶栏不再重复显示「小剧场」字样，页面自上而下就是 刊头 → 胶片 → 作品档案 -->
 <!-- v60  小剧场改成独立的「放映厅」：①胶片带改成通栏、酒渍玫瑰色、照片铺满后自己循环慢慢走（两张也能滚），长按胶片任意处添照片；②档案列表改成杂志索引（NO.001 + 文体 + 日期 + 大字标题 + 摘句 + 段数/字数 + ↗）；③顶部加「此间故事」刊头；④小剧场页去掉同人文的底栏，右上角换肤键也不出现；⑤顺手清掉了文件里重复的一整份代码 -->
 <!-- v59  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v64-2026-12-13">
+<meta name="app-version" content="v65-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1886,6 +1886,14 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
               <button class="btn btn-outline" id="fetchModelsBtn" style="padding:0 12px;white-space:nowrap;">拉取</button>
             </div>
           </div>
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <label class="field-label" style="margin:0">温度</label>
+              <span id="tempVal" style="font-size:12.5px;color:var(--accent);letter-spacing:.06em">0.85</span>
+            </div>
+            <input type="range" id="tempRange" min="0" max="2" step="0.05" value="0.85" style="width:100%;margin:12px 0 2px;accent-color:var(--accent)">
+            <div class="stream-switch-desc">越低越稳、越贴着设定写；越高越放得开、更容易冒意外的句子。默认 0.85</div>
+          </div>
           <button class="btn btn-outline btn-block" id="testApiBtn">测试连接</button>
           <div class="stream-switch-row">
             <div>
@@ -2366,7 +2374,7 @@ const DEFAULT_STYLES = [
 const state = {
   theme:'shuge', profile:{name:'', avatar:''}, ao3Draft:null, genLog:[], seeds:[], selectedTags:{}, customTags:{}, hiddenTags:{}, shelf:[],
   mini:[], miniMigrated:false, 
-  apiUrl:'', apiKey:'', apiModel:'gpt-3.5-turbo',
+  apiUrl:'', apiKey:'', apiModel:'gpt-3.5-turbo', temperature:0.85,
   apiPresets: [],
   updateUrl: '',
   streaming: true,
@@ -2546,7 +2554,12 @@ function switchPage(p){
   if(p !== 'settings'){
     document.querySelectorAll('#page-settings .settings-section.expanded').forEach(s=>s.classList.remove('expanded'));
   }
-  if(p === 'settings') syncFabDot();
+  if(p === 'settings'){
+    syncFabDot();
+    const tr = document.getElementById('tempRange'), tv = document.getElementById('tempVal');
+    if(tr){ if(typeof state.temperature !== 'number') state.temperature = 0.85;
+      tr.value = state.temperature; if(tv) tv.textContent = Number(state.temperature).toFixed(2); }
+  }
   document.body.classList.toggle('on-mini', p === 'mini');
 }
 
@@ -3464,6 +3477,12 @@ function getSysPrompt(selectedIds) {
   return s;
 }
 
+// 温度：设置页可调，0–2，默认 0.85
+function aiTemp(){
+  const t = Number(state.temperature);
+  return (isFinite(t) && t >= 0 && t <= 2) ? Math.round(t*100)/100 : 0.85;
+}
+
 // 🚀 精确捕获报错信息的 API 调用
 async function callAI(msgs){
   const url=(state.apiUrl||'').trim(); if(!url)throw new Error('请先在设置中填写API URL');
@@ -3472,7 +3491,7 @@ async function callAI(msgs){
   const res = await fetch(ep, {
     method:'POST',
     headers:{'Content-Type':'application/json', ...(state.apiKey?{'Authorization':'Bearer '+state.apiKey}:{})},
-    body:JSON.stringify({model:state.apiModel||'gpt-3.5-turbo', messages:msgs, temperature:0.85, max_tokens:4096})
+    body:JSON.stringify({model:state.apiModel||'gpt-3.5-turbo', messages:msgs, temperature:aiTemp(), max_tokens:4096})
   });
 
   if(!res.ok) {
@@ -3516,7 +3535,7 @@ async function callAIStream(msgs, onDelta, opts){
     res = await fetch(ep, {
       method:'POST',
       headers:{'Content-Type':'application/json', ...(state.apiKey?{'Authorization':'Bearer '+state.apiKey}:{})},
-      body:JSON.stringify({model:state.apiModel||'gpt-3.5-turbo', messages:msgs, temperature:0.85, max_tokens:maxTok, stream:true})
+      body:JSON.stringify({model:state.apiModel||'gpt-3.5-turbo', messages:msgs, temperature:aiTemp(), max_tokens:maxTok, stream:true})
     });
   }catch(e){
     // 网络层失败直接换代
@@ -4497,7 +4516,7 @@ async function miniExtend(){
   try{
     const so = (state.styles || []).find(s => s.title === it.style);
     const stylePrompt = (so && (so.content||'').trim()) || '';
-    const sys = getSysPrompt([]) + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '')
+    const sys = getSysPrompt(it.settingIds || []) + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '')
       + (it.form ? formRule(it.form) : '')
       + (it.form && it.form !== '常规叙述' ? spPromptRule() : '');
     const last = String(((it.chapters||[])[(it.chapters||[]).length - 1] || {}).content || '').slice(-900);
@@ -4525,8 +4544,23 @@ async function miniExtend(){
 /* 新建一篇小剧场 */
 function featMiniDrama(){
   const styleOpts = (state.styles || []).map(s=>'<option value="' + esc(s.title) + '">' + esc(s.title) + '</option>').join('');
+  const chipGroup = (label, list, emptyTxt) => {
+    const arr = list || [];
+    return '<div style="font-size:10.5px;letter-spacing:.2em;color:var(--sub);margin:0 0 9px">' + label + '</div>'
+      + (arr.length
+          ? '<div class="tag-list" style="margin-bottom:14px">' + arr.map(x=>'<span class="tag" data-sid="' + esc(x.id) + '">' + esc(x.title) + '</span>').join('') + '</div>'
+          : '<div class="stream-switch-desc" style="margin:0 0 14px">还没有' + emptyTxt + '，可去设置里添加</div>');
+  };
+  const pickHtml = '<div class="field"><label class="field-label">带入设定 <span style="color:var(--sub);font-weight:400;letter-spacing:.08em">（可不选）</span></label>'
+    + '<div id="dPickArea">'
+    + chipGroup('角 色 卡', state.characters, '角色卡')
+    + chipGroup('世 界 观', state.worldviews, '世界观')
+    + '</div>'
+    + '<div class="stream-switch-desc" style="margin-top:-4px">勾选后写进系统提示词，人物和世界会更守设定；不选就只按下面的指令写。</div>'
+    + '</div>';
   openModal('小剧场 · 新建', ''
     + '<p style="font-size:12px;color:var(--sub);margin:0 0 16px">生成后留在小剧场，不进书架。</p>'
+    + pickHtml
     + '<div class="field"><label class="field-label">剧情提示词</label><textarea id="dIns" class="text-area" rows="3" placeholder="例如：末日废土下的重逢…"></textarea></div>'
     + '<div class="field"><label class="field-label">每段字数</label>'
     + '<div style="display:flex;align-items:center;gap:10px">'
@@ -4549,14 +4583,15 @@ function featMiniDrama(){
       btn.disabled = true; btn.textContent = '生成中…';
       try{
         const fm = ($('#dForm').value || '').trim();
+        const pickIds = Array.prototype.map.call(document.querySelectorAll('#dPickArea .tag.active'), e => e.dataset.sid).filter(Boolean);
         const so = (state.styles || []).find(s => s.title === st);
         const stylePrompt = (so && (so.content||'').trim()) || '';
-        const sys = getSysPrompt([]) + '\n请以【' + st + '】文风创作短篇。'
+        const sys = getSysPrompt(pickIds) + '\n请以【' + st + '】文风创作短篇。'
           + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '')
           + formRule(fm) + (fm && fm !== '常规叙述' ? spPromptRule() : '');
         const txt = await callAI([{role:'system', content:sys}, {role:'user', content:'指令：' + ins + '\n字数：' + wMin + '–' + wMax + ' 字'}]);
         const it = {
-          id: miniId(), title: ins.slice(0, 8), ins: ins, style: st,
+          id: miniId(), title: ins.slice(0, 8), ins: ins, style: st, settingIds: pickIds,
           minWc: wMin, maxWc: wMax, form: fm, date: new Date().toLocaleDateString(), created: Date.now(),
           chapters: [{ title:'', content: txt }],
           log: [{ kind:'new', text: ins, at: Date.now() }]
@@ -4570,6 +4605,7 @@ function featMiniDrama(){
     }},
     {label:'取消', type:'outline', onclick: closeModal}
   ]);
+  document.querySelectorAll('#dPickArea .tag').forEach(t=>{ t.onclick = () => t.classList.toggle('active'); });
 }
 
 /* ================= 书架与阅读器 ================= */
@@ -6433,6 +6469,15 @@ function init(){
   $('#apiUrl').oninput=e=>{state.apiUrl=e.target.value;save()};
   $('#apiKey').oninput=e=>{state.apiKey=e.target.value;save()};
   $('#apiModel').oninput=e=>{state.apiModel=e.target.value;save()};
+  (function(){
+    const r = $('#tempRange'), v = $('#tempVal');
+    if(!r) return;
+    if(typeof state.temperature !== 'number') state.temperature = 0.85;
+    r.value = state.temperature;
+    if(v) v.textContent = Number(state.temperature).toFixed(2);
+    const paint = () => { if(v) v.textContent = Number(state.temperature).toFixed(2); };
+    r.oninput = e => { state.temperature = parseFloat(e.target.value); paint(); save(); };
+  })();
   
   // 眼睛图标密码显示/隐藏
   let isKeyVisible = false;
@@ -6549,7 +6594,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       if(localStorage.getItem('jj_skip_intro') === '1'){
         localStorage.removeItem('jj_skip_intro');
         intro.remove();
-        setTimeout(function(){ try{ if(typeof switchPage === 'function') switchPage('shelf'); }catch(e){} }, 80);
+        setTimeout(function(){ try{ if(typeof switchPage === 'function') switchPage('search'); }catch(e){} }, 80);
         return;
       }
     }catch(e){}
