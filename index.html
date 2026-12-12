@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v63-2026-12-13  顶栏合行 + 胶片同色呼应：①小剧场页收起全局顶栏（连同那条金线），三条横线并进「首页 / 新建」同一行，菜单仍可点开抽屉；②全页补 #9A7975 同色系：刊头分隔线、作品档案前竖条、新建按钮描边、页脚短线与文字、胶片上下沿描边，夜间另有对应色  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
+<!-- build: v64-2026-12-13  指令抽屉收干净：收起位移从 translateY(-140%) 改成 calc(-100% - 58px)，面板再矮也整块滑出标题栏上沿，不再在状态栏下面留一截白圆角和影子  顶栏合行 + 胶片同色呼应：①小剧场页收起全局顶栏（连同那条金线），三条横线并进「首页 / 新建」同一行，菜单仍可点开抽屉；②全页补 #9A7975 同色系：刊头分隔线、作品档案前竖条、新建按钮描边、页脚短线与文字、胶片上下沿描边，夜间另有对应色  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
 <!-- v61  小剧场版式微调：「此间故事」刊头挪到胶片上方，顶栏不再重复显示「小剧场」字样，页面自上而下就是 刊头 → 胶片 → 作品档案 -->
 <!-- v60  小剧场改成独立的「放映厅」：①胶片带改成通栏、酒渍玫瑰色、照片铺满后自己循环慢慢走（两张也能滚），长按胶片任意处添照片；②档案列表改成杂志索引（NO.001 + 文体 + 日期 + 大字标题 + 摘句 + 段数/字数 + ↗）；③顶部加「此间故事」刊头；④小剧场页去掉同人文的底栏，右上角换肤键也不出现；⑤顺手清掉了文件里重复的一整份代码 -->
 <!-- v59  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v63-2026-12-13">
+<meta name="app-version" content="v64-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1599,7 +1599,7 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
 .mini-log-v{flex:1;color:var(--text);word-break:break-word}
 .mini-log-empty{font-size:12px;color:var(--sub);padding:14px 0}
 /* 指令记录从顶上下来，和正文顶部那条线呼应 */
-#miniLogSheet{top:54px;bottom:auto;transform:translateY(-140%);border-radius:0 0 18px 18px;
+#miniLogSheet{top:54px;bottom:auto;transform:translateY(calc(-100% - 58px));border-radius:0 0 18px 18px;
   border-top:none;border-bottom:1px solid var(--border);box-shadow:0 12px 30px rgba(0,0,0,.07)}
 #miniLogSheet.show{transform:translateY(0)}
 </style>
