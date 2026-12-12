@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- build: v57-2026-12-13  小剧场一次补齐：①列表卡片加正文摘句（取第一段首句，不随续写变化）；②正文开头加「指 令」细线，点开是底部抽屉，按顺序记录新建与每次续写的指令；③新建字数改成最少—最多区间，续写沿用；④新增「文体」下拉，与同人文共用一套（论坛体/直播体/知乎体等），带 [[FORUM]]/[[CHAT]] 标记的正文走富文本渲染，不会露出标记 -->
+<!-- build: v59-2026-12-13  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
+<!-- v58  小剧场「放映厅」：①顶部通栏胶片带（雾橄榄边+暖石墨片基、上下齿孔、缓慢右→左流动、触摸暂停、可拖、每格可传照片、点格放大含编号/日期/替换/删除，编号 FRAME 01 起）；②配色换成珍珠白/香槟银/雾橄榄灰/暖石墨/淡香槟棕；③指令记录改成从顶部标题栏下沿弹出，点页面任意处收起；④列表下面接「作品档案」卡片 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v57-2026-12-13">
+<meta name="app-version" content="v59-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1291,8 +1292,8 @@ html[data-layout="classic"] #page-search>.adv[open] .tag-group-title{font-size:1
 .sp-tag{font-size:9px;letter-spacing:.22em;color:var(--sub);margin-bottom:8px;text-transform:uppercase}
 
 /* 聊天记录 */
-.sp-chat{padding:14px 14px 10px;border-radius:12px;background:rgba(128,128,128,.07)}
-html[data-theme="night"] .sp-chat{background:rgba(255,255,255,.05)}
+/* 聊天体：不垫底色，只留气泡本身，正文始终横跨整屏 */
+.sp-chat{padding:0;background:none;border-radius:0}
 .sp-sys{font-size:10.5px;color:var(--sub);text-align:center;margin:6px 0;letter-spacing:.04em}
 .sp-msg{display:flex;flex-direction:column;margin:9px 0;max-width:82%}
 .sp-msg.l{align-items:flex-start}
@@ -1304,16 +1305,18 @@ html[data-theme="night"] .sp-chat{background:rgba(255,255,255,.05)}
 .sp-msg.r .sp-bub{border-top-right-radius:3px;background:rgba(156,123,59,.14);border-color:rgba(156,123,59,.3)}
 html[data-theme="night"] .sp-msg.r .sp-bub{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.16)}
 
-/* 书信 / 日记 */
-.sp-letter,.sp-diary{position:relative;padding:20px 20px 18px;background:var(--card);border:1px solid var(--border);
-  border-radius:6px;font-family:"Songti SC",Georgia,serif;font-size:.98em;line-height:2}
-.sp-letter p,.sp-diary p{margin:0 0 6px}
-.sp-letter .sp-sign{text-align:right;margin-top:12px;color:var(--sub);font-size:.9em}
-.sp-diary .sp-date{font-size:10px;letter-spacing:.2em;color:var(--sub);margin-bottom:10px;
-  border-bottom:1px dashed var(--border);padding-bottom:8px}
+/* 书信 / 日记：不套卡片，跟正文一样横跨整屏，只靠字体和日期行分出来 */
+.sp-letter,.sp-diary{padding:0;background:none;border:0;border-radius:0;
+  font-family:"Songti SC",Georgia,serif;font-size:1em;line-height:2}
+.sp-letter p,.sp-diary p{margin:0 0 .6em;text-indent:2em}
+.sp-letter .sp-sign{text-align:right;margin-top:12px;color:var(--sub);font-size:.9em;text-indent:0}
+.sp-diary .sp-date{display:flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.2em;
+  color:var(--sub);margin:6px 0 14px;text-indent:0}
+.sp-diary .sp-date:after{content:'';flex:1;height:1px;background:currentColor;opacity:.2}
+.sp-letter{border-top:1px solid var(--border);padding-top:18px}
 
 /* 热搜 */
-.sp-hot{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.sp-hot{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-sizing:border-box}
 .sp-hot-h{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;
   letter-spacing:.2em;color:var(--accent);margin-bottom:8px}
 .sp-hot-row{display:flex;gap:9px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border)}
@@ -1342,22 +1345,25 @@ html[data-theme="night"] .sp-msg.r .sp-bub{background:rgba(255,255,255,.13);bord
 .sp-post-bar{font-size:9.5px;color:var(--sub);margin-top:6px;letter-spacing:.08em}
 
 /* 论坛 */
-.sp-forum{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.sp-forum-h{padding:10px 14px;font-size:10px;letter-spacing:.2em;color:var(--sub);border-bottom:1px solid var(--border)}
-.sp-floor{padding:11px 14px;border-bottom:1px solid var(--border)}
+/* 论坛：只留楼层分割线，不做外框 */
+.sp-forum{background:none;border:0;border-radius:0}
+.sp-forum-h{padding:0 0 9px;font-size:10px;letter-spacing:.2em;color:var(--sub);border-bottom:1px solid var(--border)}
+.sp-floor{padding:11px 0;border-bottom:1px solid var(--border)}
 .sp-floor:last-child{border-bottom:0}
-.sp-floor-id{font-size:10px;color:var(--sub);letter-spacing:.06em;margin-bottom:3px}
+.sp-floor-id{display:inline-block;font-size:9.5px;color:var(--sub);letter-spacing:.06em;
+  border:1px solid var(--border);border-radius:4px;padding:1px 6px;margin-bottom:5px}
 .sp-floor-t{font-size:.94em;line-height:1.7}
 
 /* 邮件 */
-.sp-mail{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.sp-mail-h{padding:11px 14px;border-bottom:1px solid var(--border);font-size:10.5px;line-height:1.9;color:var(--sub)}
+/* 邮件：信头下面一条线，正文平铺，不套框 */
+.sp-mail{background:none;border:0;border-radius:0;border-top:1px solid var(--text)}
+.sp-mail-h{padding:10px 0;border-bottom:1px solid var(--border);font-size:10.5px;line-height:1.9;color:var(--sub)}
 .sp-mail-h b{color:var(--text);font-weight:500;margin-left:4px}
-.sp-mail-b{padding:13px 14px;font-size:.95em;line-height:1.85}
+.sp-mail-b{padding:12px 0 0;font-size:.95em;line-height:1.85}
 
 /* 剧本 */
 .sp-script{font-family:"Courier New","Songti SC",monospace;font-size:.9em;line-height:1.85;
-  background:rgba(128,128,128,.06);padding:13px 14px;border-radius:8px;white-space:pre-wrap}
+  background:none;padding:0;border-radius:0;white-space:pre-wrap}
 .sp-script .sc-scene{font-weight:700;letter-spacing:.1em;color:var(--text)}
 .sp-script .sc-name{color:var(--sub);letter-spacing:.06em}
 
@@ -1412,6 +1418,60 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 .api-foot button{flex:1;padding:9px;font-size:11.5px;letter-spacing:.1em;border:1px solid var(--border);
   border-radius:9px;color:var(--text);background:transparent}
 
+
+/* ================= 小剧场 · 放映厅视觉 ================= */
+#page-mini{
+  --mp-paper:#F8F7F3; --mp-card:#FBFAF6; --mp-ink:#2E2E28; --mp-sub:#8B877C;
+  --mp-line:#D9D8CF; --mp-accent:#A58D76; --mp-film:#3D3E38; --mp-silver:#E9E5DC;
+  --mp-edge:#B8B6A9;
+  min-height:calc(100vh - 120px);
+}
+html[data-theme="night"] #page-mini{
+  --mp-paper:#1B1C18; --mp-card:#232420; --mp-ink:#E7E5DC; --mp-sub:#98948A;
+  --mp-line:#33342E; --mp-accent:#C0A488; --mp-film:#26271F; --mp-silver:#3A3B33;
+  --mp-edge:#4A4B42;
+}
+#page-mini .mini-head{padding:16px 0 10px}
+#page-mini .mini-back{color:var(--mp-sub)}
+#page-mini .mini-new{color:var(--mp-accent);border-color:var(--mp-accent)}
+#page-mini .mini-hint{color:var(--mp-sub);opacity:.9}
+
+/* 胶片带 */
+.film-strip{margin:6px 0 20px;width:100vw;margin-left:calc(50% - 50vw);background:var(--mp-film);padding:0;overflow:hidden;position:relative}
+.film-perf{height:9px;background-image:repeating-linear-gradient(90deg,rgba(248,247,243,.78) 0 9px,transparent 9px 21px);opacity:.85}
+html[data-theme="night"] .film-perf{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.45) 0 9px,transparent 9px 21px)}
+.film-viewport{overflow:hidden;padding:7px 0}
+.film-track{display:flex;align-items:flex-start;will-change:transform}
+.film-cell{flex:0 0 auto;width:78px;margin-right:11px;text-align:center;cursor:pointer}
+.film-img{width:78px;height:78px;border-radius:2px;background:var(--mp-silver) center/cover no-repeat;
+  box-shadow:0 0 0 1px rgba(0,0,0,.18) inset}
+.film-no{font-size:8px;letter-spacing:.16em;color:rgba(248,247,243,.5);margin-top:6px;font-family:-apple-system,monospace}
+.film-cell.add .film-img{background:transparent;border:1px dashed rgba(248,247,243,.4);display:flex;
+  align-items:center;justify-content:center;color:rgba(248,247,243,.6);font-size:20px;box-shadow:none}
+.film-cell:active .film-img{opacity:.85}
+
+/* 档案卡片 */
+#page-mini .mini-card{background:var(--mp-card);border:1px solid var(--mp-line);border-radius:10px;
+  padding:18px 17px 15px;margin-bottom:11px;position:relative}
+#page-mini .mini-card-t{color:var(--mp-ink);font-size:15px;font-weight:600;letter-spacing:.05em;
+  font-family:"Songti SC","SimSun",serif}
+#page-mini .mini-card-ex{color:var(--mp-sub)}
+#page-mini .mini-card-m{color:var(--mp-sub);opacity:.9}
+#page-mini .mini-card:before{content:'';position:absolute;left:17px;top:-1px;width:30px;height:2px;background:var(--mp-accent);opacity:.55}
+#page-mini .mini-empty{color:var(--mp-sub)}
+
+/* 大图预览 */
+.film-view{position:fixed;inset:0;z-index:1600;background:rgba(18,18,15,.975);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;
+  opacity:0;pointer-events:none;transition:opacity .26s}
+.film-view.show{opacity:1;pointer-events:auto}
+.fv-img{max-width:100%;max-height:62vh;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.5);background:#222 center/contain no-repeat}
+.fv-meta{font-size:10.5px;letter-spacing:.24em;color:rgba(248,247,243,.62)}
+.fv-btns{display:flex;gap:12px;margin-top:4px}
+.fv-btns button{padding:9px 20px;border-radius:20px;border:1px solid rgba(248,247,243,.3);
+  background:transparent;color:rgba(248,247,243,.9);font-size:12px;letter-spacing:.1em;font-family:inherit}
+.fv-btns button:active{opacity:.6}
+
 /* ================= 小剧场（与书架分开的一套界面） ================= */
 #page-mini{padding:0 20px 40px}
 .mini-head{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px}
@@ -1434,6 +1494,8 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 .mini-reader{position:fixed;inset:0;z-index:1080;display:flex;flex-direction:column;
   transform:translateY(100%);transition:transform .32s cubic-bezier(.22,.68,.24,1);pointer-events:none}
 .mini-reader.show{transform:translateY(0);pointer-events:auto}
+.mini-reader:not(.show) .mini-sheet{visibility:hidden}
+.mini-reader.show .mini-sheet{visibility:visible}
 .mini-bar{height:54px;display:flex;align-items:center;flex:0 0 auto;padding:0 6px;transition:opacity .3s ease}
 .mini-bar.dim .mini-bar-t{opacity:0}
 .mini-bar-btn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:inherit}
@@ -1472,6 +1534,10 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 .mini-log-k{flex:0 0 auto;font-size:10px;letter-spacing:.14em;color:var(--accent);padding-top:3px}
 .mini-log-v{flex:1;color:var(--text);word-break:break-word}
 .mini-log-empty{font-size:12px;color:var(--sub);padding:14px 0}
+/* 指令记录从顶上下来，和正文顶部那条线呼应 */
+#miniLogSheet{top:54px;bottom:auto;transform:translateY(-140%);border-radius:0 0 18px 18px;
+  border-top:none;border-bottom:1px solid var(--border);box-shadow:0 12px 30px rgba(0,0,0,.07)}
+#miniLogSheet.show{transform:translateY(0)}
 </style>
 </head>
 <body>
@@ -1683,8 +1749,14 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
         <button class="mini-back" id="miniHomeBtn">‹ 首页</button>
         <button class="mini-new" id="miniNewBtn">＋ 新建</button>
       </div>
+      <div class="film-strip" id="filmStrip">
+        <div class="film-perf"></div>
+        <div class="film-viewport"><div class="film-track" id="filmTrack"></div></div>
+        <div class="film-perf"></div>
+      </div>
       <div class="mini-hint" id="miniHint">一句指令，一段短篇 · 不占书架</div>
       <div id="miniList"></div>
+      <input type="file" id="filmInput" accept="image/*" style="display:none">
     </section>
 
     <!-- 设置页 -->
@@ -2090,6 +2162,16 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
     <button id="apiPanelClose">收起</button>
   </div>
 </div>
+<!-- ====== 小剧场胶片大图 ====== -->
+<div class="film-view" id="filmView">
+  <div class="fv-img" id="fvImg"></div>
+  <div class="fv-meta" id="fvMeta"></div>
+  <div class="fv-btns">
+    <button id="fvReplace">换一张</button>
+    <button id="fvDelete">删除</button>
+  </div>
+</div>
+
 <!-- ====== 小剧场简版阅读器 ====== -->
 <div class="mini-reader" id="miniReader">
   <div class="mini-bar" id="miniBar">
@@ -4005,7 +4087,146 @@ function renderMini(){
   });
 }
 
-function openMiniPage(){ switchPage('mini'); renderMini(); }
+
+/* ---------- 小剧场顶部的胶片带 ---------- */
+let filmX = 0, filmPaused = false, filmDrag = null, filmRaf = null, filmPickFor = null;
+
+function miniFrames(){ if(!Array.isArray(state.miniFrames)) state.miniFrames = []; return state.miniFrames; }
+
+function filmCellHtml(f, idx, duplicated){
+  const no = String(idx + 1).padStart(2, '0');
+  return '<div class="film-cell" data-fid="' + f.id + '">'
+    + '<div class="film-img" data-src="' + f.id + '"></div>'
+    + '<div class="film-no">FRAME ' + no + '</div>'
+    + '</div>';
+}
+function renderFilm(){
+  const track = document.getElementById('filmTrack'); if(!track) return;
+  const list = miniFrames();
+  /* 「＋」放在最前面，进来就能看见；编号只跟着照片走 */
+  const one = '<div class="film-cell add" data-add="1"><div class="film-img">＋</div><div class="film-no">ADD</div></div>'
+    + list.map((f,i) => filmCellHtml(f, i)).join('');
+  track.innerHTML = one;
+  track.style.transform = 'translate3d(' + (-filmX) + 'px,0,0)';
+
+  track.querySelectorAll('.film-cell[data-fid]').forEach(c => {
+    const f = miniFrames().find(x => x.id === c.dataset.fid);
+    const im = c.querySelector('.film-img');
+    if(f && im) im.style.backgroundImage = 'url("' + f.src + '")';
+  });
+  track.querySelectorAll('.film-cell').forEach(c => {
+    c.addEventListener('click', () => {
+      if(filmMoved) return;
+      if(c.dataset.add){ filmPickFor = null; const inp = document.getElementById('filmInput'); if(inp){ inp.value=''; inp.click(); } return; }
+      openFilmView(c.dataset.fid);
+    });
+  });
+  /* 内容太少就居中，不要硬滚 */
+  filmPaused = list.length === 0;
+}
+
+let filmMoved = false;
+function filmStart(){
+  const track = document.getElementById('filmTrack');
+  const vp = document.querySelector('.film-viewport');
+  if(!track || !vp || !track.parentElement) return;
+  if(filmRaf) return;
+
+  const maxX = () => {
+    const vpW = vp.clientWidth;
+    return Math.max(0, track.scrollWidth - vpW);
+  };
+
+  const step = () => {
+    const m = maxX();
+    if(!filmPaused && !filmDrag && m > 0 && filmX < m){
+      filmX = Math.min(m, filmX + 0.26);
+      track.style.transform = 'translate3d(' + (-filmX) + 'px,0,0)';
+    }
+    filmRaf = requestAnimationFrame(step);
+  };
+  filmRaf = requestAnimationFrame(step);
+
+  let sx = 0, sfx = 0, moved = 0;
+  vp.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    filmDrag = true; filmMoved = false; moved = 0;
+    sx = e.clientX; sfx = filmX;
+  });
+  vp.addEventListener('pointermove', e => {
+    if(!filmDrag) return;
+    const dx = e.clientX - sx;
+    moved = Math.max(moved, Math.abs(dx));
+    if(moved > 6) filmMoved = true;
+    filmX = Math.max(0, Math.min(maxX(), sfx - dx));
+    track.style.transform = 'translate3d(' + (-filmX) + 'px,0,0)';
+  });
+  const end = () => {
+    if(!filmDrag) return;
+    filmDrag = null;
+    setTimeout(() => { filmMoved = false; }, 60);
+  };
+  vp.addEventListener('pointerup', end);
+  vp.addEventListener('pointercancel', end);
+  vp.addEventListener('pointerleave', end);
+}
+
+/* 大图预览 */
+function openFilmView(fid){
+  const f = miniFrames().find(x => x.id === fid); if(!f) return;
+  const idx = miniFrames().indexOf(f);
+  const img = document.getElementById('fvImg');
+  img.style.backgroundImage = 'url("' + f.src + '")';
+  img.style.width = 'min(86vw, 420px)';
+  img.style.height = 'auto';
+  img.style.aspectRatio = '1 / 1';
+  document.getElementById('fvMeta').textContent = 'FRAME ' + String(idx + 1).padStart(2, '0') + (f.date ? ('　·　' + f.date) : '');
+  const view = document.getElementById('filmView');
+  view.dataset.fid = fid;
+  view.classList.add('show');
+}
+function closeFilmView(){ document.getElementById('filmView').classList.remove('show'); }
+
+/* 图片压缩：胶片格子只有 86px，存原图会撑爆本地存储 */
+function filmCompress(file, cb){
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 360;
+      const sc = Math.min(1, maxW / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * sc));
+      c.height = Math.max(1, Math.round(img.height * sc));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.74));
+    };
+    img.onerror = () => toast('这张图读不出来');
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function filmAdd(file, replaceId){
+  if(!replaceId && miniFrames().length >= 24) return toast('胶片最多 24 格，先删几张');
+  filmCompress(file, src => {
+    const list = miniFrames();
+    if(replaceId){
+      const it = list.find(x => x.id === replaceId);
+      if(it){ it.src = src; it.date = new Date().toLocaleDateString(); }
+    } else {
+      list.push({ id: 'f_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), src: src, date: new Date().toLocaleDateString() });
+    }
+    save(); renderFilm();
+  });
+}
+function filmDelete(fid){
+  state.miniFrames = miniFrames().filter(x => x.id !== fid);
+  save(); renderFilm(); closeFilmView(); toast('已从胶片上取下');
+}
+
+function openMiniPage(){ switchPage('mini'); renderFilm(); renderMini(); }
 
 function miniMenu(id){
   const it = miniEnsure().find(x => x.id === id); if(!it) return;
@@ -4109,6 +4330,7 @@ function openMiniReader(id){
   ov.style.color = readerSettings.text || '#111111';
   ov.style.setProperty('--r-fs', (readerSettings.fs || 16) + 'px');
   document.getElementById('miniBarTitle').textContent = it.title || '未命名';
+  try{ closeModal(); }catch(e){}        /* 兜一层：任何入口进来都别让弹层压在上面 */
   renderMiniBody(it, false);
   document.getElementById('miniIns').value = '';
   document.getElementById('miniSheet').classList.remove('show');
@@ -5834,6 +6056,30 @@ function init(){
   if(mnb) mnb.onclick = () => featMiniDrama();
   const mhome = document.getElementById('miniHomeBtn');
   if(mhome) mhome.onclick = () => switchPage('search');
+  /* 胶片：上传、预览、自动滚动 */
+  const finp = document.getElementById('filmInput');
+  if(finp) finp.onchange = e => {
+    const f = e.target.files && e.target.files[0];
+    if(f) filmAdd(f, filmPickFor);
+    filmPickFor = null; e.target.value = '';
+  };
+  const fview = document.getElementById('filmView');
+  if(fview) fview.onclick = e => { if(e.target === fview) closeFilmView(); };
+  const fvRe = document.getElementById('fvReplace');
+  if(fvRe) fvRe.onclick = () => {
+    const id = document.getElementById('filmView').dataset.fid;
+    filmPickFor = id; const inp = document.getElementById('filmInput');
+    if(inp){ inp.value = ''; inp.click(); }
+  };
+  const fvDel = document.getElementById('fvDelete');
+  if(fvDel) fvDel.onclick = () => {
+    const id = document.getElementById('filmView').dataset.fid;
+    const go = () => filmDelete(id);
+    closeFilmView();
+    uiConfirm('只是从胶片墙上取下来，小剧场里的作品不受影响。', {title:'取下这张？', okText:'取下', danger:true}).then(ok => { if(ok) go(); });
+  };
+  filmStart();
+  renderFilm();
   const mback = document.getElementById('miniBackBtn');
   if(mback) mback.onclick = () => closeMiniReader();
   const mcan = document.getElementById('miniCancel');
