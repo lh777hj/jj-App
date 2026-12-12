@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v55-2026-12-13  补上小剧场页的出口：左上角加「‹ 首页」，一点回主屏（生成同人文那页）。上一版小剧场独立成页后，页内只有新建没有返回，只能靠底部导航离开 -->
+<!-- build: v56-2026-12-13  ①小剧场去掉右下角的续写浮球，改成正文末尾一条细线，点一下才出输入条；②全站浮层（阅读设置、章节表、历史、记忆簿、导出、小剧场续写）都能点页面空白收起，那一下不会顺带翻页/选中文字；③续写输入条底色跟正文一致，退出再进一律是收起状态 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v55-2026-12-13">
+<meta name="app-version" content="v56-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1443,11 +1443,10 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 .mini-mc-t{font-size:10px;letter-spacing:.24em;color:var(--sub);opacity:.7;margin:24px 0 12px}
 .mini-mc-t.first{display:none}
 .mini-mc p{margin:0 0 1.05em;text-indent:2em;text-align:justify}
-.mini-fab{position:absolute;right:20px;bottom:calc(26px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:none;
-  background:var(--accent);color:var(--onAccent);font-family:inherit;font-size:11.5px;letter-spacing:.08em;
-  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(0,0,0,.14)}
-.mini-fab:active{transform:scale(.94)}
-.mini-fab[disabled]{opacity:.5}
+.mini-more{display:flex;align-items:center;gap:16px;margin:52px 0 34px;color:var(--sub);opacity:.6;cursor:pointer}
+.mini-more:before,.mini-more:after{content:'';flex:1;height:1px;background:currentColor;opacity:.6}
+.mini-more span{font-size:11px;letter-spacing:.3em;white-space:nowrap}
+.mini-more:active{opacity:.35}
 .mini-sheet{position:absolute;left:0;right:0;bottom:0;transform:translateY(100%);transition:transform .26s cubic-bezier(.22,.68,.24,1);
   padding:18px 18px calc(24px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--card);border-top:1px solid var(--border);
   box-shadow:0 -10px 30px rgba(0,0,0,.06)}
@@ -2087,7 +2086,6 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
     <div class="mini-bar-t" id="miniBarTitle"></div>
   </div>
   <div class="mini-body" id="miniBody"></div>
-  <button class="mini-fab" id="miniFab">续写</button>
   <div class="mini-sheet" id="miniSheet">
     <textarea id="miniIns" rows="3" placeholder="写点方向，不填就让它自己往下接"></textarea>
     <div class="mini-sheet-btns">
@@ -4023,11 +4021,24 @@ function renderMiniBody(it, jumpLast){
     + '<div class="mini-mc-t' + (i === 0 ? ' first' : '') + '">' + esc(c.title || ('第 ' + (i+1) + ' 段')) + '</div>'
     + miniParas(c.content) + '</div>'
   ).join('');
+  const more = document.createElement('div');
+  more.className = 'mini-more'; more.id = 'miniMore';
+  more.innerHTML = '<span>续 写</span>';
+  more.onclick = () => openMiniSheet();
+  body.appendChild(more);
   if(jumpLast){
     const el = body.querySelector('.mini-mc[data-i="' + ((it.chapters||[]).length - 1) + '"]');
     if(el) body.scrollTop = Math.max(0, el.offsetTop - 16);
   }
 }
+function openMiniSheet(){
+  const sh = document.getElementById('miniSheet');
+  /* 底色跟正文一致，别在纸上贴一块不同色的板 */
+  if(readerSettings.bg) sh.style.background = readerSettings.bg;
+  sh.classList.add('show');
+  setTimeout(()=>{ const t = document.getElementById('miniIns'); if(t) t.focus(); }, 220);
+}
+function closeMiniSheet(){ document.getElementById('miniSheet').classList.remove('show'); }
 function openMiniReader(id){
   const it = miniEnsure().find(x => x.id === id); if(!it) return;
   miniCurId = id;
@@ -4053,10 +4064,10 @@ function closeMiniReader(){
 
 async function miniExtend(){
   const it = miniEnsure().find(x => x.id === miniCurId); if(!it) return;
-  const go = document.getElementById('miniGo'), fab = document.getElementById('miniFab');
+  const go = document.getElementById('miniGo');
   const insEl = document.getElementById('miniIns');
   const ins = (insEl.value || '').trim();
-  go.disabled = true; fab.disabled = true;
+  go.disabled = true;
   const oldTxt = go.textContent; go.textContent = '续写中…';
   try{
     const so = (state.styles || []).find(s => s.title === it.style);
@@ -4077,7 +4088,7 @@ async function miniExtend(){
   }catch(e){
     uiAlert(e.message, '续写失败');
   }finally{
-    go.disabled = false; go.textContent = oldTxt; fab.disabled = false;
+    go.disabled = false; go.textContent = oldTxt;
   }
 }
 
@@ -5698,6 +5709,29 @@ function openModal(title,body,actions){
 }
 function closeModal(){$('#modalOverlay').classList.remove('show')}
 
+/* ================= 点正文任意处，收起还开着的浮层 =================
+   阅读设置、章节表、历史、记忆簿、小剧场续写框，都是底部的抽屉。
+   以前必须去点它们自己的关闭按钮，现在点页面任意空白就收起来。 */
+(function bindTapAway(){
+  const PANELS = ['readerSettingsPanel','chapSheet','historyPanel','memoSheet','miniSheet','exportPanel'];
+  const KEEP = '#readerSettingBtn,#chapIndicator,#chapPrev,#chapNext,#readerHistoryBtn,#miniMore,#memoSheetBtn';
+  let bound = false;
+  document.addEventListener('click', function(e){
+    const t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest(KEEP)) return;
+    let closed = false;
+    PANELS.forEach(id => {
+      const el = document.getElementById(id);
+      if(!el || !el.classList.contains('show')) return;
+      if(el.contains(t)) return;
+      el.classList.remove('show'); closed = true;
+    });
+    /* 这一下是用来「收摊」的，就别再顺手翻页了 */
+    if(closed){ e.stopPropagation(); e.preventDefault && e.preventDefault(); }
+  }, true);
+})();
+
 function init(){
   load();
   miniMigrate();
@@ -5717,11 +5751,6 @@ function init(){
   if(mhome) mhome.onclick = () => switchPage('search');
   const mback = document.getElementById('miniBackBtn');
   if(mback) mback.onclick = () => closeMiniReader();
-  const mfab = document.getElementById('miniFab');
-  if(mfab) mfab.onclick = () => {
-    document.getElementById('miniSheet').classList.add('show');
-    setTimeout(()=>{ const t=document.getElementById('miniIns'); if(t) t.focus(); }, 220);
-  };
   const mcan = document.getElementById('miniCancel');
   if(mcan) mcan.onclick = () => document.getElementById('miniSheet').classList.remove('show');
   const mgo = document.getElementById('miniGo');
