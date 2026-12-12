@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v22-2026-12-11  每 4 章自动摘要开关 + 记忆簿手动选章重做摘要 -->
+<!-- build: v36-2026-12-12  修经典版式切页不跳（首页 flex 盖住隐藏）；日间/夜间去掉骰子 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v22-2026-12-11">
+<meta name="app-version" content="v39-2026-12-12">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -241,43 +241,6 @@ html[data-theme="day"] .nav-item.active{color:#22262C;font-weight:600}
 html[data-theme="day"] .modal{background:rgba(255,255,255,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:20px}
 html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.9)}
 
-/* —— 宣纸古风：纸色底 / 宋体 / 朱砂印色（默认） —— */
-html[data-theme="gufeng"] .app{background-color:#F6F2E9;
-  background-image:radial-gradient(120% 50% at 50% -8%,#FDFAF3 0%,rgba(253,250,243,0) 62%),
-                   radial-gradient(85% 42% at 100% 102%,#F0E8D8 0%,rgba(240,232,216,0) 60%)}
-html[data-theme="gufeng"] body,html[data-theme="gufeng"] .app{
-  font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,"SimSun",serif}
-html[data-theme="gufeng"] .header-title{font-family:inherit;font-size:17px;font-weight:600;
-  letter-spacing:.42em;margin-right:-.42em;color:#332C24}
-html[data-theme="gufeng"] .app-header{background:transparent;border-bottom:1px solid rgba(180,160,128,.16)}
-html[data-theme="gufeng"] .search-bar{background:#FCF8EF;border:1px solid #E2D7C3;border-radius:6px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
-html[data-theme="gufeng"] .search-bar::placeholder{color:#A99C88;letter-spacing:.04em}
-html[data-theme="gufeng"] .tag-group-title{font-size:13.5px;font-weight:600;letter-spacing:.22em;
-  display:flex;align-items:center;color:#3B332A}
-html[data-theme="gufeng"] .tag-group-title::before{content:'';width:3px;height:14px;margin-right:9px;
-  border-radius:1px;background:#9A3B30;opacity:.85}
-html[data-theme="gufeng"] .add-tag-btn{color:#A08A6E;letter-spacing:.06em}
-html[data-theme="gufeng"] .tag{background:#FCF8EF;border:1px solid #E3D8C5;border-radius:4px;
-  color:#4A4034;padding:7px 15px;letter-spacing:.04em}
-html[data-theme="gufeng"] .tag.active{background:#9A3B30;border-color:#9A3B30;color:#FFF8EE;
-  box-shadow:0 2px 8px rgba(154,59,48,.18)}
-html[data-theme="gufeng"] .btn{border-radius:4px;letter-spacing:.26em}
-html[data-theme="gufeng"] .btn-primary{background:#9A3B30;color:#FFF8EE;
-  box-shadow:0 6px 16px rgba(154,59,48,.18),inset 0 1px 0 rgba(255,255,255,.14)}
-html[data-theme="gufeng"] .btn-outline{border:1px solid #DCCFB8;color:#4A4034;background:#FCF8EF}
-html[data-theme="gufeng"] .shelf-item,html[data-theme="gufeng"] .settings-section,
-html[data-theme="gufeng"] .item-card{background:#FCF8EF;border:1px solid #E5DAC6;border-radius:6px;
-  box-shadow:0 1px 0 rgba(255,255,255,.6)}
-html[data-theme="gufeng"] .section-title{letter-spacing:.12em;font-weight:600}
-html[data-theme="gufeng"] .shelf-cover{background:#EFE7D7;border-radius:3px}
-html[data-theme="gufeng"] .bottom-bar{background:rgba(246,242,233,.94);backdrop-filter:blur(12px);
-  border-top:1px solid rgba(180,160,128,.22)}
-html[data-theme="gufeng"] .nav-item{letter-spacing:.1em;color:#8C8175}
-html[data-theme="gufeng"] .nav-item.active{color:#9A3B30;font-weight:600}
-html[data-theme="gufeng"] .modal{border-radius:8px;border:1px solid #E5DAC6;background:#FCF8EF}
-html[data-theme="gufeng"] .theme-chip{background:#FCF8EF;border:1px solid #E3D8C5;border-radius:4px}
-
 /* —— AO3：档案红 / 衬线 / 细线卡片 —— */
 html[data-theme="ao3"] .app{background-color:#F3F3F3;background-image:none}
 html[data-theme="ao3"] body,html[data-theme="ao3"] .app{
@@ -342,35 +305,6 @@ html[data-theme="day"] .modal{background:rgba(255,255,255,.82);backdrop-filter:b
   -webkit-backdrop-filter:blur(24px);border-radius:18px}
 html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-
-/* —— 玻璃：浅蓝灰渐变 + 毛玻璃卡片 + 大圆角 —— */
-html[data-theme="glass"] .app{background-color:#EEF2F9;
-  background-image:radial-gradient(130% 60% at 8% -6%,#E3EDFC 0%,rgba(227,237,252,0) 62%),
-                   radial-gradient(120% 60% at 104% 104%,#F1E9FC 0%,rgba(241,233,252,0) 58%);}
-html[data-theme="glass"] .search-bar,html[data-theme="glass"] .shelf-item,
-html[data-theme="glass"] .settings-section,html[data-theme="glass"] .item-card{
-  background:rgba(255,255,255,.66);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px);
-  border-radius:20px;box-shadow:0 10px 30px rgba(90,110,150,.09)}
-html[data-theme="glass"] .tag{background:rgba(255,255,255,.72);border-radius:14px;box-shadow:0 2px 10px rgba(90,110,150,.07)}
-html[data-theme="glass"] .tag.active{background:#5B8DEF;color:#fff}
-html[data-theme="glass"] .btn-primary{background:linear-gradient(135deg,#5B8DEF,#7C6CF0);border-radius:16px;
-  box-shadow:0 10px 24px rgba(92,120,240,.28)}
-html[data-theme="glass"] .bottom-bar{background:rgba(255,255,255,.74);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:none}
-html[data-theme="glass"] .nav-item.active{color:#5B8DEF}
-html[data-theme="glass"] .modal{background:rgba(255,255,255,.86);backdrop-filter:blur(24px)}
-
-/* —— 波普贴纸：粗描边 + 硬投影 —— */
-html[data-theme="pop"] .app{background-color:#FFFCF0;background-image:none}
-html[data-theme="pop"] .tag{background:#fff;border:1.5px solid #111;border-radius:6px;box-shadow:2px 2px 0 #111}
-html[data-theme="pop"] .tag.active{background:#FFE14D;color:#111;box-shadow:2px 2px 0 #111;font-weight:600}
-html[data-theme="pop"] .btn-primary{background:#FFE14D;color:#111;border:2px solid #111;border-radius:8px;
-  box-shadow:4px 4px 0 #111;font-weight:700;letter-spacing:.04em}
-html[data-theme="pop"] .btn-primary:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111;opacity:1}
-html[data-theme="pop"] .search-bar,html[data-theme="pop"] .shelf-item,
-html[data-theme="pop"] .settings-section,html[data-theme="pop"] .item-card{
-  background:#fff;border:1.5px solid #111;border-radius:10px;box-shadow:3px 3px 0 #111}
-html[data-theme="pop"] .bottom-bar{background:#FFFCF0;border-top:2px solid #111}
-html[data-theme="pop"] .header-title{font-weight:800}
 
 /* =========== 白水鉴心·雾山雪树开屏 =========== */
 #inkIntro{
@@ -573,12 +507,715 @@ html[data-theme="pop"] .header-title{font-weight:800}
 .memo-item textarea{width:100%;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);
   font-family:inherit;font-size:12.5px;line-height:1.6;padding:8px 10px;resize:vertical;min-height:56px;}
 .memo-pick-bar{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px;}
+.stream-toggle[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+html[data-theme="shuge"] .stream-toggle[aria-checked="true"]{background:#9C7B3B;border-color:#9C7B3B}
+html[data-theme="mag"] .stream-toggle[aria-checked="true"]{background:#14150F;border-color:#14150F}
 .memo-mini{border:1px solid var(--border);background:transparent;color:var(--sub);font-family:inherit;font-size:11.5px;
   padding:5px 10px;border-radius:14px;cursor:pointer;}
 .memo-mini-main{border-color:#8c2f2f;color:#8c2f2f;margin-left:auto;}
 .memo-pick-lb{display:flex;align-items:center;gap:8px;cursor:pointer;}
 .memo-pick-lb input{width:15px;height:15px;accent-color:#8c2f2f;margin:0;}
 .memo-tag{font-size:10.5px;color:#a08b6b;border:1px solid rgba(160,139,107,.5);border-radius:9px;padding:1px 7px;margin-left:6px;}
+
+/* ================= 主题 08：墨色留白（现代东方） ================= */
+html[data-theme="plain"] .app{background-color:#F7F7F4;background-image:none}
+html[data-theme="plain"] .app-header{background:rgba(247,247,244,.86);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ECECE5}
+html[data-theme="plain"] .header-title{font-weight:500;letter-spacing:.3em;font-size:14.5px;color:#242624}
+html[data-theme="plain"] .tag-group-title{font-size:12px;font-weight:600;letter-spacing:.22em;color:#6E716C}
+html[data-theme="plain"] .add-tag-btn{color:#92938E;letter-spacing:.08em}
+html[data-theme="plain"] .tag{background:transparent;border:1px solid #E4E4DD;color:#5E615C;
+  border-radius:999px;font-size:12.5px;letter-spacing:.06em;padding:7px 14px}
+html[data-theme="plain"] .tag.active{background:#242624;border-color:#242624;color:#FFFFFF}
+html[data-theme="plain"] .search-bar{background:#FFFFFF;border:1px solid #E8E8E2;border-radius:10px;
+  box-shadow:none}
+html[data-theme="plain"] .btn{border-radius:8px;letter-spacing:.1em;font-size:13.5px}
+html[data-theme="plain"] .btn-primary{background:#242624;color:#FFFFFF;box-shadow:none}
+html[data-theme="plain"] .btn-outline{border:1px solid #DFDFD8;color:#3B3D3A;background:#FFFFFF}
+html[data-theme="plain"] .shelf-item,html[data-theme="plain"] .settings-section,html[data-theme="plain"] .item-card{
+  background:#FFFFFF;border:1px solid #ECECE5;border-radius:12px;box-shadow:none}
+html[data-theme="plain"] .shelf-cover{background:#F0F0EA;border-radius:2px}
+html[data-theme="plain"] .shelf-title{font-weight:600;letter-spacing:.04em}
+html[data-theme="plain"] .mini-btn.danger{color:#A44339}
+html[data-theme="plain"] .section-title{font-size:14.5px;font-weight:600;letter-spacing:.1em}
+html[data-theme="plain"] .bottom-bar{background:#FFFFFF;border-top:1px solid #ECECE5}
+html[data-theme="plain"] .nav-item{letter-spacing:.08em;color:#A0A19B}
+html[data-theme="plain"] .nav-item.active{color:#242624;font-weight:600}
+html[data-theme="plain"] .modal{background:#FFFFFF;border:1px solid #ECECE5;border-radius:12px}
+html[data-theme="plain"] .theme-chip{background:#FFFFFF;border-color:#E4E4DD;border-radius:999px}
+
+/* ================= 主题 09：藏书阁（木架 · 函套 · 朱印） ================= */
+html[data-theme="shuge"] .app{
+  background-color:#F4F2EC;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(92,90,78,.03) 0 1px,rgba(255,255,255,0) 1px 4px),
+    radial-gradient(120% 58% at 50% -10%,#FCFBF7 0%,rgba(247,239,225,0) 62%),
+    radial-gradient(100% 46% at 50% 112%,rgba(84,82,70,.10) 0%,rgba(84,82,70,0) 72%);
+}
+html[data-theme="shuge"] body,html[data-theme="shuge"] .app{
+  font-family:"Songti SC","STSong",Georgia,"Noto Serif SC",serif;}
+html[data-theme="shuge"] .app-header{background:transparent;border-bottom:none;position:relative;height:60px}
+html[data-theme="shuge"] .app-header::after{content:'';position:absolute;left:20px;right:20px;bottom:0;height:4px;
+  border-top:1px solid #B99D63;border-bottom:1px solid #E6E3D7}
+html[data-theme="shuge"] .header-title{font-weight:600;letter-spacing:.55em;text-indent:.55em;font-size:15.5px;color:#2B2A24}
+html[data-theme="shuge"] .icon-btn{color:#5C584D}
+html[data-theme="shuge"] .tag-group-title{font-size:13px;font-weight:600;letter-spacing:.24em;color:#4C4A40;
+  display:flex;align-items:center;gap:9px}
+html[data-theme="shuge"] .tag-group-title::before{content:'';width:9px;height:9px;background:#9C7B3B;
+  border-radius:1px;flex:0 0 auto}
+html[data-theme="shuge"] .add-tag-btn{color:#8A8577;letter-spacing:.1em}
+html[data-theme="shuge"] .tag{background:#FBFAF5;border:1px solid #DEDCCF;border-radius:2px;
+  color:#3E3B33;letter-spacing:.1em;padding:7px 14px;
+  box-shadow:inset 0 0 0 1px #FFFBF1,0 1px 0 rgba(120,96,64,.1)}
+html[data-theme="shuge"] .tag.active{background:#24231F;border-color:#24231F;color:#EFD8A6;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 2px 6px rgba(140,47,36,.28)}
+html[data-theme="shuge"] .search-bar{background:#FDFCF8;border:1px solid #E0DED2;border-radius:2px;
+  box-shadow:inset 0 2px 7px rgba(120,96,64,.07),inset 0 0 0 1px #FFFBF1}
+html[data-theme="shuge"] .search-bar input{color:#33312A}
+html[data-theme="shuge"] .search-bar::placeholder{color:#A19C8C;letter-spacing:.06em}
+html[data-theme="shuge"] .btn{border-radius:2px;letter-spacing:.26em;text-indent:.26em;font-size:13.5px}
+html[data-theme="shuge"] .btn-primary{background:#24231F;color:#EFD8A6;border:1px solid #24231F;box-shadow:inset 0 0 0 1px rgba(198,162,94,.42);
+  box-shadow:0 3px 0 #1B1610,inset 0 1px 0 rgba(255,255,255,.18)}
+html[data-theme="shuge"] .btn-primary:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px rgba(198,162,94,.42);opacity:1}
+html[data-theme="shuge"] .btn-outline{background:#FDFCF8;border:1px solid #D3D0C4;color:#3E3B33}
+html[data-theme="shuge"] .shelf-item{background:#F8F6F1;border:1px solid #E0DED2;border-radius:3px;
+  padding:16px 16px 16px 24px;position:relative;
+  box-shadow:inset 0 0 0 3px #FCF7EA,inset 0 0 0 4px #E6D8BC,0 2px 0 rgba(120,96,64,.1)}
+html[data-theme="shuge"] .shelf-item::before{content:'';position:absolute;left:8px;top:9px;bottom:9px;width:4px;
+  border-radius:1px;background:linear-gradient(180deg,#9C7B3B,#7C2A20)}
+html[data-theme="shuge"] .shelf-cover{background:#EBE9E2;border-radius:2px;
+  box-shadow:inset 0 0 0 1px #D3C09C}
+html[data-theme="shuge"] .shelf-title{font-weight:600;letter-spacing:.14em;color:#292721}
+html[data-theme="shuge"] .shelf-meta{letter-spacing:.1em;color:#8A8577}
+html[data-theme="shuge"] .mini-btn{color:#857F70;letter-spacing:.08em}
+html[data-theme="shuge"] .settings-section{background:#F8F6F1;border:1px solid #E0DED2;border-radius:3px;
+  box-shadow:inset 0 0 0 3px #FCF7EA,inset 0 0 0 4px #E6D8BC}
+html[data-theme="shuge"] .section-title{letter-spacing:.16em;font-weight:600;display:flex;align-items:center;gap:9px}
+html[data-theme="shuge"] .section-title::before{content:'';width:2px;height:14px;background:#9C7B3B;
+  border-radius:0;flex:0 0 auto;opacity:.85}
+html[data-theme="shuge"] .item-card{background:#FDFCF8;border:1px solid #E4D5B7;border-radius:2px}
+html[data-theme="shuge"] .text-input,html[data-theme="shuge"] .text-area,html[data-theme="shuge"] .select{
+  background:#FDFCF8;border:1px solid #E0D0B1;border-radius:2px;box-shadow:inset 0 1px 3px rgba(120,96,64,.06)}
+html[data-theme="shuge"] .bottom-bar{background:#24231F;border-top:none;
+  box-shadow:0 -6px 20px rgba(46,38,29,.2)}
+html[data-theme="shuge"] .nav-item{color:#A8947A;letter-spacing:.16em}
+html[data-theme="shuge"] .nav-item.active{color:#E9D6AE;font-weight:600}
+html[data-theme="shuge"] .modal{background:#FDFCF8;border:1px solid #E0DED2;border-radius:4px}
+html[data-theme="shuge"] .theme-chip{background:#FDFCF8;border-color:#DEDCCF;border-radius:2px}
+html[data-theme="shuge"] .memo-mini{border-radius:2px;border-color:#DEDCCF}
+html[data-theme="shuge"] .reason-dot{}
+
+/* ================= 主题 10：杂志（编辑排版 · 封面墙） ================= */
+html[data-theme="mag"] .app{background-color:#FBFAF6;background-image:none}
+html[data-theme="mag"] .app-header{background:#FBFAF6;border-bottom:2px solid #14150F;height:62px}
+html[data-theme="mag"] .header-title{font-family:Georgia,"Songti SC",serif;font-weight:700;
+  font-size:19px;letter-spacing:.34em;text-indent:.34em;color:#14150F}
+html[data-theme="mag"] .icon-btn{color:#14150F;border-radius:0}
+html[data-theme="mag"] .search-bar{background:transparent;border:none;border-bottom:2px solid #14150F;
+  border-radius:0;padding:12px 2px;margin-bottom:26px}
+html[data-theme="mag"] .search-bar input{font-size:15px;letter-spacing:.04em}
+html[data-theme="mag"] .search-bar::placeholder{color:#98958A;letter-spacing:.08em}
+html[data-theme="mag"] .tag-group{margin-bottom:24px}
+html[data-theme="mag"] .tag-group-header{border-bottom:1px solid #DDD9CB;padding-bottom:9px;margin-bottom:14px}
+html[data-theme="mag"] .tag-group-title{font-family:Georgia,"Songti SC",serif;font-size:17px;
+  font-weight:700;letter-spacing:.14em;color:#14150F}
+html[data-theme="mag"] .add-tag-btn{letter-spacing:.1em;color:#7C7A70;font-size:11.5px}
+html[data-theme="mag"] .tag{background:transparent;border:none;border-bottom:1px solid #D7D3C4;border-radius:0;
+  color:#4C4C45;font-size:12.5px;letter-spacing:.1em;padding:5px 0 4px;border-radius:0}
+html[data-theme="mag"] .tag.active{background:#14150F;color:#FBFAF6;border-bottom-color:#14150F;padding:6px 10px}
+html[data-theme="mag"] .tag-list{gap:8px 16px}
+html[data-theme="mag"] .btn{border-radius:0;letter-spacing:.2em;text-indent:.2em;font-size:13px;padding:13px 20px}
+html[data-theme="mag"] .btn-primary{background:#14150F;color:#FBFAF6}
+html[data-theme="mag"] .btn-outline{background:transparent;border:1px solid #14150F;color:#14150F}
+html[data-theme="mag"] .shelf-header{font-family:Georgia,serif;font-size:11px;letter-spacing:.22em;
+  text-transform:uppercase;border-bottom:1px solid #14150F;padding-bottom:9px;margin-bottom:18px;color:#14150F}
+html[data-theme="mag"] #shelfList{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;counter-reset:iss}
+html[data-theme="mag"] .shelf-item{flex-direction:column;align-items:stretch;gap:0;background:transparent;
+  border:none;border-radius:0;padding:0;position:relative}
+html[data-theme="mag"] .shelf-item::before{content:counter(iss,decimal-leading-zero);counter-increment:iss;
+  position:absolute;top:6px;left:6px;z-index:2;font:700 10px/1 Georgia,serif;letter-spacing:.12em;
+  color:#FBFAF6;background:#14150F;padding:3px 5px}
+html[data-theme="mag"] .shelf-cover{width:100%;height:auto;aspect-ratio:4/5;border-radius:0;
+  background:#EDE9DD;font-size:26px;box-shadow:inset 0 0 0 1px rgba(20,21,15,.08)}
+html[data-theme="mag"] .shelf-info{width:100%}
+html[data-theme="mag"] .shelf-title{font-family:Georgia,"Songti SC",serif;font-size:14px;font-weight:700;
+  letter-spacing:.04em;line-height:1.35;margin-top:9px;white-space:normal;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[data-theme="mag"] .shelf-meta{font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:#8B8779;margin-top:5px;border-top:1px solid #E4E0D2;padding-top:5px}
+html[data-theme="mag"] .shelf-actions{flex-direction:row;gap:14px;margin-top:7px}
+html[data-theme="mag"] .mini-btn{font-size:10.5px;letter-spacing:.1em;padding:1px 0;color:#7C7A70;
+  border-bottom:1px solid #D7D3C4}
+html[data-theme="mag"] .mini-btn.danger{color:#B23A28;border-bottom-color:#E8C9C2}
+html[data-theme="mag"] .settings-section{background:transparent;border:none;border-top:1px solid #14150F;
+  border-radius:0;margin-bottom:26px}
+html[data-theme="mag"] .section-header{padding:15px 2px 13px}
+html[data-theme="mag"] .section-title{font-family:Georgia,"Songti SC",serif;font-size:15.5px;
+  font-weight:700;letter-spacing:.08em}
+html[data-theme="mag"] .section-desc{letter-spacing:.04em}
+html[data-theme="mag"] .section-body{padding:0 2px 14px}
+html[data-theme="mag"] .item-card{background:#F4F2EA;border:none;border-left:3px solid #14150F;
+  border-radius:0;padding:12px 12px 12px 14px}
+html[data-theme="mag"] .text-input,html[data-theme="mag"] .text-area,html[data-theme="mag"] .select{
+  background:#F4F2EA;border:none;border-bottom:1px solid #CFCBBD;border-radius:0}
+html[data-theme="mag"] .bottom-bar{background:#FBFAF6;border-top:1px solid #14150F}
+html[data-theme="mag"] .nav-item{letter-spacing:.1em;color:#9A968A;font-size:9.5px}
+html[data-theme="mag"] .nav-item.active{color:#14150F;font-weight:700}
+html[data-theme="mag"] .nav-item.active svg{transform:translateY(-1px)}
+html[data-theme="mag"] .modal{background:#FBFAF6;border:2px solid #14150F;border-radius:0}
+html[data-theme="mag"] .theme-chip{background:transparent;border-color:#CFCBBD;border-radius:0}
+html[data-theme="mag"] #page-settings .settings-section:first-of-type{border-top:none;padding-top:4px}
+html[data-theme="mag"] .memo-mini{border-radius:0;border-color:#CFCBBD}
+.cover-char{font-family:Georgia,"Songti SC",serif;font-size:20px;line-height:1;opacity:.5;letter-spacing:.1em}
+html[data-theme="mag"] .cover-char{font-size:40px;opacity:.28;font-weight:700}
+html[data-theme="shuge"] .cover-char{font-size:19px;opacity:.45;color:#5E594C}
+
+/* ===== 首页（寻一段故事） ===== */
+.search-hero{padding:10px 2px 4px;position:relative}
+.hero-top{display:flex;align-items:center;justify-content:space-between}
+.hero-seal{width:34px;height:34px;border:1px solid rgba(169,75,64,.5);color:#A94B40;border-radius:2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5px;
+  font-size:9.5px;line-height:1;letter-spacing:.02em;opacity:.92;
+  box-shadow:inset 0 0 0 2px rgba(252,251,248,.6)}
+.hero-kicker{font-size:10px;letter-spacing:.42em;color:var(--sub);opacity:.8}
+.hero-title{font-family:"Songti SC",Georgia,"Noto Serif SC",serif;font-size:31px;font-weight:500;
+  letter-spacing:.24em;text-indent:.24em;margin:22px 0 12px;color:var(--text);line-height:1.2}
+.hero-sub{font-size:12.5px;letter-spacing:.2em;color:var(--sub);margin:0}
+.hero-input{margin-top:24px;display:flex;align-items:center;gap:8px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;padding:5px 6px 5px 16px;
+  box-shadow:0 8px 26px rgba(90,88,78,.06)}
+.hero-input input{flex:1;border:0;background:none;padding:12px 0;font-size:14px;font-family:inherit;
+  color:var(--text);letter-spacing:.04em;outline:none;min-width:0}
+.hero-input input::placeholder{color:var(--sub);opacity:.85}
+.hero-go{width:36px;height:36px;flex:0 0 auto;border-radius:9px;background:var(--accent);color:var(--onAccent);
+  font-size:15px;display:flex;align-items:center;justify-content:center}
+.hero-go:active{opacity:.8}
+
+.dice-block{margin:24px 0 4px}
+.dice-btn{width:100%;display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:12px;
+  border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;
+  text-align:left;transition:border-color .2s,transform .12s;box-shadow:0 2px 10px rgba(96,92,80,.04)}
+.dice-btn:active{transform:scale(.99)}
+.dice-btn[data-rolling]{border-color:var(--accent)}
+.dice-face{width:40px;height:40px;flex:0 0 auto;border:1px solid var(--border);border-radius:9px;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  padding:7px;gap:2px;background:rgba(127,127,127,.03);box-sizing:border-box}
+.dice-face i{width:4px;height:4px;border-radius:50%;background:transparent;place-self:center;transition:background .08s}
+.dice-face i.on{background:#5C5F58}
+.dice-btn[data-rolling] .dice-face{animation:diceSpin .42s linear infinite}
+@keyframes diceSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.92)}100%{transform:rotate(360deg) scale(1)}}
+.dice-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.dice-text b{font-size:14px;font-weight:500;letter-spacing:.14em}
+.dice-text em{font-style:normal;font-size:10.5px;color:var(--sub);letter-spacing:.06em}
+.dice-arrow{font-size:15px;color:var(--sub);opacity:.6}
+.dice-result{margin-top:12px;display:none;flex-wrap:wrap;align-items:baseline;gap:8px}
+.dice-result.show{display:flex;animation:fadeIn .3s ease}
+.dice-kicker{font-size:10px;letter-spacing:.24em;color:var(--sub)}
+.dice-result b{font-family:"Songti SC",Georgia,serif;font-size:14.5px;font-weight:500;letter-spacing:.1em}
+.pick-block{margin:20px 0 4px;border-top:1px solid var(--border);padding-top:14px}
+.pick-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;
+  letter-spacing:.12em;color:var(--sub);margin-bottom:10px}
+.pick-clear{font-size:11px;letter-spacing:.1em;color:var(--sub);background:none;border:0;padding:0;font-family:inherit}
+.pick-clear:disabled{opacity:.35}
+.pick-list{display:flex;flex-wrap:wrap;gap:8px}
+.pick-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:8px;
+  background:var(--accent);color:var(--onAccent);font-size:12px;letter-spacing:.06em;border:0;font-family:inherit}
+.pick-chip i{font-style:normal;opacity:.7;font-size:13px;line-height:1}
+.pick-empty{font-size:12px;color:var(--sub);opacity:.75;letter-spacing:.06em}
+
+.gen-cta{position:static;margin-top:22px;z-index:1;
+  box-shadow:0 10px 30px rgba(60,58,50,.16)}
+
+.adv{margin-top:26px;border-top:1px solid var(--border);padding-top:12px}
+.adv>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;letter-spacing:.16em;color:var(--sub);cursor:pointer;padding:6px 2px}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:'⌄';font-size:12px;transform:translateY(-2px)}
+.adv[open]>summary{color:var(--text)}
+.adv[open]>summary::after{content:'⌃'}
+.adv-meta{font-size:10.5px;color:var(--sub);letter-spacing:.06em;margin-left:auto;margin-right:10px;opacity:.8}
+
+.recent-block{margin-top:30px}
+.recent-head{font-size:11.5px;letter-spacing:.22em;color:var(--sub);margin-bottom:12px}
+.recent-card{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--border);
+  border-radius:14px;background:var(--card);width:100%;text-align:left;font-family:inherit;color:var(--text)}
+.recent-card:active{transform:scale(.99)}
+.recent-cover{width:38px;height:50px;flex:0 0 auto;border-radius:3px;background:rgba(127,127,127,.12);
+  display:flex;align-items:center;justify-content:center;font-family:"Songti SC",serif;font-size:17px;opacity:.6}
+.recent-main{flex:1;min-width:0}
+.recent-title{font-size:14.5px;font-weight:500;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-meta{font-size:11px;color:var(--sub);letter-spacing:.05em;margin-top:6px}
+.recent-go{font-size:11px;color:var(--sub);letter-spacing:.12em}
+.home-foot{display:flex;align-items:center;gap:12px;justify-content:center;margin:44px 0 8px;
+  font-size:9.5px;letter-spacing:.34em;color:var(--sub);opacity:.6}
+.home-foot i{width:26px;height:1px;background:currentColor;opacity:.6}
+
+/* ===== 我的账号 ===== */
+.account-row{display:flex;align-items:center;gap:16px;padding:18px 20px 10px}
+.account-avatar{width:58px;height:58px;flex:0 0 auto;border-radius:50%;border:1px solid var(--border);
+  background:rgba(127,127,127,.06);background-size:cover;background-position:center;
+  display:flex;align-items:center;justify-content:center;font-family:"Songti SC",serif;
+  font-size:19px;color:var(--sub);overflow:hidden;position:relative}
+.account-avatar:active{opacity:.85}
+.account-avatar .cam{position:absolute;right:0;bottom:0;width:19px;height:19px;border-radius:50%;
+  background:var(--accent);color:var(--onAccent);font-size:12px;line-height:1;display:flex;align-items:center;
+  justify-content:center;border:2px solid var(--card);padding-bottom:1px}
+.account-main{flex:1;min-width:0}
+.account-label{font-size:9.5px;letter-spacing:.3em;color:var(--sub);margin-bottom:6px}
+.account-name{width:100%;border:0;background:none;padding:2px 0;font-family:"Songti SC",Georgia,serif;
+  font-size:18px;letter-spacing:.08em;color:var(--text);outline:none}
+.account-name::placeholder{color:var(--sub);opacity:.6;font-size:15px}
+.account-tip{padding:0 20px 16px;font-size:10.5px;color:var(--sub);letter-spacing:.04em;opacity:.8}
+
+/* ==========================================================================
+   版式层：同一套功能，三套各自独立的骨架（不是换色）
+   data-layout = classic | shuge | mag | ao3
+   ========================================================================== */
+
+/* ---------- 布局 A：书阁（题签封面 · 立书脊 · 函套） ---------- */
+html[data-layout="shuge"] .page-container{padding:14px 18px 40px}
+html[data-layout="shuge"] .search-hero{
+  margin:6px 0 4px;padding:24px 22px 22px 30px;background:#FCFBF7;
+  border:1px solid #D9D7CA;position:relative;
+  box-shadow:inset 0 0 0 4px #FCFBF7,inset 0 0 0 5px #E0DED0,0 10px 26px rgba(90,88,76,.09)}
+html[data-layout="shuge"] .search-hero::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:11px;
+  background:linear-gradient(90deg,#9C7B3B 0%,#86692F 100%)}
+html[data-layout="shuge"] .search-hero::after{
+  content:'';position:absolute;left:15px;top:12px;bottom:12px;width:1px;background:rgba(156,123,59,.22)}
+html[data-layout="shuge"] .hero-top{padding-left:2px}
+html[data-layout="shuge"] .hero-seal{width:30px;height:30px;border:1px solid #B08E4C;color:#8A6B33;
+  background:rgba(176,142,76,.06);box-shadow:inset 0 0 0 2px rgba(250,243,227,.9);font-size:8.5px;letter-spacing:0}
+html[data-layout="shuge"] .hero-kicker{letter-spacing:.4em;color:#8A8577;font-size:9.5px}
+html[data-layout="shuge"] .hero-title{
+  font-family:"Songti SC",Georgia,"Noto Serif SC",serif;font-size:26px;font-weight:500;
+  letter-spacing:.34em;text-indent:.34em;text-align:center;margin:20px 0 0;line-height:1.35}
+html[data-layout="shuge"] .hero-title::after{
+  content:'';display:block;width:38px;height:1px;background:#C0B091;margin:13px auto 0}
+html[data-layout="shuge"] .hero-sub{text-align:center;letter-spacing:.3em;font-size:11px;color:#8A8577;margin-top:12px}
+html[data-layout="shuge"] .hero-input{
+  margin-top:22px;background:#FEFDF9;border:1px solid #E2E0D5;border-radius:0;box-shadow:none;padding:4px 4px 4px 14px}
+html[data-layout="shuge"] .hero-input input{font-family:"Songti SC",Georgia,serif;letter-spacing:.08em}
+html[data-layout="shuge"] .hero-go{border-radius:0;width:34px;height:34px;background:#24231F;color:#EFD8A6;font-size:13px;
+  letter-spacing:0;text-indent:0}
+html[data-layout="shuge"] .dice-block{margin:20px 0 2px}
+html[data-layout="shuge"] .dice-btn{border-radius:0;border:1px solid #E0DED2;background:#F7F5F0;box-shadow:none}
+html[data-layout="shuge"] .dice-face{border-radius:0;border-color:#D9D7CA}
+html[data-layout="shuge"] .dice-text b{font-family:"Songti SC",Georgia,serif;letter-spacing:.2em;font-weight:500}
+html[data-layout="shuge"] .pick-block{border-top:1px solid #E0DED2}
+html[data-layout="shuge"] .pick-chip{border-radius:0;background:transparent;color:#86692F;
+  border:1px solid rgba(156,123,59,.35);font-family:"Songti SC",Georgia,serif}
+html[data-layout="shuge"] .gen-cta{border-radius:0;letter-spacing:.34em;text-indent:.34em;
+  background:#24231F;color:#EFD8A6;border:1px solid #24231F;box-shadow:inset 0 0 0 1px rgba(198,162,94,.45),0 10px 22px rgba(70,52,26,.18)}
+html[data-layout="shuge"] .adv{border-top:1px solid #E0DED2}
+
+/* 立书脊：作品以竖着的书脊排在一格木架上 */
+.spine-shelf{margin-top:26px}
+.spine-shelf-head{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:10px;letter-spacing:.26em;color:var(--sub);margin-bottom:10px}
+.spine-row{display:flex;gap:7px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.spine-row::-webkit-scrollbar{display:none}
+.spine{flex:0 0 auto;width:54px;height:158px;position:relative;border:1px solid rgba(120,95,60,.28);
+  border-radius:2px 2px 0 0;background:linear-gradient(180deg,#F5F3ED,#EAE8E1);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  padding:12px 0 10px;overflow:hidden;box-shadow:inset -3px 0 6px rgba(90,88,76,.08);cursor:pointer}
+.spine:nth-child(3n+2){background:linear-gradient(180deg,#EFE3D6,#E2E0D8)}
+.spine:nth-child(3n){background:linear-gradient(180deg,#EEECE5,#E4E2DA)}
+.spine::after{content:'';position:absolute;left:7px;right:7px;top:0;height:2px;background:rgba(156,123,59,.55)}
+.spine-txt{writing-mode:vertical-rl;text-orientation:upright;font-family:"Songti SC",Georgia,serif;
+  font-size:12.5px;letter-spacing:.16em;color:#3F3C33;max-height:110px;overflow:hidden;
+  text-overflow:ellipsis;line-height:1.25}
+.spine-no{writing-mode:vertical-rl;font-size:8.5px;letter-spacing:.1em;color:#938D7C;margin-top:auto}
+.spine-board{height:9px;border-top:1px solid #C0B091;background:linear-gradient(180deg,#E9E7E0,#DCDACF);
+  box-shadow:0 3px 8px rgba(90,88,76,.12)}
+
+/* ---------- 布局 B：杂志（报刊刊头 · 英文宣言 · 双栏目录） ---------- */
+html[data-layout="mag"] .app{
+  background-color:#FBFAF6;
+  background-image:radial-gradient(rgba(20,21,15,.028) .55px,transparent .55px);
+  background-size:3px 3px;
+}
+html[data-layout="mag"] .page-container{padding:4px 20px 40px}
+html[data-layout="mag"] .search-hero{padding:0;margin:0}
+
+.mag-mast{display:flex;justify-content:space-between;align-items:flex-end;padding-top:10px}
+.mag-brand{font-family:"Songti SC",Georgia,serif;font-size:13.5px;letter-spacing:.46em;
+  font-weight:700;color:var(--text);text-indent:.46em}
+.mag-issue{font-size:8.5px;letter-spacing:.16em;color:var(--sub);font-weight:600;padding-bottom:2px}
+.mag-mast-line{height:4px;border-top:1.5px solid var(--text);border-bottom:1px solid var(--text);margin-top:9px}
+.mag-kicker{display:flex;align-items:center;gap:7px;margin:24px 0 12px;
+  font-size:8.5px;letter-spacing:.26em;color:var(--sub);font-weight:700}
+.mag-mark{font-size:7px;letter-spacing:0}
+.mag-lead{font-family:Georgia,"Times New Roman","Songti SC",serif;
+  font-size:clamp(29px,8.4vw,39px);line-height:1.02;letter-spacing:-.022em;
+  font-weight:700;margin:0 0 16px;color:var(--text)}
+.mag-cn{font-family:"Songti SC",Georgia,serif;font-size:12px;letter-spacing:.16em;
+  color:#55534A;margin:0 0 18px}
+.mag-deck{font-family:Georgia,"Songti SC",serif;font-size:12.5px;line-height:1.78;
+  color:#5C5A50;border-top:1px solid #DCD8C9;padding-top:14px}
+.mag-deck p{margin:0 0 8px}
+.mag-deck p:last-child{margin-bottom:0}
+.mag-deck-dim{color:#8F8C7E}
+.mag-btns{display:flex;gap:9px;margin:22px 0 20px}
+.mag-cta{flex:1;background:#14150F;color:#FBFAF6;font-size:10px;letter-spacing:.2em;
+  padding:15px 8px;font-weight:700;border-radius:0;text-align:center;white-space:nowrap}
+.mag-cta:active{opacity:.86}
+.mag-cta span{margin-left:7px;letter-spacing:0}
+.mag-ghost{flex:0 0 auto;border:1px solid #CFCBBD;color:#3A382F;background:transparent;
+  font-size:10px;letter-spacing:.14em;padding:15px 15px;border-radius:0}
+.mag-meta{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #DCD8C9;
+  padding-top:10px;font-size:7.5px;letter-spacing:.14em;color:#8F8C7E;font-weight:600}
+.mag-write{display:flex;align-items:center;gap:12px;margin-top:24px;
+  border-bottom:1.5px solid var(--text);padding-bottom:7px}
+.mag-write-label{flex:0 0 auto;font-family:"Songti SC",serif;font-size:10px;
+  letter-spacing:.3em;color:var(--text);padding-bottom:2px}
+.mag-write input{flex:1;min-width:0;border:0;background:none;font-size:13.5px;font-family:inherit;
+  color:var(--text);padding:5px 0;letter-spacing:.02em}
+.mag-write input::placeholder{color:#9A968A;font-size:11px;letter-spacing:.05em}
+
+/* 骰子条：改成报纸里的一行小栏目 */
+html[data-layout="mag"] .dice-block{margin:18px 0 0}
+html[data-layout="mag"] .dice-btn{border:0;border-bottom:1px solid #DCD8C9;border-radius:0;
+  background:transparent;padding:12px 0;box-shadow:none}
+html[data-layout="mag"] .dice-btn[data-rolling]{border-bottom-color:var(--text)}
+html[data-layout="mag"] .dice-face{border-radius:0;border-color:#CFCBBD;width:34px;height:34px;padding:6px}
+html[data-layout="mag"] .dice-text b{font-family:Georgia,"Songti SC",serif;font-size:11px;
+  letter-spacing:.28em;font-weight:700;text-transform:uppercase}
+html[data-layout="mag"] .dice-text em{font-size:9.5px;letter-spacing:.04em;color:#8F8C7E}
+html[data-layout="mag"] .dice-result b{font-family:Georgia,"Songti SC",serif;font-size:14px;letter-spacing:.06em}
+
+html[data-layout="mag"] .pick-block{border-top:0;margin-top:18px;padding-top:0}
+html[data-layout="mag"] .pick-head{font-size:8.5px;letter-spacing:.22em;color:#8F8C7E;
+  border-bottom:1px solid #DCD8C9;padding-bottom:7px}
+html[data-layout="mag"] .pick-chip{border-radius:0;background:transparent;color:var(--text);
+  border:0;border-bottom:1.5px solid var(--text);padding:1px 0 3px;font-size:10.5px;letter-spacing:.12em}
+html[data-layout="mag"] .pick-chip i{display:none}
+html[data-layout="mag"] .pick-empty{font-size:11px;color:#8F8C7E;letter-spacing:.06em}
+
+/* 生成按钮：报纸里的一条通栏 */
+html[data-layout="mag"] .gen-cta{background:transparent;color:var(--text);
+  border:1.5px solid var(--text);border-radius:0;font-size:10px;font-weight:700;
+  letter-spacing:.26em;padding:16px;box-shadow:none;text-indent:.26em;margin-top:20px}
+
+/* 目录：双栏 + 竖线 + 双层眉线 */
+html[data-layout="mag"] .recent-block{margin-top:30px}
+html[data-layout="mag"] .recent-head{font-family:Georgia,"Songti SC",serif;font-size:9px;
+  letter-spacing:.26em;color:var(--text);border-top:2px solid var(--text);
+  border-bottom:1px solid var(--text);padding:9px 0;margin-bottom:0;font-weight:700}
+.mag-wall{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #DCD8C9}
+.mag-cell{padding:15px 13px 16px;border-bottom:1px solid #EAE7DC;border-right:1px solid #DCD8C9;cursor:pointer}
+.mag-cell:nth-child(2n){border-right:none}
+.mag-cell-no{font-family:Georgia,serif;font-size:8.5px;letter-spacing:.2em;color:#8F8C7E;font-weight:700}
+.mag-cell-t{font-family:"Songti SC",Georgia,serif;font-size:16.5px;line-height:1.28;font-weight:700;
+  margin:8px 0 6px;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mag-cell-x{font-size:10.5px;line-height:1.72;color:#6B695F;margin-bottom:9px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mag-cell-m{font-size:8px;letter-spacing:.12em;color:#8F8C7E;text-transform:uppercase;font-weight:600}
+html[data-layout="mag"] .adv{border-top:2px solid var(--text);margin-top:26px;padding-top:10px}
+html[data-layout="mag"] .adv>summary{font-size:8.5px;letter-spacing:.24em;font-weight:700;color:var(--text)}
+html[data-layout="mag"] .home-foot{margin:34px 0 6px;font-size:8px;letter-spacing:.3em}
+html[data-layout="mag"] .tag-group-title{font-family:Georgia,"Songti SC",serif;font-size:9px;
+  letter-spacing:.2em;font-weight:700}
+html[data-layout="mag"] .tag{border-radius:0;font-size:11px;padding:6px 11px}
+html[data-layout="mag"] .add-tag-btn{font-size:9px;letter-spacing:.1em}
+/* ---------- 布局 C：AO3（档案页 · 作品卡 · 作品页） ---------- */
+html[data-layout="ao3"] .page-container{padding:0 0 40px}
+html[data-layout="ao3"] #page-search,
+html[data-layout="ao3"] #page-shelf{padding:0}
+html[data-layout="ao3"] .app-header{height:50px;padding:0 14px}
+html[data-layout="ao3"] .header-title{
+  font-family:Georgia,"Times New Roman",serif;font-size:15px;letter-spacing:.02em;font-weight:400}
+html[data-layout="ao3"] .bottom-bar{background:#FFFFFF;border-top:1px solid #CCCCCC}
+html[data-layout="ao3"] .nav-item{font-size:9px;letter-spacing:.06em;color:#666}
+html[data-layout="ao3"] .nav-item.active{color:#990000}
+
+.ao3-nav{display:flex;gap:0;background:#F0EFEF;border-bottom:1px solid #CCCCCC;overflow-x:auto}
+.ao3-nav a{flex:0 0 auto;padding:9px 14px;font-size:10.5px;letter-spacing:.06em;color:#555;
+  text-decoration:none;border-right:1px solid #DDD}
+.ao3-nav a.on{color:#990000;font-weight:700;background:#FFF}
+.ao3-wrap{padding:16px 14px 0;max-width:720px;margin:0 auto}
+.ao3-filter{border:1px solid #CCCCCC;background:#FFFFFF;padding:14px}
+.ao3-filter-title{font-family:Georgia,serif;font-size:15px;color:#333;margin-bottom:10px}
+.ao3-find{display:flex;gap:0}
+.ao3-find input{flex:1;min-width:0;border:1px solid #BBB;border-right:0;padding:9px 10px;
+  font-size:12.5px;background:#FFF;border-radius:0;font-family:inherit;color:#333}
+.ao3-find input::placeholder{color:#999}
+.ao3-find button{background:#990000;color:#FFF;border:1px solid #990000;padding:0 16px;
+  font-size:11.5px;letter-spacing:.06em}
+.ao3-hint{font-size:10px;color:#888;margin-top:9px;letter-spacing:.03em}
+.ao3-sec{display:flex;align-items:baseline;justify-content:space-between;
+  margin:22px 0 0;padding-bottom:6px;border-bottom:1px solid #990000}
+.ao3-sec h2{font-family:Georgia,serif;font-size:13px;font-weight:400;color:#990000;margin:0;letter-spacing:.04em}
+.ao3-sec span{font-size:9.5px;color:#888;letter-spacing:.04em}
+.ao3-blurb{padding:14px 0 13px;border-bottom:1px solid #E3E3E3}
+.ao3-tagrow{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.ao3-badge{font-size:9px;letter-spacing:.02em;padding:2px 6px;border:1px solid #CFCFCF;
+  color:#444;background:#F7F7F7;border-radius:2px;text-transform:uppercase}
+.ao3-badge.warn{border-color:#B34;color:#900;background:#FBF2F2}
+.ao3-badge.rating{border-color:#888;color:#333;background:#EFEFEF;font-weight:700}
+.ao3-blurb-title{font-family:Georgia,"Songti SC",serif;font-size:16.5px;font-weight:400;
+  color:#900;margin:0 0 3px;line-height:1.3;text-decoration:underline;text-underline-offset:2px;
+  cursor:pointer;word-break:break-word}
+.ao3-blurb-author{font-size:11px;color:#666;margin-bottom:9px}
+.ao3-blurb-author u{color:#990000;text-decoration:underline;text-underline-offset:2px}
+.ao3-blurb-summary{font-size:12px;line-height:1.65;color:#333;margin-bottom:9px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ao3-blurb-tags{font-size:11px;line-height:1.7;color:#555;margin-bottom:8px}
+.ao3-blurb-tags b{color:#333;font-weight:700}
+.ao3-blurb-tags em{font-style:normal;color:#900}
+.ao3-stats{font-size:10.5px;color:#666;letter-spacing:.02em;display:flex;flex-wrap:wrap;gap:14px}
+.ao3-stats b{color:#333;font-weight:700}
+.ao3-empty{padding:36px 16px;text-align:center;font-size:12px;color:#888;line-height:2}
+
+/* AO3 作品页 */
+.ao3-work{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+.ao3-crumb{font-size:10px;color:#888;margin-bottom:14px;letter-spacing:.03em}
+.ao3-work h1{font-family:"Songti SC",Georgia,serif;font-size:25px;font-weight:400;color:#111;
+  margin:0 0 6px;line-height:1.34;letter-spacing:.01em}
+.ao3-work .ao3-by{font-size:12px;color:#333;margin:0 0 16px}
+.ao3-work .ao3-by em{font-style:normal;color:#900;text-decoration:underline;text-underline-offset:2px}
+.ao3-wsum{border:1px solid #DDD;background:#FBFBFB;padding:12px 14px;font-size:12.5px;
+  line-height:1.75;color:#333;margin-bottom:18px}
+.ao3-wsum b{display:block;font-size:10px;letter-spacing:.14em;color:#777;margin-bottom:6px;font-weight:700}
+.ao3-wtags{border-top:1px solid #E3E3E3;border-bottom:1px solid #E3E3E3;padding:12px 0;margin-bottom:16px}
+.ao3-tg{display:flex;gap:10px;font-size:11.5px;line-height:1.9;align-items:flex-start}
+.ao3-tg dt{flex:0 0 88px;color:#900;font-weight:700;font-size:10.5px;letter-spacing:.02em;padding-top:1px}
+.ao3-tg dd{margin:0;color:#444;flex:1;min-width:0}
+.ao3-tg dd i{font-style:normal;display:inline-block;border:1px solid #DDD;background:#F7F7F7;
+  padding:1px 7px;margin:0 5px 4px 0;border-radius:2px;font-size:10.5px;color:#444}
+.ao3-chap{border-top:none}
+.ao3-chap-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #EFEFEF;cursor:pointer}
+.ao3-chap-no{font-family:Georgia,serif;font-size:11px;color:#999;flex:0 0 26px}
+.ao3-chap-t{flex:1;min-width:0;font-size:13px;color:#900;text-decoration:underline;text-underline-offset:2px}
+.ao3-chap-w{font-size:10px;color:#888}
+.ao3-kudos{display:flex;gap:10px;margin:22px 0 6px;flex-wrap:wrap}
+.ao3-kudos button{flex:1;min-width:120px;border:1px solid #CCC;background:#F7F7F7;color:#333;
+  padding:11px 10px;font-size:11.5px;letter-spacing:.04em;border-radius:2px}
+.ao3-kudos button.primary{background:#990000;border-color:#990000;color:#FFF}
+.ao3-note{font-size:10px;color:#999;text-align:center;margin-top:12px;letter-spacing:.03em}
+
+/* AO3 生成元数据表单 */
+.ao3-form{border:1px solid #CCC;background:#FAFAFA;padding:12px;margin-bottom:16px}
+.ao3-form-h{font-family:Georgia,serif;font-size:13px;color:#900;margin-bottom:10px;
+  border-bottom:1px solid #E0E0E0;padding-bottom:7px}
+.ao3-form .field{margin-bottom:11px}
+.ao3-form .field-label{font-size:10px;letter-spacing:.08em;color:#666;font-weight:700}
+.ao3-form .text-input,.ao3-form .select{background:#FFF;border:1px solid #CCC;border-radius:2px;font-size:12.5px}
+.ao3-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ao3-chip{font-size:10.5px;padding:4px 8px;border:1px solid #CCC;background:#FFF;color:#555;border-radius:2px}
+.ao3-chip.on{background:#FFF2F2;border-color:#990000;color:#990000;font-weight:700}
+
+
+#ao3Home{display:none}
+html[data-layout="ao3"] #ao3Home{display:block}
+html[data-layout="ao3"] .search-hero,
+html[data-layout="ao3"] .dice-block,
+html[data-layout="ao3"] .recent-block,
+html[data-layout="ao3"] .home-foot{display:none}
+html[data-layout="ao3"] .pick-block{margin:16px 14px 0;border-top:1px solid #E0E0E0;padding-top:12px}
+html[data-layout="ao3"] .pick-head{font-size:9.5px;letter-spacing:.1em;color:#777;text-transform:uppercase}
+html[data-layout="ao3"] .pick-chip{border-radius:2px;background:#FFF;border:1px solid #CCC;color:#900;font-size:11px}
+html[data-layout="ao3"] .gen-cta{margin:16px 14px 0;width:calc(100% - 28px);border-radius:2px;
+  background:#990000;box-shadow:none;letter-spacing:.14em;font-size:12.5px;padding:13px}
+html[data-layout="ao3"] .adv{margin:22px 14px 0;border-top:1px solid #990000;padding-top:10px}
+html[data-layout="ao3"] .adv>summary{color:#900;font-size:11px;letter-spacing:.08em}
+html[data-layout="ao3"] .adv>summary::after{content:'›'}
+html[data-layout="ao3"] .adv[open]>summary::after{content:'⌄'}
+html[data-layout="ao3"] .tag-group-title{color:#900;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+html[data-layout="ao3"] .tag{border-radius:2px;font-size:11.5px;padding:6px 10px}
+
+.spine-grid{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 0}
+
+.tag{position:relative}
+.tag .tag-x{display:inline-block;margin-left:8px;font-size:14px;line-height:1;opacity:.5;padding:0 1px}
+.tag .tag-x:active{opacity:1}
+html[data-theme] .tag.custom{border-style:dashed;border-color:var(--accent)}
+html[data-theme="ao3"] .tag.custom{border-style:dashed}
+
+.ao3-mini{display:flex;gap:18px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.ao3-mini button{font-size:10.5px;color:#900;text-decoration:underline;text-underline-offset:2px;letter-spacing:.03em;padding:4px 2px}
+html[data-layout="ao3"] .shelf-header{padding:14px 14px 0;border-bottom:1px solid #E3E3E3;padding-bottom:10px}
+
+/* 标签删除：提示 / 恢复 / 自定义标记 */
+.tag-tip{font-size:10.5px;letter-spacing:.04em;color:var(--sub);opacity:.9;
+  padding:0 2px 14px;border-bottom:1px dashed var(--border);margin-bottom:16px}
+.restore-tag-btn{font-size:10.5px;letter-spacing:.04em;color:var(--sub);
+  border:1px solid var(--border);border-radius:4px;padding:3px 8px;background:transparent}
+.tag{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.tag.custom{border-style:dashed}
+.tag .tag-x{font-size:15px;opacity:.85;margin-left:7px;font-weight:400}
+.tag.custom .tag-x{color:var(--accent)}
+.tag.active .tag-x{color:var(--onAccent);opacity:.7}
+html[data-layout="ao3"] .tag-tip{font-size:10px;color:#888;border-bottom:1px solid #E3E3E3}
+html[data-layout="ao3"] .restore-tag-btn{border-radius:2px;color:#900;border-color:#CCC}
+
+.mag-cell.feat{grid-column:1 / -1;border-right:none;padding:18px 13px 20px}
+.mag-cell.feat .mag-cell-t{font-size:23px;line-height:1.2;margin:9px 0 8px;letter-spacing:.01em}
+.mag-cell.feat .mag-cell-x{-webkit-line-clamp:4;font-size:11px;color:#4F4D45;line-height:1.85}
+.mag-cell.feat .mag-cell-no{color:var(--text);letter-spacing:.24em}
+
+/* 杂志：正文也用衬线，更像印刷品 */
+html[data-layout="mag"] .page-container,
+html[data-layout="mag"] .app-header .header-title,
+html[data-layout="mag"] .nav-item{font-family:Georgia,"Songti SC","Noto Serif SC",serif}
+html[data-layout="mag"] .mag-write input,
+html[data-layout="mag"] .text-input,
+html[data-layout="mag"] .text-area{font-family:inherit}
+
+/* ===== 详情页：杂志内页版式 ===== */
+.paper-detail{padding:6px 0 20px}
+.pd-top{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:8.5px;letter-spacing:.18em;color:var(--sub);border-bottom:1.5px solid var(--text);
+  padding-bottom:7px;margin-bottom:18px;font-weight:600}
+.pd-title{font-family:"Songti SC",Georgia,serif;font-size:27px;line-height:1.22;
+  font-weight:700;letter-spacing:.01em;margin:0 0 10px;color:var(--text)}
+.pd-sub{font-size:9px;letter-spacing:.16em;color:var(--sub);margin-bottom:14px;font-weight:600}
+.pd-stand{font-family:"Songti SC",Georgia,serif;font-size:12px;line-height:1.9;color:#4F4D45;
+  border-left:2px solid var(--text);padding:2px 0 2px 12px;margin-bottom:16px}
+.pd-rule{height:1px;background:#DCD8C9;margin:0 0 12px}
+.pd-links{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+.pd-links button{font-size:9.5px;letter-spacing:.14em;color:var(--text);
+  border-bottom:1px solid var(--text);padding:2px 0;font-weight:700}
+.pd-sec{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:8.5px;letter-spacing:.24em;color:var(--text);font-weight:700;
+  border-top:2px solid var(--text);border-bottom:1px solid var(--text);padding:8px 0;margin-bottom:0}
+.pd-row{display:flex;align-items:baseline;gap:12px;padding:13px 2px;
+  border-bottom:1px solid #E7E4D8;cursor:pointer}
+.pd-row:active{background:rgba(20,21,15,.03)}
+.pd-no{font-family:Georgia,serif;font-size:9px;color:var(--sub);flex:0 0 22px;letter-spacing:.1em}
+.pd-t{flex:1;min-width:0;font-family:"Songti SC",Georgia,serif;font-size:14.5px;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-w{font-size:8.5px;color:var(--sub);letter-spacing:.1em;flex:0 0 auto}
+.pd-foot{margin-top:26px;text-align:center;font-size:8px;letter-spacing:.32em;color:var(--sub)}
+
+/* ===== 详情页：藏书阁书页版式 ===== */
+.shu-detail{padding:2px 0 20px}
+.shu-card{position:relative;background:#FCFBF7;border:1px solid #D9D7CA;
+  box-shadow:inset 0 0 0 4px #FCFBF7,inset 0 0 0 5px #E4E2D7;
+  padding:26px 20px 22px;text-align:center;margin-bottom:22px}
+.shu-seal{position:absolute;left:14px;top:14px;width:32px;height:32px;border:1px solid #9C7B3B;
+  color:#9C7B3B;font-size:9px;line-height:1.35;display:flex;align-items:center;justify-content:center;
+  letter-spacing:0;font-family:"Songti SC",serif}
+.shu-title{font-family:"Songti SC",Georgia,serif;font-size:23px;font-weight:500;
+  letter-spacing:.24em;text-indent:.24em;margin:16px 0 12px;line-height:1.35;color:#2F261C}
+.shu-title::after{content:'';display:block;width:34px;height:1px;background:#C0B091;margin:12px auto 0}
+.shu-meta{font-size:10px;letter-spacing:.14em;color:#8A8577}
+.shu-actions{display:flex;gap:8px;margin-top:18px;justify-content:center;flex-wrap:wrap}
+.shu-btn{flex:1 1 22%;padding:10px 6px;border:1px solid #C0B091;background:transparent;
+  color:#5E594C;font-size:10.5px;letter-spacing:.18em;border-radius:0;font-family:"Songti SC",serif}
+.shu-btn.primary{background:#24231F;border-color:#24231F;color:#EFD8A6;box-shadow:inset 0 0 0 1px rgba(198,162,94,.42)}
+.shu-toc-head{display:flex;justify-content:space-between;align-items:baseline;
+  padding:0 2px 9px;border-bottom:1px solid #D9D7CA;margin-bottom:2px;
+  font-size:10px;letter-spacing:.32em;color:#86692F}
+.shu-toc-head .memo-link{color:#86692F;font-size:10px;letter-spacing:.1em}
+.shu-row{display:flex;align-items:center;gap:12px;padding:14px 2px;
+  border-bottom:1px dotted #D9D7CA;cursor:pointer}
+.shu-row:active{background:rgba(156,123,59,.04)}
+.shu-no{flex:0 0 20px;font-family:Georgia,"Songti SC",serif;font-size:10.5px;letter-spacing:.06em;color:#A8874A}
+.shu-t{flex:1;min-width:0;font-family:"Songti SC",Georgia,serif;font-size:14.5px;color:#33312A;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shu-w{font-size:9px;color:#8A8577;letter-spacing:.06em}
+.shu-foot{margin-top:24px;text-align:center;font-size:9px;letter-spacing:.4em;color:#8A8577;opacity:.75}
+
+/* 设置页：各版式收紧留白，标题也跟着排版走 */
+html[data-layout="mag"] #page-settings{padding-top:2px}
+html[data-layout="mag"] .settings-section{margin:0;padding:16px 0 15px;border-radius:0;
+  border:0;border-bottom:1px solid #DCD8C9;background:transparent;box-shadow:none}
+html[data-layout="mag"] .settings-section:first-of-type{border-top:1.5px solid var(--text)}
+html[data-layout="mag"] .section-title{font-family:Georgia,"Songti SC",serif;font-size:14px;
+  letter-spacing:.06em;font-weight:700}
+html[data-layout="mag"] .section-desc{font-size:10.5px;letter-spacing:.04em;color:#8F8C7E}
+html[data-layout="mag"] .account-row{padding:14px 0 8px}
+html[data-layout="mag"] .account-tip{padding:0 0 12px}
+html[data-layout="mag"] .account-label{font-size:8.5px;letter-spacing:.3em;color:#8F8C7E}
+html[data-layout="ao3"] .section-title{color:#990000;font-weight:700;letter-spacing:.02em}
+html[data-layout="ao3"] .account-label{color:#990000;letter-spacing:.16em}
+html[data-layout="ao3"] .settings-section{border-radius:2px}
+html[data-layout="ao3"] .section-desc{color:#777}
+
+/* ===== 顶部搜索入口（六套主题通用，样式随版式走） ===== */
+.header-search{display:flex;align-items:center;gap:6px;max-width:68%;padding:6px 12px;
+  border:1px solid transparent;border-radius:999px;background:transparent;color:inherit;
+  transition:background .2s,border-color .2s;overflow:hidden}
+.header-search:active{background:rgba(128,128,128,.12)}
+.header-search .header-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-ico{width:14px;height:14px;flex:0 0 auto;opacity:.55}
+html[data-layout="classic"] .header-search{border-color:var(--border);background:rgba(128,128,128,.05)}
+html[data-theme="night"] .header-search{border-color:#2A2A2A;background:#0D0D0D}
+html[data-layout="shuge"] .header-search{border:1px solid #E0DED2;border-radius:2px;background:transparent;color:#4C4A40}
+html[data-layout="shuge"] .hs-ico{color:#9C7B3B;opacity:.9}
+html[data-layout="mag"] .header-search{border:1px solid #CFCBBD;border-radius:0;padding:5px 10px}
+html[data-layout="mag"] .hs-ico{opacity:.85}
+html[data-layout="ao3"] .header-search{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14)}
+html[data-layout="ao3"] .header-search .header-title{color:#fff;font-size:13px;letter-spacing:.02em}
+html[data-layout="ao3"] .hs-ico{color:#fff;opacity:.9}
+
+/* ===== 搜索面板：最近十次生成 + AI 起名 ===== */
+.ss-top{display:flex;gap:8px;margin-bottom:16px}
+.ss-input{flex:1;min-width:0;padding:11px 13px;border:1px solid var(--border);border-radius:10px;
+  background:var(--card);color:var(--text);font-size:13.5px;font-family:inherit}
+.ss-input::placeholder{color:var(--sub)}
+html[data-layout="mag"] .ss-input{border-radius:0;border:0;border-bottom:1.5px solid var(--text);background:transparent;padding:8px 2px}
+html[data-layout="ao3"] .ss-input{border-radius:2px}
+.ss-sec-h{display:flex;align-items:baseline;justify-content:space-between;
+  font-size:10px;letter-spacing:.2em;color:var(--sub);margin:16px 0 9px;
+  padding-bottom:7px;border-bottom:1px solid var(--border)}
+html[data-layout="mag"] .ss-sec-h{border-bottom:2px solid var(--text);font-weight:700;color:var(--text);letter-spacing:.24em}
+html[data-layout="ao3"] .ss-sec-h{color:#990000;font-weight:700;letter-spacing:.1em;border-bottom:1px solid #CCCCCC}
+.ss-recs{display:flex;flex-direction:column;gap:8px;max-height:38vh;overflow-y:auto}
+.ss-rec{padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);text-align:left}
+.ss-rec:active{transform:scale(.995)}
+html[data-layout="mag"] .ss-rec{border-radius:0;border:0;border-bottom:1px solid #E2DFD2;background:transparent;padding:10px 0}
+html[data-layout="shuge"] .ss-rec{border-radius:2px;border-color:#E0DED2;background:#F8F6F1}
+html[data-layout="ao3"] .ss-rec{border-radius:2px}
+.ss-rec-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;line-height:1.45}
+.ss-rec-t b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ss-rec-t span{flex:0 0 auto;font-size:10px;color:var(--sub);letter-spacing:.04em}
+.ss-rec-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.ss-rec-tags i{font-style:normal;font-size:10.5px;padding:2px 8px;border-radius:999px;
+  background:rgba(128,128,128,.11);color:var(--sub)}
+html[data-layout="shuge"] .ss-rec-tags i{background:#F1E4CB;color:#86692F;border-radius:1px}
+html[data-layout="mag"] .ss-rec-tags i{background:transparent;border:1px solid #D7D3C4;border-radius:0;font-size:9.5px;letter-spacing:.06em}
+html[data-layout="ao3"] .ss-rec-tags i{background:#F3F3F3;border:1px solid #DDD;border-radius:2px;color:#666}
+.ss-empty{font-size:12px;color:var(--sub);line-height:1.75;padding:10px 2px}
+.ss-seed-btn{width:100%;padding:12px;border:1px dashed var(--border);border-radius:10px;
+  color:var(--text);font-size:12.5px;letter-spacing:.1em;background:transparent}
+.ss-seed-btn:disabled{opacity:.5}
+html[data-layout="mag"] .ss-seed-btn{border-radius:0;border:1px solid var(--text);background:var(--text);color:var(--bg);letter-spacing:.2em}
+html[data-layout="shuge"] .ss-seed-btn{border-radius:2px;border:1px solid #9C7B3B;color:#86692F}
+.ss-seeds{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.ss-seed{border:1px solid var(--border);border-radius:10px;padding:12px 13px;background:var(--card);text-align:left}
+html[data-layout="mag"] .ss-seed{border-radius:0;border:1px solid #DDD9CB;background:#fff}
+html[data-layout="shuge"] .ss-seed{border-radius:2px;border-color:#E0DED2;background:#FBFAF5}
+html[data-layout="ao3"] .ss-seed{border-radius:2px}
+.ss-seed-no{font-size:9px;letter-spacing:.24em;color:var(--sub)}
+.ss-seed-t{font-size:15px;font-weight:600;margin:5px 0 6px;line-height:1.4}
+html[data-layout="mag"] .ss-seed-t{font-family:Georgia,"Songti SC",serif;font-size:17px}
+html[data-layout="ao3"] .ss-seed-t{color:#990000;font-weight:700}
+.ss-seed-x{font-size:12px;color:var(--sub);line-height:1.75}
+.ss-seed-go{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:11.5px;
+  letter-spacing:.12em;padding:5px 0;border-bottom:1px solid currentColor;color:var(--text)}
+html[data-layout="shuge"] .ss-seed-go{color:#9C7B3B}
+html[data-layout="ao3"] .ss-seed-go{color:#990000;border-bottom-color:#990000}
+
+/* 经典版式（墨色留白 / 日间 / 夜间）：首页回到「全是标签」 */
+html[data-layout="classic"] #page-search.active{display:flex;flex-direction:column}
+html[data-layout="classic"] #page-search:not(.active){display:none}
+html[data-layout="classic"] .dice-block{display:none}
+html[data-layout="classic"] #page-search>.search-hero{order:1}
+html[data-layout="classic"] #page-search>.dice-block{order:2}
+html[data-layout="classic"] #page-search>.adv{order:3;margin:22px 0 0;border-top:1px solid var(--border);padding-top:12px}
+html[data-layout="classic"] #page-search>.pick-block{order:4;margin-top:20px}
+html[data-layout="classic"] #page-search>.gen-cta{order:5;margin-top:16px}
+html[data-layout="classic"] #page-search>.recent-block{order:6}
+html[data-layout="classic"] #page-search>.home-foot{order:7}
+html[data-layout="classic"] #page-search>.adv[open] .tag-group{margin-top:17px}
+html[data-layout="classic"] #page-search>.adv[open] .tag-group-title{font-size:11.5px;letter-spacing:.18em;color:var(--sub)}
+
+.seed-line{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:12.5px;line-height:1.6;padding:9px 12px;margin-bottom:14px;border-radius:8px;
+  background:rgba(128,128,128,.09);color:var(--text)}
+.seed-line button{flex:0 0 auto;font-size:11px;opacity:.6;border-bottom:1px solid currentColor;padding-bottom:1px}
 </style>
 </head>
 <body>
@@ -710,18 +1347,71 @@ html[data-theme="pop"] .header-title{font-weight:800}
     <button class="icon-btn" id="drawerBtn">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
     </button>
-    <div class="header-title" id="headerTitle">搜索</div>
+    <button class="header-search" id="headerSearchBtn" aria-label="搜索">
+      <svg class="hs-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"></circle><path d="M20 20l-4.6-4.6"></path></svg>
+      <span class="header-title" id="headerTitle">搜索</span>
+    </button>
     <button class="icon-btn" id="themeQuickBtn">☀</button>
   </header>
   
   <main class="page-container">
     <!-- 搜索生成页 -->
     <section class="page active" id="page-search">
-      <div class="search-bar">
-        <input type="text" placeholder="搜索标签、灵感...">
+      <!-- AO3 版式专属：档案页骨架（其它主题下隐藏） -->
+      <div id="ao3Home">
+        <div class="ao3-nav">
+          <a class="on">Fandoms</a><a>Browse</a><a>Search</a><a>About</a>
+        </div>
+        <div class="ao3-wrap">
+          <div class="ao3-filter">
+            <div class="ao3-filter-title">Find your favorites</div>
+            <div class="ao3-find">
+              <input type="text" id="ao3FindInput" placeholder="Search fandoms, tags, works" autocomplete="off">
+              <button id="ao3FindBtn">Search</button>
+            </div>
+            <div class="ao3-hint" id="ao3Hint">留空直接「Post New Work」，或先 Pick 几个 tag 再写</div>
+          </div>
+          <div class="ao3-sec"><h2>Work Listing</h2><span id="ao3Count"></span></div>
+          <div id="ao3Works"></div>
+        </div>
       </div>
-      <div id="tagGroups"></div>
-      <button class="btn btn-primary btn-block" id="openGenerateBtn">生成同人文</button>
+      <div class="search-hero">
+        <div class="hero-top">
+          <div class="hero-seal"><span>白水</span><span>鉴心</span></div>
+          <div class="hero-kicker">同 人 创 作</div>
+        </div>
+        <h1 class="hero-title" id="heroTitle">寻一段故事</h1>
+        <p class="hero-sub" id="heroSub">于山水之间，落笔成篇</p>
+        <div class="hero-input">
+          <input type="text" id="ideaInput" placeholder="写下一个念头，或留空让它自己起笔" autocomplete="off">
+          <button class="hero-go" id="heroGoBtn" aria-label="开始">→</button>
+        </div>
+      </div>
+
+      <div class="dice-block">
+        <button class="dice-btn" id="diceBtn">
+          <span class="dice-face" id="diceFace"></span>
+          <span class="dice-text"><b>掷个骰子</b><em>随机替你配一组方向，不满意再掷</em></span>
+          <span class="dice-arrow">›</span>
+        </button>
+        <div class="dice-result" id="diceResult"></div>
+      </div>
+
+      <div class="pick-block">
+        <div class="pick-head"><span id="pickCount">尚未选择</span><button class="pick-clear" id="pickClearBtn">清空</button></div>
+        <div class="pick-list" id="pickList"></div>
+      </div>
+
+      <button class="btn btn-primary btn-block gen-cta" id="openGenerateBtn">生成同人文</button>
+
+      <div class="recent-block" id="recentBlock"></div>
+
+      <div class="home-foot"><span>白 水 鉴 心</span><i></i><span>以 字 为 舟</span></div>
+
+      <details class="adv" id="advPanel">
+        <summary><span>全部设定</span><span class="adv-meta" id="advMeta"></span></summary>
+        <div id="tagGroups"></div>
+      </details>
     </section>
 
     <!-- 书架页 -->
@@ -733,6 +1423,19 @@ html[data-theme="pop"] .header-title{font-weight:800}
     <!-- 设置页 -->
     <section class="page" id="page-settings">
       
+      <!-- 我的账号 -->
+      <div class="settings-section expanded" id="sec-account">
+        <div class="account-row">
+          <button class="account-avatar" id="avatarBtn"></button>
+          <div class="account-main">
+            <div class="account-label">我 的 账 号</div>
+            <input type="text" id="accountName" class="account-name" placeholder="给自己起个名字" maxlength="16" autocomplete="off">
+          </div>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" style="display:none">
+        <div class="account-tip">头像与名字只存在这台设备上，会跟着整库备份一起走</div>
+      </div>
+
       <!-- API预设管理 -->
       <div class="settings-section" id="sec-preset">
         <div class="section-header"><div><div class="section-title">API 预设管理</div><div class="section-desc">保存多套接口配置</div></div><span class="chevron">⌄</span></div>
@@ -1093,22 +1796,23 @@ let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500);} // 稍微延长一点显示时间
 
 const THEMES = {
+  shuge:{bg:'#F4F2EC',text:'#2A2923',sub:'#8A8577',card:'#FCFBF7',border:'#E0DED2',accent:'#9C7B3B',onAccent:'#FFF9EC'},
+  mag:{bg:'#FBFAF6',text:'#14150F',sub:'#7C7A70',card:'#FFFFFF',border:'#DDD9CB',accent:'#14150F',onAccent:'#FBFAF6'},
+  plain:{bg:'#F7F7F4',text:'#292B29',sub:'#92938E',card:'#FFFFFF',border:'#E8E8E2',accent:'#242624',onAccent:'#FFFFFF'},
   day:{bg:'#F1F2F4',text:'#1A1A1C',sub:'#8A8C92',card:'#FFFFFF',border:'#E7E8EC',accent:'#1A1A1C',onAccent:'#FFFFFF'},
   night:{bg:'#000000',text:'#EEEEEE',sub:'#666666',card:'#141414',border:'#222222',accent:'#FFFFFF',onAccent:'#000000'},
-  gufeng:{bg:'#F6F2E9',text:'#2F2A23',sub:'#8C8175',card:'#FCF8F0',border:'#E3D8C5',accent:'#9A3B30',onAccent:'#FFF8EE'},
-  ao3:{bg:'#FFFFFF',text:'#2A2A2A',sub:'#7A7A7A',card:'#FAFAFA',border:'#CCCCCC',accent:'#990000',onAccent:'#FFFFFF'},
-  glass:{bg:'#EEF2F9',text:'#1B2434',sub:'#7C8798',card:'#FFFFFF',border:'#E4EAF3',accent:'#5B8DEF',onAccent:'#FFFFFF'},
-  pop:{bg:'#FFFCF0',text:'#111111',sub:'#7A7A7A',card:'#FFFFFF',border:'#111111',accent:'#FFE14D',onAccent:'#111111'}
+  ao3:{bg:'#F3F3F3',text:'#2A2A2A',sub:'#7A7A7A',card:'#FFFFFF',border:'#CCCCCC',accent:'#990000',onAccent:'#FFFFFF'}
 };
 /* 皮肤顺序与名称（显示在设置里，也决定右上角按钮的循环顺序） */
-const THEME_ORDER = ['gufeng','day','night','glass','pop','ao3'];
+const THEME_ORDER = ['shuge','mag','plain','day','night','ao3'];
+/* 每套皮肤不只是换色，还带自己的版式：classic / shuge / mag / ao3 */
 const THEME_META = {
-  gufeng:{name:'宣纸古风',dot:'#9A3B30',ring:'#D8C3A5'},
-  day:{name:'日间磨砂',dot:'#E9EAEE',ring:'#C9CBD2'},
-  night:{name:'夜间',dot:'#111111',ring:'#555555'},
-  glass:{name:'玻璃',dot:'linear-gradient(135deg,#8FB6FF,#B49BFF)',ring:'#9FB6E8'},
-  pop:{name:'波普',dot:'#FFE14D',ring:'#111111'},
-  ao3:{name:'AO3',dot:'#990000',ring:'#990000'}
+  shuge:{name:'藏书阁',dot:'#9C7B3B',ring:'#DEDCCF',layout:'shuge',icon:'卷'},
+  mag:{name:'杂志',dot:'#14150F',ring:'#CFCBBD',layout:'mag',icon:'N'},
+  plain:{name:'墨色留白',dot:'#242624',ring:'#D8D8D0',layout:'classic',icon:'▢'},
+  day:{name:'日间磨砂',dot:'#E9EAEE',ring:'#C9CBD2',layout:'classic',icon:'☀'},
+  night:{name:'夜间',dot:'#111111',ring:'#555555',layout:'classic',icon:'☾'},
+  ao3:{name:'AO3',dot:'#990000',ring:'#990000',layout:'ao3',icon:'A'}
 };
 const TAGS = [
   {id:'world',title:'世界观',tags:['ABO','哨兵向导','星际','末日','修仙','西幻','现代都市','古代架空','娱乐圈','兽人']},
@@ -1166,7 +1870,7 @@ const APP_VERSION = (document.querySelector('meta[name="app-version"]')||{}).con
 
 /* ================= 状态管理 ================= */
 const state = {
-  theme:'gufeng', selectedTags:{}, customTags:{}, shelf:[], 
+  theme:'shuge', profile:{name:'', avatar:''}, ao3Draft:null, genLog:[], seeds:[], selectedTags:{}, customTags:{}, hiddenTags:{}, shelf:[], 
   apiUrl:'', apiKey:'', apiModel:'gpt-3.5-turbo',
   apiPresets: [],
   updateUrl: '',
@@ -1220,6 +1924,9 @@ function load(){
       if(!Array.isArray(state[k])) state[k] = [];
     });
     if(!state.styles.length) state.styles = [{id:'s1', title:'晋江文学', content:''}, {id:'s2', title:'起点文学', content:''}];
+    if(!state.profile || typeof state.profile !== 'object') state.profile = {name:'', avatar:''};
+    if(!Array.isArray(state.genLog)) state.genLog = [];
+    if(!Array.isArray(state.seeds)) state.seeds = [];
 
     const secrets = readSessionSecrets();
     // 兼容旧版本：把旧配置中的明文密钥迁移到当前会话，然后从长期配置中清除。
@@ -1296,15 +2003,18 @@ $('#appIconInput').onchange = function(e) {
 
 /* ================= 主题与页面切换 ================= */
 function applyTheme(n){
-  if(!THEMES[n]) n='gufeng';
+  if(!THEMES[n]) n='shuge';
   const t=THEMES[n]; const r=document.documentElement.style;
   r.setProperty('--bg',t.bg);r.setProperty('--text',t.text);r.setProperty('--sub',t.sub);r.setProperty('--card',t.card);
   r.setProperty('--border',t.border);r.setProperty('--accent',t.accent);r.setProperty('--onAccent',t.onAccent);
   document.documentElement.setAttribute('data-theme',n);
   state.theme=n;
   document.querySelectorAll('#themeChips .theme-chip').forEach(b=>b.classList.toggle('active',b.dataset.t===n));
-  const icon={gufeng:'❖',day:'☀',night:'☾',glass:'◍',pop:'✪',ao3:'A'};
+  const ly = (THEME_META[n] && THEME_META[n].layout) || 'classic';
+  document.documentElement.setAttribute('data-layout', ly);
+  const icon={shuge:'卷',mag:'N',plain:'▢',day:'☀',night:'☾',ao3:'A'};
   $('#themeQuickBtn').textContent = icon[n]||'☀';
+  if(typeof onLayoutChange === 'function') onLayoutChange(ly);
   const meta = document.documentElement.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', t.bg);
   save();
@@ -1318,38 +2028,672 @@ function renderThemeChips(){
   box.querySelectorAll('.theme-chip').forEach(b=>b.onclick=()=>applyTheme(b.dataset.t));
   box.querySelectorAll('.theme-chip').forEach(b=>b.classList.toggle('active',b.dataset.t===state.theme));
 }
+let currentPage = 'search';
+function pageTitleFor(p, ly){
+  if(ly === 'mag') return ({search:'SEARCH',shelf:'SHELF',settings:'SETTINGS'}[p] || p);
+  if(ly === 'ao3') return ({search:'Search the Archive',shelf:'Bookmarks',settings:'Preferences'}[p] || p);
+  return ({search:'搜索',shelf:'书架',settings:'设置'}[p] || p);
+}
 function switchPage(p){
+  currentPage = p;
   document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+p));
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===p));
-  $('#headerTitle').textContent={search:'搜索',shelf:'书架',settings:'设置'}[p];
+  $('#headerTitle').textContent = pageTitleFor(p, layoutNow());
 }
 
 /* ================= 标签渲染 ================= */
+function hiddenOf(gid){ return (state.hiddenTags && state.hiddenTags[gid]) || []; }
+function tagListOf(g){
+  const hid = hiddenOf(g.id);
+  return [...new Set([...g.tags, ...(state.customTags[g.id]||[])])].filter(t=>hid.indexOf(t)<0);
+}
+function delTag(gid, t, isCustom, skipConfirm){
+  const step = () => {
+    if(isCustom){
+      state.customTags[gid] = (state.customTags[gid]||[]).filter(x=>x!==t);
+    }else{
+      state.hiddenTags = state.hiddenTags || {};
+      state.hiddenTags[gid] = (state.hiddenTags[gid]||[]);
+      if(state.hiddenTags[gid].indexOf(t) < 0) state.hiddenTags[gid].push(t);
+    }
+    state.selectedTags[gid] = (state.selectedTags[gid]||[]).filter(x=>x!==t);
+    save(); renderTags();
+    toast('已删除：' + t);
+  };
+  const doIt = () => { step(); closeModal(); };
+  if(skipConfirm){ step(); return; }
+  openModal('删除标签', `<div style="font-size:13px;line-height:1.9;color:var(--text)">
+      确定删掉「<b>${esc(t)}</b>」吗？<br>
+      <span style="font-size:11.5px;color:var(--sub)">${isCustom ? '这是你自己加的词条，删了就没了。' : '内置词条删除后只是从列表里隐藏，随时可以在这一组右上角点「恢复」找回来。'}</span>
+    </div>`, [
+    {label:'取消', type:'outline', onclick: closeModal},
+    {label:'删除', type:'primary', onclick: doIt}
+  ]);
+}
+function restoreTags(gid){
+  state.hiddenTags = state.hiddenTags || {};
+  state.hiddenTags[gid] = [];
+  save(); renderTags(); toast('已恢复这一组的内置标签');
+}
 function renderTags(){
-  const w=$('#tagGroups');w.innerHTML='';
+  const w=$('#tagGroups'); if(!w) return; w.innerHTML='';
+  state.hiddenTags = state.hiddenTags || {};
+  const tip = document.createElement('div');
+  tip.className = 'tag-tip';
+  tip.textContent = '长按任意标签即可删除 · 虚线框是你自己加的词条';
+  w.appendChild(tip);
   TAGS.forEach(g=>{
     const sel=state.selectedTags[g.id]||[];
-    const all=[...new Set([...g.tags, ...(state.customTags[g.id]||[])])];
+    const all=tagListOf(g);
+    const hidN = hiddenOf(g.id).length;
+    const custN = (state.customTags[g.id]||[]).length;
     const box=document.createElement('div');box.className='tag-group';
-    box.innerHTML=`<div class="tag-group-header"><span class="tag-group-title">${g.title}</span><button class="add-tag-btn">+ 自定义</button></div>`;
+    box.innerHTML=`<div class="tag-group-header">
+        <span class="tag-group-title">${g.title}${custN?' <em style="font-style:normal;font-size:9.5px;opacity:.55;letter-spacing:.08em">自定义 '+custN+'</em>':''}</span>
+        <span style="display:flex;align-items:center;gap:12px">
+          ${hidN?`<button class="restore-tag-btn">恢复 ${hidN}</button>`:''}
+          <button class="add-tag-btn">+ 自定义</button>
+        </span>
+      </div>`;
+    if(hidN){
+      const rb = box.querySelector('.restore-tag-btn');
+      if(rb) rb.onclick = ()=> restoreTags(g.id);
+    }
     box.querySelector('.add-tag-btn').onclick=()=>{
-      const v=prompt('输入自定义标签');if(!v||!v.trim())return;
-      state.customTags[g.id]=state.customTags[g.id]||[];
-      if(!state.customTags[g.id].includes(v.trim())){state.customTags[g.id].push(v.trim());save();renderTags();}
+      openModal('自定义标签', `<div class="field" style="margin-bottom:4px">
+          <label class="field-label">${g.title} · 新增一个词条</label>
+          <input type="text" id="customTagInput" class="text-input" placeholder="例如：赛博朋克" autocomplete="off">
+        </div>`, [
+        {label:'取消', type:'outline', onclick: closeModal},
+        {label:'添加', type:'primary', onclick: ()=>{
+          const el = document.getElementById('customTagInput');
+          const v = el ? el.value.trim() : '';
+          if(!v) return toast('先写一个词');
+          state.customTags[g.id] = state.customTags[g.id] || [];
+          if(state.customTags[g.id].indexOf(v) > -1) return toast('这个词已经有了');
+          state.customTags[g.id].push(v);
+          save(); renderTags(); closeModal();
+          toast('已添加：' + v + '（长按可删除）');
+        }}
+      ]);
+      const inp = document.getElementById('customTagInput');
+      if(inp){ inp.focus(); inp.onkeydown = e => { if(e.key === 'Enter'){ const btns = document.querySelectorAll('#modalFooter .btn-primary'); if(btns[0]) btns[0].click(); } }; }
     };
     const list=document.createElement('div');list.className='tag-list';
     all.forEach(t=>{
-      const b=document.createElement('button');b.className='tag'+(sel.includes(t)?' active':'');b.textContent=t;
-      b.onclick=()=>{
+      const isCustom=(state.customTags[g.id]||[]).includes(t);
+      const b=document.createElement('button');b.className='tag'+(sel.includes(t)?' active':'')+(isCustom?' custom':'');
+      b.innerHTML = esc(t) + (isCustom ? '<span class="tag-x" title="删除这个词条">×</span>' : '');
+      b.onclick=(e)=>{
+        // 点 × 直接删（自定义）
+        if(e.target && e.target.classList && e.target.classList.contains('tag-x')){
+          e.stopPropagation(); delTag(g.id, t, true, true); return;
+        }
         state.selectedTags[g.id]=state.selectedTags[g.id]||[];
         const i=state.selectedTags[g.id].indexOf(t);
         if(i>=0)state.selectedTags[g.id].splice(i,1);else state.selectedTags[g.id].push(t);
         save();renderTags();
       };
+      // 长按删除（内置/自定义都支持；长按后不会触发选中）
+      let pressT=null, longFired=false;
+      const start=()=>{ longFired=false; clearTimeout(pressT);
+        pressT=setTimeout(()=>{ longFired=true; delTag(g.id, t, isCustom); }, 550); };
+      const cancel=()=>{ clearTimeout(pressT); };
+      b.addEventListener('touchstart', start, {passive:true});
+      b.addEventListener('touchend', cancel, {passive:true});
+      b.addEventListener('touchmove', cancel, {passive:true});
+      b.addEventListener('touchcancel', cancel, {passive:true});
+      b.addEventListener('mousedown', start);
+      b.addEventListener('mouseup', cancel);
+      b.addEventListener('mouseleave', cancel);
+      b.addEventListener('click', (e)=>{ if(longFired){ e.preventDefault(); e.stopPropagation(); longFired=false; } }, true);
       list.appendChild(b);
     });
     box.appendChild(list);w.appendChild(box);
   });
+  const am = document.getElementById('advMeta');
+  if(am) am.textContent = TAGS.length + ' 组 · ' + TAGS.reduce((n,g)=>n+tagListOf(g).length,0) + ' 个';
+  if(typeof renderPick === 'function') renderPick();
+}
+
+/* ================= 首页：灵感 / 已选 / 展开设定 ================= */
+const IDEAS = [
+  {name:'雨夜重逢', sub:'现代都市 · 破镜重圆 · 虐恋', tags:['现代都市','破镜重圆','虐恋']},
+  {name:'婚后日久', sub:'ABO · 先婚后爱 · 年上', tags:['ABO','先婚后爱','年上']},
+  {name:'长夜孤灯', sub:'古代架空 · 双强 · 正剧', tags:['古代架空','双强','正剧']},
+  {name:'星舰浮沉', sub:'星际 · 系统 · 轻松', tags:['星际','系统','轻松']},
+  {name:'旧城来信', sub:'青梅竹马 · 治愈 · 年下', tags:['青梅竹马','治愈','年下']}
+];
+function groupOfTag(t){
+  for(const g of TAGS){
+    if(tagListOf(g).includes(t)) return g.id;
+  }
+  return null;
+}
+function allPicked(){
+  const out = [];
+  Object.keys(state.selectedTags||{}).forEach(k => (state.selectedTags[k]||[]).forEach(t => out.push({g:k, t})));
+  return out;
+}
+function renderPick(){
+  const list = document.getElementById('pickList'); if(!list) return;
+  const picks = allPicked();
+  const cnt = document.getElementById('pickCount');
+  if(cnt) cnt.textContent = picks.length ? ('已选 ' + picks.length + ' 项') : '尚未选择';
+  const clr = document.getElementById('pickClearBtn'); if(clr) clr.disabled = !picks.length;
+  list.innerHTML = picks.length
+    ? picks.map(p => `<button class="pick-chip" data-g="${p.g}" data-t="${esc(p.t)}">${esc(p.t)}<i>×</i></button>`).join('')
+    : '<span class="pick-empty">不选也行，留空让 AI 自由发挥</span>';
+  list.querySelectorAll('.pick-chip').forEach(b => b.onclick = () => {
+    const g = b.dataset.g, t = b.dataset.t;
+    state.selectedTags[g] = (state.selectedTags[g]||[]).filter(x => x !== t);
+    save(); renderTags(); renderPick();
+  });
+  // 灵感卡片高亮：命中同一组三个标签
+  document.querySelectorAll('.inspire-card').forEach(card => {
+    const tags = JSON.parse(card.dataset.tags || '[]');
+    const hit = tags.every(t => Object.values(state.selectedTags||{}).some(arr => (arr||[]).includes(t)));
+    card.classList.toggle('on', hit && tags.length > 0);
+  });
+}
+const DICE_PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function diceHTML(v){
+  const on = DICE_PIPS[v] || [];
+  let out = '';
+  for(let i = 0; i < 9; i++) out += '<i class="' + (on.indexOf(i) > -1 ? 'on' : '') + '"></i>';
+  return out;
+}
+function showDice(el, v){ if(el) el.innerHTML = diceHTML(v); }
+function rollDice(){
+  const btn = document.getElementById('diceBtn');
+  const face = document.getElementById('diceFace');
+  if(!btn || btn.dataset.rolling) return;
+  btn.dataset.rolling = '1';
+  let ticks = 0;
+  const timer = setInterval(() => {
+    showDice(face, 1 + Math.floor(Math.random() * 6));
+    if(++ticks > 8){ clearInterval(timer); settle(); }
+  }, 70);
+  function settle(){
+    const groups = TAGS.map(g => ({
+      id: g.id,
+      list: tagListOf(g)
+    })).filter(g => g.list.length);
+    let picked = groups.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const combo = g => g.map(x => x.list[Math.floor(Math.random() * x.list.length)]);
+    let names = combo(picked);
+    // 避免和上一次完全一样
+    for(let guard = 0; guard < 4 && window.__lastRoll && names.join('·') === window.__lastRoll; guard++){
+      picked = groups.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+      names = combo(picked);
+    }
+    window.__lastRoll = names.join('·');
+    state.selectedTags = {};
+    picked.forEach((g, i) => { state.selectedTags[g.id] = [names[i]]; });
+    save(); renderTags(); renderPick();
+    const res = document.getElementById('diceResult');
+    if(res){
+      res.innerHTML = `<span class="dice-kicker">这 次 写</span><b>${names.map(esc).join(' · ')}</b>`;
+      res.classList.add('show');
+    }
+    showDice(face, 1 + Math.floor(Math.random() * 6));
+    delete btn.dataset.rolling;
+  }
+}
+function fmtNum(n){ return String(n||0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function articleWords(a){
+  const chs = (a && a.chapters) || [];
+  return chs.reduce((n,c)=>n + String(c.content||'').replace(/\s/g,'').length, 0);
+}
+function articleSummary(a){
+  if(a && a.ao3 && a.ao3.summary) return a.ao3.summary;
+  const c = ((a && a.chapters && a.chapters[0] && a.chapters[0].content) || '').replace(/\s+/g,' ').trim();
+  return c.slice(0, 110) + (c.length > 110 ? '…' : '');
+}
+function layoutNow(){
+  return document.documentElement.getAttribute('data-layout') || 'classic';
+}
+/* ---- 书架 / 首页的作品陈列，按版式换骨架 ---- */
+function renderRecent(){
+  const box = document.getElementById('recentBlock'); if(!box) return;
+  const ly = layoutNow();
+  const list = state.shelf || [];
+  const a = list[0];
+  if(ly === 'ao3'){ box.innerHTML=''; return; }
+  if(!a){ box.innerHTML = ''; return; }
+  if(ly === 'shuge'){
+    const spines = list.slice(0, 12).map((x,i)=>{
+      const n = (x.chapters||[]).length;
+      return `<div class="spine" data-id="${x.id}">
+        <div class="spine-txt">${esc((x.title||'无题').slice(0,14))}</div>
+        <div class="spine-no">${String(i+1).padStart(2,'0')}${n?('·'+n+'章'):''}</div>
+      </div>`;
+    }).join('');
+    box.innerHTML = `<div class="spine-shelf">
+      <div class="spine-shelf-head"><span>藏 卷</span><span>共 ${list.length} 卷 · 点击开卷</span></div>
+      <div class="spine-row">${spines}</div>
+      <div class="spine-board"></div>
+    </div>`;
+    box.querySelectorAll('.spine').forEach(s=>s.onclick=()=>openDetail(s.dataset.id));
+    return;
+  }
+  if(ly === 'mag'){
+    const cells = list.slice(0, 9).map((x,i)=>{
+      const n = (x.chapters||[]).length;
+      return `<div class="mag-cell${i===0?' feat':''}" data-id="${x.id}">
+        <div class="mag-cell-no">${i===0?'COVER STORY':String(i+1).padStart(2,'0')}</div>
+        <div class="mag-cell-t">${esc(x.title||'未命名')}</div>
+        <div class="mag-cell-x">${esc(articleSummary(x))}</div>
+        <div class="mag-cell-m">${n?('共 '+n+' 章 · '):''}${fmtNum(articleWords(x))} WORDS</div>
+      </div>`;
+    }).join('');
+    box.innerHTML = `<div class="recent-head" style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span>本 期 目 录</span><span style="font-size:9.5px;letter-spacing:.1em;opacity:.8">${list.length} 篇</span></div>
+      <div class="mag-wall">${cells}</div>`;
+    box.querySelectorAll('.mag-cell').forEach(c=>c.onclick=()=>openDetail(c.dataset.id));
+    return;
+  }
+  const n = (a.chapters || []).length;
+  const lc = (state.lastChapter && state.lastChapter[a.id] != null) ? state.lastChapter[a.id] : Math.max(0, n - 1);
+  box.innerHTML = `<div class="recent-head">继 续 写</div>
+    <button class="recent-card" id="recentCard">
+      <div class="recent-cover">${esc((a.title||'无').trim().slice(0,1))}</div>
+      <div class="recent-main">
+        <div class="recent-title">${esc(a.title)}</div>
+        <div class="recent-meta">${n ? ('共 ' + n + ' 章 · 上次读到第 ' + (lc + 1) + ' 章') : '还没有章节'}</div>
+      </div>
+      <div class="recent-go">继续 ›</div>
+    </button>`;
+  const btn = document.getElementById('recentCard');
+  if(btn) btn.onclick = () => openDetail(a.id);
+}
+
+/* ---- AO3 作品卡 ---- */
+const AO3_RATINGS = ['Not Rated','General Audiences','Teen And Up Audiences','Mature','Explicit'];
+const AO3_WARNINGS = ['Graphic Depictions Of Violence','Major Character Death','Rape/Non-Con','Underage',
+  'No Archive Warnings Apply','Creator Chose Not To Use Archive Warnings'];
+const AO3_CATEGORIES = ['F/F','F/M','Gen','M/M','Multi','Other'];
+function ao3Badges(a){
+  const m = (a && a.ao3) || {};
+  const out = [];
+  out.push(`<span class="ao3-badge rating">${esc(m.rating || 'Not Rated')}</span>`);
+  const ws = (m.warnings && m.warnings.length) ? m.warnings : ['Creator Chose Not To Use Archive Warnings'];
+  ws.forEach(w=>out.push(`<span class="ao3-badge warn">${esc(w)}</span>`));
+  return out.join('');
+}
+function ao3TagLine(a){
+  const m = (a && a.ao3) || {};
+  const parts = [];
+  if(m.category && m.category.length) parts.push('Category: <em>' + m.category.map(esc).join(', ') + '</em>');
+  if(m.fandom) parts.push('Fandom: <em>' + esc(m.fandom) + '</em>');
+  if(m.ships) parts.push('Relationship: <em>' + esc(m.ships) + '</em>');
+  if(m.chars) parts.push('Character: <em>' + esc(m.chars) + '</em>');
+  if(m.addTags) parts.push('Additional Tags: <em>' + esc(m.addTags) + '</em>');
+  return parts.length ? parts.join(' · ') : '';
+}
+function ao3Blurb(a){
+  const n = (a.chapters||[]).length;
+  const w = articleWords(a);
+  const m = a.ao3 || {};
+  const author = (state.profile && state.profile.name) ? state.profile.name : 'Anonymous';
+  const tags = ao3TagLine(a);
+  return `<div class="ao3-blurb" data-id="${a.id}">
+    <div class="ao3-tagrow">${ao3Badges(a)}</div>
+    <h3 class="ao3-blurb-title">${esc(a.title || 'Untitled')}</h3>
+    <div class="ao3-blurb-author">by <u>${esc(author)}</u>${m.date ? ' · ' + esc(m.date) : (' · ' + esc(a.date||''))}</div>
+    <div class="ao3-blurb-summary">${esc(articleSummary(a))}</div>
+    ${tags ? `<div class="ao3-blurb-tags">${tags}</div>` : ''}
+    <div class="ao3-stats">
+      <span>Chapters: <b>${n}/${n}</b></span>
+      <span>Words: <b>${fmtNum(w)}</b></span>
+      <span>Kudos: <b>${m.kudos||0}</b></span>
+      <span>Bookmarks: <b>${m.bookmarks||0}</b></span>
+      <span>Hits: <b>${m.hits||0}</b></span>
+    </div>
+  </div>`;
+}
+function renderAo3Works(q){
+  const box = document.getElementById('ao3Works'); if(!box) return;
+  let list = state.shelf || [];
+  const kw = (q || '').trim().toLowerCase();
+  if(kw){
+    list = list.filter(a=>{
+      const m = a.ao3 || {};
+      const hay = [a.title, m.fandom, m.ships, m.chars, m.addTags, m.summary, articleSummary(a)].join(' ').toLowerCase();
+      return hay.indexOf(kw) > -1;
+    });
+  }
+  const cnt = document.getElementById('ao3Count');
+  if(!list.length){
+    box.innerHTML = '<div class="ao3-empty">' + (kw ? 'No works match your search.' : 'No works found.<br>按下「Post New Work」写下第一篇。') + '</div>';
+    if(cnt) cnt.textContent = '0 of 0';
+    return;
+  }
+  box.innerHTML = list.map(ao3Blurb).join('');
+  if(cnt) cnt.textContent = '1-' + list.length + ' of ' + list.length + ' Works';
+  box.querySelectorAll('.ao3-blurb').forEach(el=>{
+    el.onclick = (e)=>{
+      if(e.target.tagName === 'INPUT') return;
+      openDetail(el.dataset.id);
+    };
+  });
+}
+
+/* ===== 杂志版式：整页刊头（大标题 + 英文宣言 + 双按钮 + 版权条） ===== */
+let HERO_DEFAULT_HTML = null;
+function heroDefaultHtml(){
+  if(HERO_DEFAULT_HTML === null){
+    const el = document.querySelector('.search-hero');
+    HERO_DEFAULT_HTML = el ? el.innerHTML : '';
+  }
+  return HERO_DEFAULT_HTML;
+}
+function magHeroHTML(){
+  return `
+    <div class="mag-mast">
+      <span class="mag-brand">白水鉴心</span>
+      <span class="mag-issue">VOL.07 · 2026.12</span>
+    </div>
+    <div class="mag-mast-line"></div>
+    <div class="mag-kicker"><span class="mag-mark">◈</span>WORLD EXPRESSION PLATFORM</div>
+    <h1 class="mag-lead">Every idea is a<br>world waiting to be<br>born.</h1>
+    <p class="mag-cn">每一个念头，都是一个等待出生的世界。</p>
+    <div class="mag-deck">
+      <p>Not a writing tool.<br>A place where worlds take shape.</p>
+      <p class="mag-deck-dim">Where fragments become universes</p>
+    </div>
+    <div class="mag-btns">
+      <button class="mag-cta" id="heroGoBtn">START CREATING <span>→</span></button>
+      <button class="mag-ghost" id="magHowBtn">怎么用</button>
+    </div>
+    <div class="mag-meta"><span>FREE TO START</span><span>100% YOUR WORLD</span><span>AI HELPS YOU SEE</span></div>
+    <div class="mag-write">
+      <span class="mag-write-label">起 笔</span>
+      <input type="text" id="ideaInput" placeholder="写下一个念头，或留空让它自己起笔" autocomplete="off">
+    </div>`;
+}
+function applyHeroForLayout(ly){
+  const el = document.querySelector('.search-hero'); if(!el) return;
+  if(HERO_DEFAULT_HTML === null && el.dataset.hero !== 'mag') HERO_DEFAULT_HTML = el.innerHTML;
+  if(ly === 'mag'){
+    if(el.dataset.hero !== 'mag'){ el.innerHTML = magHeroHTML(); el.dataset.hero = 'mag'; }
+  }else if(el.dataset.hero === 'mag'){
+    el.innerHTML = heroDefaultHtml(); el.dataset.hero = '';
+  }
+}
+function applyHeroName(){
+  const p = state.profile || {};
+  const ht = document.getElementById('heroTitle'), hs = document.getElementById('heroSub');
+  if(ht){
+    ht.textContent = '寻一段故事';
+    ht.style.fontSize = ''; ht.style.letterSpacing = '';
+    if(p.name && String(p.name).trim()){
+      const nm = String(p.name).trim();
+      ht.textContent = nm + '，寻一段故事';
+      ht.style.fontSize = (nm.length > 5 ? 21 : (nm.length > 3 ? 25 : 29)) + 'px';
+      ht.style.letterSpacing = '.18em';
+    }
+  }
+  if(hs) hs.textContent = '于山水之间，落笔成篇';
+}
+function bindHeroControls(){
+  const idea = document.getElementById('ideaInput');
+  if(idea){
+    idea.value = state.ideaDraft || '';
+    idea.oninput = e => { state.ideaDraft = e.target.value; };
+    idea.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); openGenerateModal(); } };
+  }
+  const go = document.getElementById('heroGoBtn');
+  if(go) go.onclick = () => openGenerateModal();
+  const how = document.getElementById('magHowBtn');
+  if(how) how.onclick = () => openModal('怎么用', `<div style="font-size:13px;line-height:2;color:var(--text)">
+      1. 在上面的横线上写一个念头，留空也行<br>
+      2. 或者掷个骰子，让它替你配一组方向<br>
+      3. 按 <b>START CREATING</b> 选章节数和字数，开始生成<br>
+      4. 生成完直接进阅读页，往上一章往下翻，也可以接着续写
+      </div>`, [{label:'知道了', type:'primary', onclick: closeModal}]);
+}
+
+
+/* ================= 搜索：最近十次生成 + AI 起名 ================= */
+function pickedTagList(){
+  const out=[];
+  Object.keys(state.selectedTags||{}).forEach(k=>(state.selectedTags[k]||[]).forEach(t=>{ if(out.indexOf(t)<0) out.push(t); }));
+  return out;
+}
+function relTime(ts){
+  const d=Date.now()-(ts||0);
+  if(d<6e4) return '刚刚';
+  if(d<36e5) return Math.floor(d/6e4)+' 分钟前';
+  if(d<864e5) return Math.floor(d/36e5)+' 小时前';
+  if(d<864e5*7) return Math.floor(d/864e5)+' 天前';
+  const t=new Date(ts||0); return (t.getMonth()+1)+'/'+t.getDate();
+}
+function ssRecRow(r){
+  const tags=(r.tags||[]);
+  return `<button class="ss-rec" data-rec="${esc(r.id||'')}">
+    <div class="ss-rec-t"><b>${esc(r.title||'未命名')}</b><span>${relTime(r.ts)}</span></div>
+    <div class="ss-rec-tags">${tags.slice(0,7).map(t=>`<i>${esc(t)}</i>`).join('')}${tags.length>7?`<i>+${tags.length-7}</i>`:''}</div>
+  </button>`;
+}
+function ssSheetHtml(){
+  return `
+    <div class="ss-top"><input type="text" class="ss-input" id="ssInput" placeholder="搜作品、标签、书名…" autocomplete="off"></div>
+    <div class="ss-sec-h"><span>最近的生成</span><span id="ssRecN"></span></div>
+    <div class="ss-recs" id="ssRecs"></div>
+    <div class="ss-sec-h"><span>AI 替你起 5 本</span><span id="ssSeedN">按当前标签</span></div>
+    <button class="ss-seed-btn" id="ssSeedBtn">让 AI 拟 5 个书名与简介</button>
+    <div class="ss-seeds" id="ssSeeds"></div>`;
+}
+function ssRender(q){
+  q = (q||'').trim().toLowerCase();
+  const recs = (state.genLog||[]).filter(r=>!q || (r.title||'').toLowerCase().includes(q) || (r.tags||[]).join(' ').toLowerCase().includes(q)).slice(0,10);
+  const box = document.getElementById('ssRecs');
+  const nEl = document.getElementById('ssRecN');
+  if(nEl) nEl.textContent = recs.length ? recs.length + ' / 10 条' : '';
+  if(box){
+    if(!recs.length){
+      box.innerHTML = `<div class="ss-empty">${q ? '没有匹配的记录。' : ((state.genLog||[]).length ? '' : '还没有生成过。选好标签后点「开卷 · 落笔」，这次选的标签就会记在这里，最多留十条。')}</div>`;
+    }else{
+      box.innerHTML = recs.map(ssRecRow).join('');
+      box.querySelectorAll('.ss-rec').forEach(b=>b.onclick=()=>{
+        const r=(state.genLog||[]).find(x=>x.id===b.dataset.rec); if(!r) return;
+        state.selectedTags={};
+        (r.tags||[]).forEach(t=>{ const g=groupOfTag(t); if(g){ state.selectedTags[g]=state.selectedTags[g]||[]; if(state.selectedTags[g].indexOf(t)<0) state.selectedTags[g].push(t); } });
+        save(); renderTags(); renderPick(); closeModal();
+        toast('已恢复这组标签');
+      });
+    }
+  }
+  // 书架里的作品也能搜到
+  const works = (state.shelf||[]).filter(a=>!q || (a.title||'').toLowerCase().includes(q));
+  const recsBox = document.getElementById('ssRecs');
+  if(q && works.length && recsBox){
+    const html = `<div class="ss-sec-h" style="margin-top:2px"><span>书架里的作品</span><span>${works.length} 篇</span></div>`
+      + works.slice(0,8).map(a=>`<button class="ss-rec" data-work="${esc(a.id)}" style="margin-top:8px">
+          <div class="ss-rec-t"><b>${esc(a.title||'未命名')}</b><span>${(a.chapters||[]).length} 章</span></div>
+        </button>`).join('');
+    recsBox.innerHTML = html;
+    recsBox.querySelectorAll('[data-work]').forEach(b=>b.onclick=()=>{ closeModal(); switchPage('shelf'); setTimeout(()=>openDetail(b.dataset.work),260); });
+  }
+}
+function ssRenderSeeds(){
+  const box=document.getElementById('ssSeeds'); if(!box) return;
+  const seeds = state.seeds||[];
+  if(!seeds.length){
+    box.innerHTML = `<div class="ss-empty" style="padding-top:4px">选好标签，让 AI 拟五个方向；点开一个就能顺着它写下去。</div>`;
+    return;
+  }
+  box.innerHTML = seeds.slice(0,5).map((s,i)=>`<div class="ss-seed">
+      <div class="ss-seed-no">No.${i+1}</div>
+      <div class="ss-seed-t">${esc(s.title||'无题')}</div>
+      <div class="ss-seed-x">${esc(s.intro||'')}</div>
+      <button class="ss-seed-go" data-seed="${i}">就以这本开篇 →</button>
+    </div>`).join('');
+  box.querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>useSeed(parseInt(b.dataset.seed,10)||0));
+}
+function parseSeedJson(raw){
+  let s = String(raw||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  const a = s.indexOf('['), b = s.lastIndexOf(']');
+  if(a>-1 && b>a) s = s.slice(a,b+1);
+  try{
+    const arr = JSON.parse(s);
+    if(Array.isArray(arr)) return arr.map(x=>({title:String(x.title||x.name||'').trim(), intro:String(x.intro||x.summary||x.desc||'').trim()})).filter(x=>x.title);
+  }catch(e){}
+  // 兜底：正则粗抓
+  const out=[]; const re=/\{[^{}]*"title"\s*:\s*"([^"]+)"[^{}]*"(?:intro|summary|desc)"\s*:\s*"([^"]*)"/g; let m;
+  while((m=re.exec(String(raw)))) out.push({title:m[1].trim(), intro:m[2].trim()});
+  return out;
+}
+async function aiSeeds(){
+  const tags = pickedTagList();
+  if(!tags.length) return toast('先在首页选几个标签，AI 才有方向');
+  const btn = document.getElementById('ssSeedBtn');
+  if(btn){ btn.disabled=true; const old=btn.textContent; btn.dataset.old=old; btn.textContent='正在起名…'; }
+  try{
+    const sys = '你是一位资深同人小说策划编辑，熟悉中文网文与同人圈的口味。只输出 JSON，不写任何解释。';
+    const user = `读者选的标签：${tags.join('、')}\n`
+      + `请围绕这些标签，设计 5 本角度各不相同的小说：每本给一个中文书名（4-12 字，要像真的书，不要编号和标点堆砌），`
+      + `再给一句简介（40-70 字，写清人物关系、冲突和最有钩子的那一笔，不要剧透结局）。\n`
+      + `严格只输出 JSON 数组，不要代码块、不要多余文字，格式：\n[{"title":"书名","intro":"简介"}]`;
+    const raw = await callAI([{role:'system',content:sys},{role:'user',content:user}]);
+    const arr = parseSeedJson(raw);
+    if(!arr.length) throw new Error('模型返回的格式没法解析，再点一次试试');
+    state.seeds = arr.slice(0,5).map(x=>({title:x.title, intro:x.intro, tags:tags.slice(), ts:Date.now()}));
+    save(); ssRenderSeeds();
+  }catch(e){
+    alert('❌ AI 起名失败：\n' + e.message);
+  }
+  if(btn){ btn.disabled=false; btn.textContent=btn.dataset.old||'让 AI 拟 5 个书名与简介'; }
+}
+function useSeed(i){
+  const s = (state.seeds||[])[i]; if(!s) return;
+  state.seedTitle = s.title || '';
+  state.seedIntro = s.intro || '';
+  if(s.tags && s.tags.length){
+    state.selectedTags = {};
+    s.tags.forEach(t=>{ const g=groupOfTag(t); if(g){ state.selectedTags[g]=state.selectedTags[g]||[]; if(state.selectedTags[g].indexOf(t)<0) state.selectedTags[g].push(t); } });
+  }
+  save(); renderTags(); renderPick(); closeModal();
+  setTimeout(()=>openGenerateModal(), 120);
+}
+function openSearch(){
+  openModal('找一段故事', ssSheetHtml(), [{label:'关闭', type:'outline', onclick:closeModal}]);
+  const inp = document.getElementById('ssInput');
+  if(inp){
+    inp.oninput = ()=>ssRender(inp.value);
+    inp.onkeydown = e=>{ if(e.key==='Enter'){ inp.blur(); ssRender(inp.value); } };
+  }
+  const sb = document.getElementById('ssSeedBtn');
+  if(sb) sb.onclick = aiSeeds;
+  ssRender(''); ssRenderSeeds();
+}
+
+function initHome(){
+  renderPick();
+  applyHeroForLayout(layoutNow());
+  applyHeroName();
+  renderRecent();
+  const adv = document.getElementById('advPanel');
+  const meta = document.getElementById('advMeta');
+  const total = TAGS.reduce((n,g)=>n+tagListOf(g).length,0);
+  if(meta) meta.textContent = TAGS.length + ' 组 · ' + total + ' 个';
+  if(adv) adv.open = (layoutNow()==='classic');
+  bindHeroControls();
+  const clr = document.getElementById('pickClearBtn');
+  if(clr) clr.onclick = () => { state.selectedTags = {}; save(); renderTags(); renderPick();
+    const r = document.getElementById('diceResult'); if(r){ r.classList.remove('show'); r.innerHTML=''; } };
+  const dice = document.getElementById('diceBtn');
+  if(dice) dice.onclick = rollDice;
+  showDice(document.getElementById('diceFace'), 5);
+  const fIn = document.getElementById('ao3FindInput');
+  if(fIn){
+    fIn.oninput = () => renderAo3Works(fIn.value);
+    fIn.onkeydown = e => { if(e.key === 'Enter'){ fIn.blur(); renderAo3Works(fIn.value); } };
+  }
+  const fBtn = document.getElementById('ao3FindBtn');
+  if(fBtn) fBtn.onclick = () => { const el=document.getElementById('ao3FindInput'); renderAo3Works(el ? el.value : ''); };
+  const nav = document.querySelectorAll('.ao3-nav a');
+  nav.forEach(a=>a.onclick=()=>{
+    if(a.textContent === 'Fandoms' || a.textContent === 'Browse'){
+      const adv = document.getElementById('advPanel'); if(adv){ adv.open = true; adv.scrollIntoView({behavior:'smooth'}); }
+    }else if(a.textContent === 'Search'){
+      const el=document.getElementById('ao3FindInput'); if(el){ el.focus(); }
+    }else{ toast('白水鉴心 · 同人存档'); }
+  });
+  onLayoutChange(layoutNow());
+}
+
+/* 换主题时，版式、文案、陈列一起换 */
+function onLayoutChange(ly){
+  document.documentElement.setAttribute('data-layout', ly);
+  applyHeroForLayout(ly);
+  applyHeroName();
+  bindHeroControls();
+  const advP = document.getElementById('advPanel');
+  if(advP) advP.open = (ly==='classic');
+  const hd = document.getElementById('headerTitle');
+  if(hd) hd.textContent = pageTitleFor(currentPage, ly);
+  const cta = document.getElementById('openGenerateBtn');
+  if(cta) cta.textContent = ly==='ao3' ? 'Post New Work'
+    : (ly==='shuge' ? '开 卷 · 落 笔' : (ly==='mag' ? 'WRITE THIS ISSUE  →' : '生成同人文'));
+  const kick = document.querySelector('.hero-kicker');
+  if(kick) kick.textContent = ly==='mag' ? '2026 WINTER · 同人创作' : '同 人 创 作';
+  const sub = document.getElementById('heroSub');
+  if(sub) sub.textContent = ly==='mag' ? '长篇小说 · 每期一辑' : (ly==='shuge' ? '于山水之间，落笔成篇' : '于山水之间，落笔成篇');
+  const advMeta = document.getElementById('advMeta');
+  if(advMeta) advMeta.textContent = ly==='ao3' ? 'Tag Filters' : ((TAGS.length) + ' 组 · ' + TAGS.reduce((n,g)=>n+tagListOf(g).length,0) + ' 个');
+  if(document.getElementById('recentBlock')){ renderRecent(); if(ly==='ao3') renderAo3Works(); }
+  if(document.getElementById('shelfList')) renderShelf();
+  const ov = document.getElementById('detailOverlay');
+  if(ov && ov.classList.contains('show') && window.detailArticleId) openDetail(window.detailArticleId);
+}
+
+/* ================= 我的账号 ================= */
+function renderAccount(){
+  const btn = document.getElementById('avatarBtn');
+  const nm = document.getElementById('accountName');
+  const p = state.profile || {};
+  if(btn){
+    if(p.avatar){
+      btn.style.backgroundImage = 'url(' + p.avatar + ')';
+      btn.innerHTML = '<span class="cam">＋</span>';
+      btn.style.color = 'transparent';
+    }else{
+      btn.style.backgroundImage = 'none';
+      btn.style.color = '';
+      btn.innerHTML = '<span>' + esc((p.name || '').trim().slice(0,1) || '·') + '</span><span class="cam">＋</span>';
+    }
+    btn.onclick = () => document.getElementById('avatarInput').click();
+  }
+  if(nm){
+    nm.value = p.name || '';
+    nm.oninput = e => { state.profile = Object.assign({}, state.profile, {name: e.target.value}); };
+    nm.onblur = () => { save(); renderAccount(); };
+  }
+  const inp = document.getElementById('avatarInput');
+  if(inp){
+    inp.onchange = function(e){
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const S = 240, c = document.createElement('canvas');
+          c.width = S; c.height = S;
+          const g = c.getContext('2d');
+          const side = Math.min(img.width, img.height);
+          g.drawImage(img, (img.width - side)/2, (img.height - side)/2, side, side, 0, 0, S, S);
+          state.profile = Object.assign({}, state.profile, {avatar: c.toDataURL('image/jpeg', 0.86)});
+          save(); renderAccount(); toast('头像已更新');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    };
+  }
 }
 
 /* ================= 书库管理 ================= */
@@ -1618,12 +2962,66 @@ async function callAIStream(msgs, onDelta, opts){
   return full.trim();
 }
 
+function ao3FormHtml(){
+  const d = state.ao3Draft || {};
+  const chips = (id, arr, cur) => `<div class="ao3-chips" id="${id}">` + arr.map(x=>
+    `<button type="button" class="ao3-chip${(cur||[]).includes(x)?' on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('') + '</div>';
+  return `<div class="ao3-form" id="ao3Form">
+    <div class="ao3-form-h">Work Metadata · 按 AO3 的七类标签填</div>
+    <div class="field"><label class="field-label">RATING 分级</label>
+      <select class="select" id="ao3Rating">${AO3_RATINGS.map(r=>`<option${d.rating===r?' selected':''}>${r}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label class="field-label">ARCHIVE WARNING 官方警告（至少一项）</label>${chips('ao3Warn', AO3_WARNINGS, d.warnings)}</div>
+    <div class="field"><label class="field-label">CATEGORY 分类（可多选）</label>${chips('ao3Cat', AO3_CATEGORIES, d.category)}</div>
+    <div class="field"><label class="field-label">FANDOM 同人圈 / 原作</label>
+      <input type="text" class="text-input" id="ao3Fandom" placeholder="例如：某某传 / 原创" value="${esc(d.fandom||'')}"></div>
+    <div class="field"><label class="field-label">RELATIONSHIP 配对（/ 恋爱 · &amp; 非恋爱）</label>
+      <input type="text" class="text-input" id="ao3Ship" placeholder="例如：江小白/沈砚" value="${esc(d.ships||'')}"></div>
+    <div class="field"><label class="field-label">CHARACTER 角色</label>
+      <input type="text" class="text-input" id="ao3Chars" placeholder="例如：江小白, 沈砚" value="${esc(d.chars||'')}"></div>
+    <div class="field"><label class="field-label">ADDITIONAL TAGS 其他标签</label>
+      <input type="text" class="text-input" id="ao3Add" placeholder="例如：先婚后爱, 雨夜, 慢热" value="${esc(d.addTags||'')}"></div>
+    <div class="field" style="margin-bottom:0"><label class="field-label">SUMMARY 摘要</label>
+      <textarea class="text-area" id="ao3Sum" rows="2" placeholder="一两句故事梗概">${esc(d.summary||'')}</textarea></div>
+  </div>`;
+}
+function readAo3Form(){
+  if(!document.getElementById('ao3Form')) return null;
+  const on = (id)=> Array.from(document.querySelectorAll('#'+id+' .ao3-chip.on')).map(b=>b.dataset.v);
+  const val = (id)=>{ const el=document.getElementById(id); return el ? el.value.trim() : ''; };
+  let warnings = on('ao3Warn');
+  if(!warnings.length) warnings = ['Creator Chose Not To Use Archive Warnings'];
+  return {
+    rating: val('ao3Rating') || 'Not Rated',
+    warnings,
+    category: on('ao3Cat'),
+    fandom: val('ao3Fandom'),
+    ships: val('ao3Ship'),
+    chars: val('ao3Chars'),
+    addTags: val('ao3Add'),
+    summary: val('ao3Sum'),
+    kudos: 0, bookmarks: 0, hits: Math.floor(Math.random()*40)+8,
+    date: new Date().toLocaleDateString()
+  };
+}
+function ao3PromptBlock(m){
+  if(!m) return '';
+  return `\n【AO3 作品元数据（写作时要贴合）】\n分级：${m.rating}\n警告：${m.warnings.join('；')}\n`
+    + (m.category.length ? `分类：${m.category.join('、')}\n` : '')
+    + (m.fandom ? `同人圈：${m.fandom}\n` : '')
+    + (m.ships ? `配对：${m.ships}（用 / 表示恋爱，& 表示非恋爱）\n` : '')
+    + (m.chars ? `主要角色：${m.chars}\n` : '')
+    + (m.addTags ? `其他标签：${m.addTags}\n` : '')
+    + (m.summary ? `摘要：${m.summary}\n` : '');
+}
 function openGenerateModal() {
   const tags = [];
   Object.values(state.selectedTags).forEach(arr => arr.forEach(t => { if (!tags.includes(t)) tags.push(t) }));
-  if (!tags.length) return toast('请至少选择一个标签');
+  const idea = (state.seedIntro || state.ideaDraft || '').trim();
+  if (!tags.length && !idea) return toast('选一个方向，或先写一句灵感');
   
-  let checkHtml = '<div class="field"><label class="field-label">勾选本次使用的设定</label>';
+  const hasLib = ['characters','masks','worldviews','worldbooks'].some(k=>(state[k]||[]).length);
+  let checkHtml = hasLib ? '<div class="field"><label class="field-label">勾选本次使用的设定</label>' : '<div class="field" style="display:none">';
   const buildChecks = (key, label) => {
     if(!state[key] || !state[key].length) return '';
     let h = `<div style="margin-top:8px;font-size:12px;color:var(--sub)">${label}:</div>`;
@@ -1634,7 +3032,10 @@ function openGenerateModal() {
 
   const styleOptions = state.styles.map(s => `<option value="${esc(s.title)}">${esc(s.title)}</option>`).join('');
 
+  const seedLine = state.seedTitle ? `<div class="seed-line">正在写《${esc(state.seedTitle)}》<button id="seedDrop">换个方向</button></div>` : '';
   const body = `
+    ${seedLine}
+    ${layoutNow()==='ao3' ? ao3FormHtml() : ''}
     ${checkHtml}
     <div class="field"><label class="field-label">生成章节数</label>
       <select class="select" id="mChapterCount">
@@ -1652,7 +3053,7 @@ function openGenerateModal() {
       <select class="select" id="mStyle">${styleOptions}</select>
     </div>
     <div class="field"><label class="field-label">AI扩写指令（选填）</label>
-      <textarea class="text-area" id="mExpand" rows="3" placeholder="例如：两人在雨夜重逢，气氛暧昧..."></textarea>
+      <textarea class="text-area" id="mExpand" rows="3" placeholder="例如：两人在雨夜重逢，气氛暧昧...">${esc(state.seedIntro || state.ideaDraft || '')}</textarea>
     </div>
     <div class="field" style="margin-bottom:0"><label class="field-label">严禁生成的内容<span style="color:#D93025">*</span></label>
       <textarea class="text-area" id="mForbidden" rows="2" placeholder="例如：政治敏感、暴力、OOC..."></textarea>
@@ -1662,6 +3063,11 @@ function openGenerateModal() {
     {label: '取消', type: 'outline', onclick: closeModal},
     {label: '开始生成', type: 'primary', onclick: ()=>handleGenerate(tags)}
   ]);
+  document.querySelectorAll('#ao3Form .ao3-chip').forEach(b=>{
+    b.onclick = () => b.classList.toggle('on');
+  });
+  const sd = document.getElementById('seedDrop');
+  if(sd) sd.onclick = () => { state.seedTitle=''; state.seedIntro=''; save(); closeModal(); openSearch(); };
 }
 
 async function handleGenerate(tags) {
@@ -1672,13 +3078,15 @@ async function handleGenerate(tags) {
   const ex = $('#mExpand').value.trim(), st = $('#mStyle').value;
   
   const selectedIds = [];
-  document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => selectedIds.push(cb.value));
+  document.querySelectorAll('#modalBody input[type="checkbox"]:checked').forEach(cb => selectedIds.push(cb.value));
+  const ao3Meta = readAo3Form();
+  if(ao3Meta) state.ao3Draft = ao3Meta;
 
   const btn = document.querySelector('#modalFooter .btn-primary');
   btn.disabled = true; btn.textContent = '生成中...';
   
   try {
-    const p = `请以【${st}】文风创作同人小说，共 ${cn} 章，每章约 ${wc} 字。\n标签：${tags.join('、')}\n${ex ? '具体指令：' + ex + '\n' : ''}严禁内容：${f}\n\n格式要求（严格遵守）：\n1. 每一章的第一行单独写「第X章 章节标题」，X 用汉字（第一章、第二章…），标题 4-10 字，要像小说章节名；\n2. 章节标题的下一行开始写该章正文，段落之间空一行；\n3. 不要使用 Markdown 符号（#、*、-、>），不要输出任何解释、说明、总结或"全文完"之类的话。`;
+    const p = `请以【${st}】文风创作同人小说，共 ${cn} 章，每章约 ${wc} 字。\n标签：${tags.join('、')}\n${ex ? '具体指令：' + ex + '\n' : ''}严禁内容：${f}${ao3PromptBlock(ao3Meta)}\n\n格式要求（严格遵守）：\n1. 每一章的第一行单独写「第X章 章节标题」，X 用汉字（第一章、第二章…），标题 4-10 字，要像小说章节名；\n2. 章节标题的下一行开始写该章正文，段落之间空一行；\n3. 不要使用 Markdown 符号（#、*、-、>），不要输出任何解释、说明、总结或"全文完"之类的话。`;
     const box = document.createElement('div');
     box.className = 'stream-box';
     box.style.marginTop = '14px';
@@ -1718,16 +3126,20 @@ async function handleGenerate(tags) {
     
     const newArticle = { 
       id: 'a_' + Date.now(), 
-      title: tags.slice(0,3).join('·') + '小说', 
+      title: (state.seedTitle || (tags.slice(0,3).join('·') + '小说')), 
       date: new Date().toLocaleDateString(), 
       content: joinChapters(chs),
       chapters: chs,
       history: [],
       settingIds: selectedIds.slice(),
       threads: '',
-      cover: '' 
+      cover: '',
+      ao3: ao3Meta || null
     };
     state.shelf.unshift(newArticle); 
+    state.genLog = [{ id:'g_'+Date.now(), title:newArticle.title, tags:tags.slice(), ts:Date.now() }]
+      .concat(state.genLog||[]).slice(0,10);
+    state.seedTitle = ''; state.seedIntro = '';
     save(); renderShelf();
     closeModal(); 
     toast('生成成功');
@@ -1743,9 +3155,10 @@ async function handleGenerate(tags) {
 /* ================= 书架与阅读器 ================= */
 /* ================= 作品详情 / 目录 ================= */
 let detailArticleId = null;
+window.detailArticleId = window.detailArticleId || null;
 function openDetail(id){
   const a = state.shelf.find(x => x.id === id); if(!a) return;
-  detailArticleId = id;
+  detailArticleId = id; window.detailArticleId = id;
   const chs = ensureChapters(a);
   const chars = chs.reduce((n,c)=>n + (c.content||'').replace(/\s/g,'').length, 0);
   document.getElementById('detailTitle').textContent = a.title || '作品详情';
@@ -1762,6 +3175,94 @@ function openDetail(id){
       </div>
     </div>`;
   }).join('');
+  if(layoutNow() === 'ao3'){
+    const m = a.ao3 || {};
+    const author = (state.profile && state.profile.name) ? state.profile.name : 'Anonymous';
+    const rating = m.rating || 'Not Rated';
+    const ws = (m.warnings && m.warnings.length) ? m.warnings : ['Creator Chose Not To Use Archive Warnings'];
+    const cats = m.category || [];
+    const dd = (arr)=> arr.map(x=>`<i>${esc(x)}</i>`).join('');
+    const tagRows = [
+      ['Rating', `<i>${esc(rating)}</i>`],
+      ws.length ? ['Archive Warning', dd(ws)] : '',
+      cats.length ? ['Category', dd(cats)] : '',
+      m.fandom ? ['Fandom', `<i>${esc(m.fandom)}</i>`] : '',
+      m.ships ? ['Relationship', `<i>${esc(m.ships)}</i>`] : '',
+      m.chars ? ['Character', `<i>${esc(m.chars)}</i>`] : '',
+      m.addTags ? ['Additional Tags', `<i>${esc(m.addTags)}</i>`] : ''
+    ].filter(Boolean).map(r=>`<div class="ao3-tg"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+    box.innerHTML = `<div class="ao3-work">
+      <div class="ao3-crumb">Home › Works › ${esc(a.title||'Untitled')}</div>
+      <h1>${esc(a.title || 'Untitled')}</h1>
+      <p class="ao3-by">by <em>${esc(author)}</em></p>
+      <div class="ao3-wsum"><b>SUMMARY</b>${esc(articleSummary(a))}</div>
+      <dl class="ao3-wtags">${tagRows}</dl>
+      <div class="ao3-chap">
+        ${chs.map((c,i)=>`<div class="ao3-chap-row" onclick="openChapterAt('${a.id}', ${i})">
+          <span class="ao3-chap-no">${i+1}</span>
+          <span class="ao3-chap-t">${esc(c.title || ('Chapter ' + (i+1)))}</span>
+          <span class="ao3-chap-w">${fmtNum((c.content||'').replace(/\s/g,'').length)} words</span>
+        </div>`).join('')}
+      </div>
+      <div class="ao3-kudos">
+        <button class="primary" onclick="ao3Kudos('${a.id}')">♥ Kudos ♥</button>
+        <button onclick="openChapterAt('${a.id}', 0)">Read from Chapter 1</button>
+      </div>
+      <div class="ao3-note">${chs.length} Chapters · ${fmtNum(chars)} Words · ${esc(a.date||'')}</div>
+      <div class="ao3-mini">
+        <button onclick="openMemoSheet()">记忆簿 ›</button>
+        <button onclick="detailExport()">导出</button>
+        <button onclick="detailRename(event)">编辑</button>
+        <button onclick="delArticle(event,'${a.id}');document.getElementById('detailOverlay').classList.remove('show');">删除</button>
+      </div>
+    </div>`;
+  } else if(layoutNow() === 'mag'){
+    const rows = chs.map((c,i)=>`<div class="pd-row" onclick="openChapterAt('${a.id}', ${i})">
+      <span class="pd-no">${String(i+1).padStart(2,'0')}</span>
+      <span class="pd-t">${esc(c.title || ('第' + cnNum(i+1) + '章'))}</span>
+      <span class="pd-w">${fmtNum((c.content||'').replace(/\s/g,'').length)} 字</span>
+    </div>`).join('');
+    const first = ((chs[0] && chs[0].content) || '').replace(/\s+/g,' ').trim().slice(0,120);
+    box.innerHTML = `<div class="paper-detail">
+      <div class="pd-top"><span>白水鉴心 · 副刊</span><span>${esc(a.date||'')}</span></div>
+      <h1 class="pd-title">${esc(a.title || '未命名')}</h1>
+      <div class="pd-sub">共 ${chs.length} 章 · ${fmtNum(chars)} 字</div>
+      ${first ? `<div class="pd-stand">${esc(first)}${first.length>=120?'…':''}</div>` : ''}
+      <div class="pd-rule"></div>
+      <div class="pd-links">
+        <button onclick="openChapterAt('${a.id}', 0)">从头阅读</button>
+        <button onclick="openChapterAt('${a.id}', ${chs.length - 1})">接着读</button>
+        <button onclick="detailExport()">导出</button>
+        <button onclick="detailRename(event)">编辑</button>
+        <button onclick="openMemoSheet()">记忆簿</button>
+      </div>
+      <div class="pd-sec"><span>CONTENTS</span><span>${chs.length} 章</span></div>
+      ${rows}
+      <div class="pd-foot">白 水 鉴 心 — 以 字 为 舟</div>
+    </div>`;
+  } else if(layoutNow() === 'shuge'){
+    const rows = chs.map((c,i)=>`<div class="shu-row" onclick="openChapterAt('${a.id}', ${i})">
+      <span class="shu-no">${String(i+1).padStart(2,'0')}</span>
+      <span class="shu-t">${esc(c.title || ('第' + cnNum(i+1) + '章'))}</span>
+      <span class="shu-w">${(c.content||'').replace(/\s/g,'').length} 字</span>
+    </div>`).join('');
+    box.innerHTML = `<div class="shu-detail">
+      <div class="shu-card">
+        <div class="shu-seal">白水<br>鉴心</div>
+        <h1 class="shu-title">${esc(a.title || '未命名')}</h1>
+        <div class="shu-meta">${esc(a.date||'')} · 共 ${chs.length} 卷 · ${chars} 字</div>
+        <div class="shu-actions">
+          <button class="shu-btn primary" onclick="openChapterAt('${a.id}', 0)">开 卷</button>
+          <button class="shu-btn" onclick="openChapterAt('${a.id}', ${chs.length - 1})">续 读</button>
+          <button class="shu-btn" onclick="detailExport()">导 出</button>
+          <button class="shu-btn" onclick="detailRename(event)">编 辑</button>
+        </div>
+      </div>
+      <div class="shu-toc-head"><span>目 次</span><span><button class="memo-link" onclick="openMemoSheet()">记忆簿 ›</button></span></div>
+      ${rows}
+      <div class="shu-foot">以 字 为 舟</div>
+    </div>`;
+  } else {
   box.innerHTML = `
     <div class="detail-cover-row">
       <div class="detail-cover">${a.cover ? `<img src="${a.cover}">` : '📖'}</div>
@@ -1779,6 +3280,7 @@ function openDetail(id){
     <div class="detail-toc-head"><span>目录</span><span style="display:flex;align-items:center;gap:12px;"><button class="memo-link" onclick="openMemoSheet()">记忆簿 ›</button><span>${chs.length} 章</span></span></div>
     ${toc}
   `;
+  }
   document.getElementById('detailOverlay').classList.add('show');
 }
 window.openDetail = openDetail;
@@ -1786,6 +3288,13 @@ window.openChapterAt = (id, i) => {
   document.getElementById('detailOverlay').classList.remove('show');
   openReader(id);
   setTimeout(()=>{ try{ gotoChapterIdx(i); }catch(e){} }, 80);
+};
+window.ao3Kudos = (id) => {
+  const a = state.shelf.find(x => x.id === id); if(!a) return;
+  a.ao3 = a.ao3 || {};
+  a.ao3.kudos = (a.ao3.kudos || 0) + 1;
+  save(); toast('Kudos ♥');
+  if(layoutNow() === 'ao3'){ renderAo3Works(); openDetail(id); }
 };
 window.detailExport = () => {
   const id = detailArticleId; if(!id) return;
@@ -1878,13 +3387,58 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 
 function renderShelf(){
-  const l=$('#shelfList');
-  if(!state.shelf.length){l.innerHTML='<div class="empty-state" style="display:flex;"><p>书架空空如也</p></div>'; $('#shelfCount').textContent=''; return;}
-  $('#shelfCount').textContent = `共 ${state.shelf.length} 篇`;
-  l.innerHTML=state.shelf.map(a=>`
+  const l=$('#shelfList'); if(!l) return;
+  const ly = layoutNow();
+  const list = state.shelf || [];
+  if(!list.length){
+    l.innerHTML='<div class="empty-state" style="display:flex;"><p>书架空空如也</p></div>';
+    const c=$('#shelfCount'); if(c) c.textContent='';
+    return;
+  }
+  $('#shelfCount').textContent = `共 ${list.length} 篇`;
+
+  if(ly === 'shuge'){
+    l.innerHTML = `<div class="spine-grid">${list.map((x,i)=>{
+      const n=(x.chapters||[]).length;
+      return `<div class="spine" data-id="${x.id}" style="height:172px">
+        <div class="spine-txt">${esc((x.title||'无题').slice(0,14))}</div>
+        <div class="spine-no">${String(i+1).padStart(2,'0')}${n?('·'+n+'章'):''}</div>
+      </div>`;
+    }).join('')}</div><div class="spine-board"></div>
+    <div class="pick-empty" style="margin-top:14px;font-size:10.5px;letter-spacing:.2em">长 按 可 直 接 编 辑 · 点 击 开 卷</div>`;
+    l.querySelectorAll('.spine').forEach(sp=>{
+      sp.onclick = ()=> openDetail(sp.dataset.id);
+      let t=null;
+      sp.addEventListener('touchstart',()=>{ t=setTimeout(()=>{ const id=sp.dataset.id;
+        const a=state.shelf.find(x=>x.id===id); if(a) editArticle({stopPropagation(){}}, id); }, 600); },{passive:true});
+      ['touchend','touchmove','touchcancel'].forEach(ev=>sp.addEventListener(ev,()=>clearTimeout(t),{passive:true}));
+    });
+    return;
+  }
+  if(ly === 'mag'){
+    l.innerHTML = `<div class="mag-wall">${list.map((x,i)=>{
+      const n=(x.chapters||[]).length;
+      return `<div class="mag-cell" data-id="${x.id}">
+        <div class="mag-cell-no">${String(i+1).padStart(2,'0')}</div>
+        <div class="mag-cell-t">${esc(x.title||'未命名')}</div>
+        <div class="mag-cell-m">${n?('共 '+n+' 章 · '):''}${fmtNum(articleWords(x))} 字</div>
+      </div>`;
+    }).join('')}</div>`;
+    l.querySelectorAll('.mag-cell').forEach(c=>c.onclick=()=>openDetail(c.dataset.id));
+    return;
+  }
+  if(ly === 'ao3'){
+    l.innerHTML = '<div class="ao3-wrap" style="padding:6px 14px 0">' + list.map(a=>ao3Blurb(a)).join('') + '</div>';
+    l.querySelectorAll('.ao3-blurb').forEach(el=>{
+      el.onclick = (e)=>{ if(e.target.dataset.del) return; openDetail(el.dataset.id); };
+    });
+    return;
+  }
+
+  l.innerHTML=list.map(a=>`
     <div class="shelf-item" data-id="${a.id}">
       <div class="shelf-cover">
-        ${a.cover ? `<img src="${a.cover}">` : `📖`}
+        ${a.cover ? `<img src="${a.cover}">` : `<span class="cover-char">${esc((a.title||'无').trim().slice(0,1))}</span>`}
       </div>
       <div class="shelf-info">
         <div class="shelf-title">${esc(a.title)}</div>
@@ -2729,6 +4283,8 @@ function init(){
   document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
   document.querySelectorAll('.section-header').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('expanded'));
   
+  const hs = document.getElementById('headerSearchBtn');
+  if(hs) hs.onclick = openSearch;
   $('#drawerBtn').onclick=()=>$('#drawerOverlay').classList.add('show');
   $('#drawerOverlay').onclick=e=>{if(e.target.id==='drawerOverlay')$('#drawerOverlay').classList.remove('show')};
   
@@ -2911,6 +4467,8 @@ function init(){
   };
   
   $('#openGenerateBtn').onclick = openGenerateModal;
+  if(typeof initHome === 'function') initHome();
+  if(typeof renderAccount === 'function') renderAccount();
   
   // 拉取模型逻辑
   $('#fetchModelsBtn').onclick = async () => {
