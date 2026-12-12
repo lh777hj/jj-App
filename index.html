@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v42-2026-12-13">
+<meta name="app-version" content="v43-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -149,11 +149,17 @@ svg{display:block}
 .chap-indicator{font-size:11.5px;letter-spacing:.08em;opacity:.62;border-bottom:1px dashed currentColor;padding-bottom:1px}
 
 /* 阅读器设置面板 */
-.reader-settings-panel{position:absolute;bottom:0;left:0;right:0;background:var(--bg);border-radius:20px 20px 0 0;padding:20px;z-index:1001;transform:translateY(100%);transition:transform .3s;box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
+.reader-settings-panel{position:absolute;bottom:0;left:0;right:0;color:var(--text);background:var(--bg);border-radius:20px 20px 0 0;padding:20px;z-index:1001;transform:translateY(100%);transition:transform .3s;box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
 .reader-settings-panel.show{transform:translateY(0)}
 .r-setting-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.r-setting-label{font-size:14px;font-weight:500}
+.r-setting-label{font-size:14px;font-weight:500;color:var(--text)}
+.reader-settings-panel .r-mini-btn{color:var(--text)}
+.reader-settings-panel .r-mini-tip{color:var(--sub)}
 .r-color-group{display:flex;gap:10px}
+.r-color-pick{width:26px;height:26px;border-radius:50%;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;cursor:pointer;color:var(--sub);font-size:13px}
+.r-color-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
+.r-color-pick.picked{border-style:solid}
 .r-color-btn{width:28px;height:28px;border-radius:50%;border:2px solid transparent}
 .r-color-btn.active{border-color:var(--text)}
 .segmented{display:flex;background:var(--card);border-radius:10px;padding:4px}
@@ -1318,6 +1324,22 @@ html[data-theme="night"] .sp-msg.r .sp-bub{background:rgba(255,255,255,.13);bord
 .sp-script .sc-scene{font-weight:700;letter-spacing:.1em;color:var(--text)}
 .sp-script .sc-name{color:var(--sub);letter-spacing:.06em}
 
+.api-model{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.api-model-lab{font-size:9.5px;letter-spacing:.2em;color:var(--sub);margin-bottom:7px}
+.api-model-row{display:flex;gap:7px}
+.api-model-input{flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;
+  background:var(--card);color:var(--text);font-size:12px;outline:none;-webkit-appearance:none}
+.api-model-input:focus{border-color:rgba(156,123,59,.6)}
+.api-model-row button{flex:0 0 auto;padding:0 12px;height:34px;border-radius:8px;border:1px solid var(--text);
+  background:var(--text);color:var(--card);font-size:11.5px;letter-spacing:.04em}
+.api-model-tools{display:flex;align-items:center;gap:8px;margin-top:8px}
+.api-model-tools button{font-size:10.5px;color:var(--accent);border:0;background:none;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+.api-model-tools span{font-size:9.5px;color:var(--sub);line-height:1.5}
+.api-models{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;max-height:132px;overflow-y:auto}
+.api-chip{font-size:10.5px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card);
+  color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.api-chip.on{border-color:rgba(156,123,59,.6);background:rgba(156,123,59,.10)}
+
 /* ===== 悬浮 API 切换按钮 ===== */
 .api-fab{position:fixed;right:14px;bottom:78px;z-index:900;width:46px;height:46px;border-radius:50%;
   background:var(--card);border:1px solid var(--border);color:var(--text);
@@ -1328,7 +1350,7 @@ html[data-theme="night"] .sp-msg.r .sp-bub{background:rgba(255,255,255,.13);bord
 .api-fab.off .fab-dot{background:#B4553F}
 html[data-theme="shuge"] .api-fab{border-color:#D9C7A4;box-shadow:0 8px 20px rgba(90,70,40,.14)}
 
-.api-panel{position:fixed;right:12px;bottom:132px;z-index:1300;width:min(310px,calc(100vw - 32px));
+.api-panel{position:fixed;right:12px;bottom:132px;z-index:1300;width:min(310px,calc(100vw - 32px));max-height:calc(100vh - 176px);overflow-y:auto;
   background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;
   box-shadow:0 20px 44px rgba(0,0,0,.18);opacity:0;transform:translateY(8px) scale(.98);
   pointer-events:none;transition:.2s}
@@ -1882,6 +1904,10 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
         <button class="r-color-btn" style="background:#F6F0E0;" data-bg="#F6F0E0" data-txt="#333333"></button>
         <button class="r-color-btn" style="background:#E3EDF2;" data-bg="#E3EDF2" data-txt="#222222"></button>
         <button class="r-color-btn" style="background:#121212;" data-bg="#121212" data-txt="#CCCCCC"></button>
+        <label class="r-color-pick" title="自己调颜色">
+          <input type="color" id="readerBgPick" value="#F7F5EE">
+          <span>＋</span>
+        </label>
       </div>
     </div>
     <div class="r-setting-row">
@@ -1937,6 +1963,18 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 <div class="api-panel" id="apiPanel">
   <div class="api-panel-h"><b>接 口</b><span id="apiPanelModel"></span></div>
   <div class="api-cur" id="apiPanelCur"></div>
+  <div class="api-model">
+    <div class="api-model-lab">模 型</div>
+    <div class="api-model-row">
+      <input type="text" id="apiModelInput" class="api-model-input" placeholder="模型名，如 gpt-4o-mini" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="apiModelSave">用这个</button>
+    </div>
+    <div class="api-model-tools">
+      <button id="apiModelFetch">拉取该站模型</button>
+      <span id="apiModelTip">换站后点一下，能列出可用模型</span>
+    </div>
+    <div class="api-models" id="apiModels"></div>
+  </div>
   <div class="api-list" id="apiPanelList"></div>
   <div class="api-foot">
     <button id="apiPanelGo">去设置里改</button>
@@ -1946,7 +1984,7 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 <div id="toast"></div>
 
 <!-- 隐藏的文件输入 -->
-<input type="file" id="fileInput" accept=".txt,.json,.docx" style="display:none">
+<input type="file" id="fileInput" accept=".txt,.md,.json,.docx" style="display:none">
 <input type="file" id="coverInput" accept="image/*" style="display:none">
 <input type="file" id="appIconInput" accept="image/*" style="display:none">
 
@@ -2949,78 +2987,169 @@ window.delLibItem = function(key, id) {
 
 // 导入文件逻辑
 let currentImportKey = null;
-window.triggerImport = function(key) {
-  currentImportKey = key;
-  $('#fileInput').value = '';
-  $('#fileInput').click();
+
+/* --- docx 取文本：优先 mammoth，失败就自己解 zip --- */
+async function docxToText(buf){
+  if(typeof mammoth !== 'undefined'){
+    try{
+      const r = await mammoth.extractRawText({arrayBuffer: buf});
+      if(r && r.value && r.value.trim()) return r.value;
+    }catch(e){}
+  }
+  try{
+    const bytes = new Uint8Array(buf);
+    const dv = new DataView(buf);
+    let eocd = -1;
+    for(let i = bytes.length - 22; i >= 0 && i > bytes.length - 66000; i--){
+      if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    }
+    if(eocd < 0) throw new Error('不是有效的 docx');
+    const count = dv.getUint16(eocd + 10, true);
+    let off = dv.getUint32(eocd + 16, true);
+    let target = null;
+    for(let n = 0; n < count; n++){
+      if(dv.getUint32(off, true) !== 0x02014b50) break;
+      const method = dv.getUint16(off + 10, true);
+      const compSize = dv.getUint32(off + 20, true);
+      const nameLen = dv.getUint16(off + 28, true);
+      const extraLen = dv.getUint16(off + 30, true);
+      const cmtLen = dv.getUint16(off + 32, true);
+      const lho = dv.getUint32(off + 42, true);
+      const name = new TextDecoder().decode(bytes.subarray(off + 46, off + 46 + nameLen));
+      if(name === 'word/document.xml'){
+        const lnl = dv.getUint16(lho + 26, true);
+        const lel = dv.getUint16(lho + 28, true);
+        const dataStart = lho + 30 + lnl + lel;
+        const data = bytes.subarray(dataStart, dataStart + compSize);
+        if(method === 0) target = data;
+        else {
+          const ds = new DecompressionStream('deflate-raw');
+          const out = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+          target = new Uint8Array(out);
+        }
+        break;
+      }
+      off += 46 + nameLen + extraLen + cmtLen;
+    }
+    if(!target) throw new Error('docx 里没找到正文');
+    let xml = new TextDecoder().decode(target);
+    xml = xml.replace(/<w:p[ >]/g, '\n<w:p ').replace(/<w:tab\/>/g, '\t').replace(/<w:br\/>/g, '\n');
+    xml = xml.replace(/<[^>]+>/g, '');
+    xml = xml.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;/g,"'");
+    return xml.replace(/\n{3,}/g, '\n\n').trim();
+  }catch(err){
+    throw new Error('docx 解析失败：' + (err.message || '文件可能损坏'));
+  }
 }
 
-$('#fileInput').onchange = function(e) {
-  const file = e.target.files[0];
-  if(!file) return;
-  
-  const ext = file.name.split('.').pop().toLowerCase();
+function readFileText(file, cb, errCb){
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
   const reader = new FileReader();
-  
-  reader.onload = async function(ev) {
-    let text = '';
-    if(ext === 'docx') {
-      try {
-        const res = await mammoth.extractRawText({arrayBuffer: ev.target.result});
-        text = res.value;
-      } catch(err) { return toast('docx 解析失败'); }
-    } else if(ext === 'json') {
-      try {
-        text = ev.target.result;
-        const parsed = JSON.parse(text);
-        if(Array.isArray(parsed)) {
-          parsed.forEach(item => {
-            if(item.title) state[currentImportKey].push({id:Date.now().toString()+Math.random(), title:item.title, content:item.content||''});
-          });
-          save(); renderLibs(); toast('批量导入成功'); return;
-        } else if (typeof parsed === 'object') {
-           text = parsed.content || JSON.stringify(parsed);
-        }
-      } catch(err) { return toast('JSON 格式错误'); }
-    } else {
-      text = ev.target.result;
-    }
-    
-    if($('#libContent')) {
-      $('#libContent').value = text;
-      toast('导入成功，请点击保存');
-    } else {
-      const title = file.name.replace(/\.[^/.]+$/, "");
-      state[currentImportKey].push({id:Date.now().toString(), title, content:text});
-      save(); renderLibs(); toast('导入成功，已新建条目');
-    }
+  reader.onerror = () => errCb && errCb('读不到这个文件');
+  reader.onload = async ev => {
+    try{
+      if(ext === 'docx'){ cb(await docxToText(ev.target.result)); }
+      else if(ext === 'doc'){ errCb && errCb('老版 .doc 读不了，请另存为 .docx 或 .txt'); }
+      else if(ext === 'pdf'){ errCb && errCb('PDF 请先转成 txt 再导入'); }
+      else { cb(String(ev.target.result || '')); }
+    }catch(e){ errCb && errCb(e.message || '解析失败'); }
   };
-  
   if(ext === 'docx') reader.readAsArrayBuffer(file);
   else reader.readAsText(file);
+}
+
+function importPayload(text, fallbackTitle){
+  const t = String(text || '').trim();
+  if(!t) return [];
+  if(t[0] === '[' || t[0] === '{'){
+    try{
+      const j = JSON.parse(t);
+      const arr = Array.isArray(j) ? j : (Array.isArray(j.items) ? j.items : (Array.isArray(j.data) ? j.data : [j]));
+      const rows = arr.map((it,i) => {
+        if(typeof it === 'string') return {title:'导入 ' + (i+1), content:it};
+        const title = it.title || it.name || it.key || (fallbackTitle + ' ' + (i+1));
+        const content = it.content || it.value || it.text || it.desc || it.description || '';
+        return {title:String(title).slice(0,40), content:String(content)};
+      }).filter(r => r.content);
+      if(rows.length) return rows;
+    }catch(e){}
+  }
+  const firstLine = (t.split('\n').find(x => x.trim()) || '').trim();
+  const title = (firstLine && firstLine.length <= 24 && !/[。！？!?]/.test(firstLine)) ? firstLine : fallbackTitle;
+  return [{title, content: t}];
+}
+
+function afterImport(key, rows){
+  if(!rows.length){ toast('这个文件里没读到文字'); return; }
+  if(!state[key]) state[key] = [];
+  const base = Date.now();
+  rows.forEach((r,i)=> state[key].push({id: (base + i).toString() + Math.random().toString(36).slice(2,6), title: r.title, content: r.content}));
+  save(); renderLibs();
+  const secMap = {characters:'sec-char', masks:'sec-mask', worldviews:'sec-wv', worldbooks:'sec-wb', styles:'sec-style'};
+  const listMap = {characters:'list-char', masks:'list-mask', worldviews:'list-wv', worldbooks:'list-wb', styles:'list-style'};
+  const sec = document.getElementById(secMap[key] || '');
+  if(sec) sec.classList.add('expanded');
+  setTimeout(()=>{
+    const box = document.getElementById(listMap[key] || '');
+    const last = box && box.lastElementChild;
+    if(last && last.classList.contains('item-card')){
+      last.scrollIntoView({behavior:'smooth', block:'center'});
+      last.style.transition = 'box-shadow .3s';
+      last.style.boxShadow = '0 0 0 2px rgba(156,123,59,.55)';
+      setTimeout(()=>{ last.style.boxShadow = ''; }, 1600);
+    }
+  }, 160);
+  toast('已导入 ' + rows.length + ' 条');
+}
+
+window.triggerImport = function(key) {
+  currentImportKey = key || 'characters';
+  const fi = document.getElementById('fileInput');
+  fi.value = '';
+  fi.click();
 };
+
+(function initImport(){
+  const fi = document.getElementById('fileInput');
+  if(!fi) return;
+  fi.onchange = function(e){
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    const key = currentImportKey || 'characters';
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const typeLabel = {characters:'角色', masks:'面具', worldviews:'世界观', worldbooks:'世界书', styles:'文风'}[key] || '条目';
+    toast('正在读 ' + file.name + '…');
+    readFileText(file,
+      text => {
+        const rows = importPayload(text, file.name.replace(/\.[^.]+$/, '') || typeLabel);
+        // 编辑弹窗开着 → 直接填进文本框
+        const ta = document.getElementById('libContent');
+        if(ta && document.querySelector('.modal-overlay.show')){
+          ta.value = rows.map(r => (rows.length > 1 ? r.title + '\n' : '') + r.content).join('\n\n');
+          toast('已填进文本框，看一眼再点保存');
+          return;
+        }
+        afterImport(key, rows);
+      },
+      msg => toast(msg)
+    );
+  };
+})();
 
 window.importToTextarea = function() {
   const input = document.createElement('input');
-  input.type = 'file'; input.accept = '.txt,.json,.docx';
+  input.type = 'file'; input.accept = '.txt,.md,.json,.docx';
   input.onchange = e => {
     const file = e.target.files[0]; if(!file) return;
-    const ext = file.name.split('.').pop().toLowerCase();
-    const reader = new FileReader();
-    reader.onload = async ev => {
-      let text = '';
-      if(ext==='docx') {
-        const res = await mammoth.extractRawText({arrayBuffer: ev.target.result});
-        text = res.value;
-      } else text = ev.target.result;
-      $('#libContent').value = text;
-      toast('已导入到文本框');
-    };
-    if(ext==='docx') reader.readAsArrayBuffer(file);
-    else reader.readAsText(file);
+    readFileText(file, text => {
+      const ta = document.getElementById('libContent');
+      if(ta){ ta.value = text; toast('已导入到文本框'); }
+      else toast('先打开一个条目再导入');
+    }, msg => toast(msg));
   };
   input.click();
-}
+};
 
 /* ================= 生成逻辑 ================= */
 function getSysPrompt(selectedIds) {
@@ -3517,12 +3646,79 @@ function apiMask(u){
     return s.length > 34 ? s.slice(0,34)+'…' : s;
   }catch(e){ return u||''; }
 }
+
+/* ---- 模型：手动改 / 从站子拉列表 ---- */
+function apiBaseUrl(raw){
+  let u = String(raw||'').trim().replace(/\/+$/,'');
+  u = u.replace(/\/(chat\/completions|completions|messages|responses)$/i,'');
+  return u;
+}
+function apiModelApply(m){
+  const m2 = String(m||'').trim();
+  if(!m2) return toast('模型名不能空着');
+  state.apiModel = m2;
+  // 同步到地址相同的那套预设，下次切回来还是这个模型
+  (state.apiPresets || []).forEach(pp => {
+    if((pp.url || '') === (state.apiUrl || '')){ pp.model = m2; if(state.apiKey) pp.key = state.apiKey; }
+  });
+  save();
+  const inp = $('#apiModel');
+  if(inp) inp.value = m2;
+  const pi = document.getElementById('apiModelInput');
+  if(pi) pi.value = m2;
+  const now = document.getElementById('apiPanelModel');
+  if(now) now.textContent = m2;
+  renderApiPanel();
+  toast('模型已切到 ' + m2);
+}
+function renderApiChips(){
+  const box = document.getElementById('apiModels');
+  if(!box) return;
+  const cur = state.apiModel || '';
+  const list = apiModelCache;
+  if(!list.length){ box.innerHTML = ''; return; }
+  box.innerHTML = list.map(m=>`<button class="api-chip${m===cur?' on':''}" data-m="${esc(m)}">${esc(m)}</button>`).join('');
+  box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>apiModelApply(b.dataset.m));
+}
+let apiModelCache = [];
+async function apiFetchModels(){
+  const tip = document.getElementById('apiModelTip');
+  const btn = document.getElementById('apiModelFetch');
+  if(!state.apiUrl){ if(tip) tip.textContent = '先填 API 地址'; return; }
+  const base = apiBaseUrl(state.apiUrl);
+  if(!base){ if(tip) tip.textContent = '地址看起来不对'; return; }
+  if(btn){ btn.textContent = '拉取中…'; btn.disabled = true; }
+  if(tip) tip.textContent = '正在向 ' + apiMask(base) + ' 要列表…';
+  try{
+    const res = await fetch(base + '/models', {
+      headers: state.apiKey ? { 'Authorization': 'Bearer ' + state.apiKey } : {}
+    });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    const arr = (j && (j.data || j.models || j)) || [];
+    const ids = (Array.isArray(arr) ? arr : []).map(x => typeof x === 'string' ? x : (x.id || x.name || '')).filter(Boolean);
+    if(!ids.length) throw new Error('返回里没有模型');
+    apiModelCache = ids.sort();
+    renderApiChips();
+    if(tip) tip.textContent = '共 ' + ids.length + ' 个，点一个就用';
+    if(btn){ btn.textContent = '重新拉取'; btn.disabled = false; }
+  }catch(err){
+    if(tip) tip.textContent = '拉不到（' + (err.message||'网络被拦') + '）：有些站不允许跨域，直接在框里手填模型名就行';
+    if(btn){ btn.textContent = '再试一次'; btn.disabled = false; }
+  }
+}
+
 function renderApiPanel(){
   const list = document.getElementById('apiPanelList');
   const cur = document.getElementById('apiPanelCur');
   const mdl = document.getElementById('apiPanelModel');
   const presets = state.apiPresets || [];
   if(mdl) mdl.textContent = state.apiModel || '未设模型';
+  const mi = document.getElementById('apiModelInput');
+  if(mi && document.activeElement !== mi) mi.value = state.apiModel || '';
+  const tip = document.getElementById('apiModelTip');
+  if(tip && !apiModelCache.length) tip.textContent = '换站后点一下，能列出可用模型';
+  renderApiChips();
   if(cur) cur.innerHTML = (state.apiUrl ? '当前：' + esc(apiMask(state.apiUrl)) : '当前：还没填 API 地址')
     + (state.apiKey ? ' · 已存密钥' : ' · 无密钥');
   if(!list) return;
@@ -3548,6 +3744,7 @@ function renderApiPanel(){
     const u=$('#apiUrl'), k=$('#apiKey'), m=$('#apiModel');
     if(u) u.value = state.apiUrl; if(k) k.value = state.apiKey; if(m) m.value = state.apiModel;
     const sel = $('#presetSelector'); if(sel) sel.value = pp.name || '';
+    apiModelCache = [];
     renderApiPanel();
     toast('已切到：' + (pp.name||'预设'));
   });
@@ -4626,9 +4823,22 @@ function applyReaderTheme() {
     rc.style.fontFamily = fontMap[readerSettings.font] || fontMap['kaiti'];
   }
 
+  const presetBgs = ['#FFFFFF','#F6F0E0','#E3EDF2','#121212'];
   document.querySelectorAll('#readerBgGroup .r-color-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.bg === readerSettings.bg);
   });
+  const pick = document.getElementById('readerBgPick');
+  if(pick){
+    const isCustom = presetBgs.map(x=>x.toUpperCase()).indexOf(String(readerSettings.bg||'').toUpperCase()) < 0;
+    const wrap = pick.closest('.r-color-pick');
+    if(wrap){
+      wrap.classList.toggle('picked', isCustom);
+      wrap.style.background = isCustom ? readerSettings.bg : '';
+      wrap.style.borderColor = isCustom ? readerSettings.bg : '';
+      const sp = wrap.querySelector('span'); if(sp) sp.style.opacity = isCustom ? '0' : '1';
+    }
+    if(/^#[0-9a-fA-F]{6}$/.test(readerSettings.bg||'')) pick.value = readerSettings.bg;
+  }
 
   const fontSel = $('#readerFontSelect');
   if (fontSel) fontSel.value = readerSettings.font;
@@ -4735,6 +4945,12 @@ function init(){
   if(fab) fab.onclick = e => { e.stopPropagation(); toggleApiPanel(); };
   const rapi = document.getElementById('readerApiBtn');
   if(rapi) rapi.onclick = () => toggleApiPanel(true);
+  const mSave = document.getElementById('apiModelSave');
+  if(mSave) mSave.onclick = () => apiModelApply(document.getElementById('apiModelInput').value);
+  const mInput = document.getElementById('apiModelInput');
+  if(mInput) mInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); apiModelApply(mInput.value); } });
+  const mFetch = document.getElementById('apiModelFetch');
+  if(mFetch) mFetch.onclick = () => apiFetchModels();
   const pclose0 = document.getElementById('apiPanelClose');
   if(pclose0) pclose0.onclick = () => toggleApiPanel(false);
   const pgo = document.getElementById('apiPanelGo');
@@ -4742,7 +4958,11 @@ function init(){
     setTimeout(()=>{ const s=document.getElementById('sec-preset'); if(s){ s.classList.add('expanded'); s.scrollIntoView({behavior:'smooth',block:'center'}); } }, 260); };
   document.addEventListener('click', e => {
     const pnl = document.getElementById('apiPanel');
-    if(pnl && pnl.classList.contains('show') && !pnl.contains(e.target) && !e.target.closest('#apiFab') && !e.target.closest('#readerApiBtn')) pnl.classList.remove('show');
+    if(!pnl || !pnl.classList.contains('show')) return;
+    const path = e.composedPath ? e.composedPath() : [];
+    if(path.indexOf(pnl) >= 0) return;
+    if(e.target.closest && (e.target.closest('#apiFab') || e.target.closest('#readerApiBtn'))) return;
+    pnl.classList.remove('show');
   });
   syncFabDot();
   /* 设置页：选完下拉 / 手离开设置页就自动收起 */
@@ -4884,6 +5104,19 @@ function init(){
       };
       fr.readAsDataURL(f);
     };
+  }
+  const bgPick = document.getElementById('readerBgPick');
+  if(bgPick){
+    bgPick.oninput = e => {
+      const c = e.target.value;
+      const r = parseInt(c.slice(1,3),16), g = parseInt(c.slice(3,5),16), b = parseInt(c.slice(5,7),16);
+      const lum = (r*0.299 + g*0.587 + b*0.114);
+      readerSettings.bg = c;
+      readerSettings.bgImg = '';
+      readerSettings.text = lum < 120 ? '#EFEFEA' : '#2A2A26';
+      applyReaderTheme();
+    };
+    bgPick.onchange = () => { saveReaderSettings(); toast('底色已换成 ' + readerSettings.bg.toUpperCase()); };
   }
   const bgClr = document.getElementById('readerBgClear');
   if(bgClr) bgClr.onclick = () => { readerSettings.bgImg = ''; applyReaderTheme(); saveReaderSettings(); toast('已改回纯色底'); };
