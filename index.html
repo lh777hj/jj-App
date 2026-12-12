@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v56-2026-12-13  ①小剧场去掉右下角的续写浮球，改成正文末尾一条细线，点一下才出输入条；②全站浮层（阅读设置、章节表、历史、记忆簿、导出、小剧场续写）都能点页面空白收起，那一下不会顺带翻页/选中文字；③续写输入条底色跟正文一致，退出再进一律是收起状态 -->
+<!-- build: v57-2026-12-13  小剧场一次补齐：①列表卡片加正文摘句（取第一段首句，不随续写变化）；②正文开头加「指 令」细线，点开是底部抽屉，按顺序记录新建与每次续写的指令；③新建字数改成最少—最多区间，续写沿用；④新增「文体」下拉，与同人文共用一套（论坛体/直播体/知乎体等），带 [[FORUM]]/[[CHAT]] 标记的正文走富文本渲染，不会露出标记 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v56-2026-12-13">
+<meta name="app-version" content="v57-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1426,7 +1426,9 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 .mini-card{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:17px 16px 15px;margin-bottom:12px}
 .mini-card:active{transform:scale(.995)}
 .mini-card-t{font-size:14.5px;font-weight:500;letter-spacing:.04em;line-height:1.55;color:var(--text)}
-.mini-card-m{font-size:10.5px;letter-spacing:.1em;color:var(--sub);margin-top:9px}
+.mini-card-ex{font-size:11.5px;color:var(--sub);line-height:1.8;margin-top:8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini-card-m{font-size:10.5px;letter-spacing:.1em;color:var(--sub);margin-top:10px;opacity:.85}
 .mini-empty{font-size:11.5px;color:var(--sub);letter-spacing:.12em;line-height:2;padding:64px 0;text-align:center}
 
 .mini-reader{position:fixed;inset:0;z-index:1080;display:flex;flex-direction:column;
@@ -1443,7 +1445,11 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 .mini-mc-t{font-size:10px;letter-spacing:.24em;color:var(--sub);opacity:.7;margin:24px 0 12px}
 .mini-mc-t.first{display:none}
 .mini-mc p{margin:0 0 1.05em;text-indent:2em;text-align:justify}
+.mini-rich{line-height:1.9}
+.mini-rich .sp{margin:14px 0 18px}
+.mini-rich .sp-forum,.mini-rich .sp-chat,.mini-rich .sp-social{margin:10px 0 16px}
 .mini-more{display:flex;align-items:center;gap:16px;margin:52px 0 34px;color:var(--sub);opacity:.6;cursor:pointer}
+.mini-more.top{margin:2px 0 30px;opacity:.5}
 .mini-more:before,.mini-more:after{content:'';flex:1;height:1px;background:currentColor;opacity:.6}
 .mini-more span{font-size:11px;letter-spacing:.3em;white-space:nowrap}
 .mini-more:active{opacity:.35}
@@ -1459,6 +1465,13 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
   border:1px solid var(--border);background:transparent;color:var(--text)}
 .mini-sheet-btns .pri{background:var(--accent);color:var(--onAccent);border-color:transparent}
 .mini-sheet-btns .pri[disabled]{opacity:.55}
+.mini-log-h{font-size:11px;letter-spacing:.26em;color:var(--sub);margin:0 0 12px}
+.mini-log-list{max-height:44vh;overflow-y:auto}
+.mini-log-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.75}
+.mini-log-item:last-child{border-bottom:none}
+.mini-log-k{flex:0 0 auto;font-size:10px;letter-spacing:.14em;color:var(--accent);padding-top:3px}
+.mini-log-v{flex:1;color:var(--text);word-break:break-word}
+.mini-log-empty{font-size:12px;color:var(--sub);padding:14px 0}
 </style>
 </head>
 <body>
@@ -2086,6 +2099,10 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
     <div class="mini-bar-t" id="miniBarTitle"></div>
   </div>
   <div class="mini-body" id="miniBody"></div>
+  <div class="mini-sheet" id="miniLogSheet">
+    <div class="mini-log-h">指 令 记 录</div>
+    <div class="mini-log-list" id="miniLogList"></div>
+  </div>
   <div class="mini-sheet" id="miniSheet">
     <textarea id="miniIns" rows="3" placeholder="写点方向，不填就让它自己往下接"></textarea>
     <div class="mini-sheet-btns">
@@ -3921,6 +3938,15 @@ let miniCurId = null;
 function miniEnsure(){ if(!Array.isArray(state.mini)) state.mini = []; return state.mini; }
 function miniId(){ return 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function miniWords(it){ return (it.chapters||[]).reduce((n,c)=> n + String(c.content||'').replace(/\s/g,'').length, 0); }
+/* 卡片上那句摘引：取第一段的第一句，不随续写变化，像一条题记 */
+function miniExcerpt(it){
+  const first = String(((it.chapters||[])[0]||{}).content || '').replace(/\s+/g,' ').trim();
+  if(!first) return '';
+  const m = first.match(/^[^。！？!?…]{6,42}[。！？!?…]?/);
+  let t = (m ? m[0] : first.slice(0, 42)).trim();
+  if(t.length >= 42 && first.length > t.length) t = t.slice(0, 42) + '……';
+  return t;
+}
 function miniText(v){
   if(typeof v === 'string') return v;
   if(Array.isArray(v)) return v.join('\n\n');
@@ -3940,7 +3966,9 @@ function miniMigrate(){
         title: String(a.title||'').replace('小剧场·','').trim() || '未命名',
         ins: a.ins || '', style: a.style || '', wc: a.wc || 1000,
         date: a.date || '', created: Date.now(),
-        chapters: chs.map(c => ({ title: c.title || '', content: miniText(c.content) }))
+        chapters: chs.map(c => ({ title: c.title || '', content: miniText(c.content) })),
+        form: a.form || '',
+        log: (a.ins ? [{ kind:'new', text: a.ins, at: Date.now() }] : [])
       });
     } else keep.push(a);
   });
@@ -3961,9 +3989,11 @@ function renderMini(){
   }
   box.innerHTML = list.map(it => {
     const n = (it.chapters||[]).length;
+    const ex = miniExcerpt(it);
     return '<div class="mini-card" data-id="' + it.id + '">'
       + '<div class="mini-card-t">' + esc(it.title || '未命名') + '</div>'
-      + '<div class="mini-card-m">' + n + ' 段 · ' + miniWords(it) + ' 字' + (it.date ? (' · ' + esc(it.date)) : '') + '</div>'
+      + (ex ? ('<div class="mini-card-ex">' + esc(ex) + '</div>') : '')
+      + '<div class="mini-card-m">' + (it.form && it.form !== '常规叙述' ? (esc(it.form) + ' · ') : '') + n + ' 段 · ' + miniWords(it) + ' 字' + (it.date ? (' · ' + esc(it.date)) : '') + '</div>'
       + '</div>';
   }).join('');
   box.querySelectorAll('.mini-card').forEach(c => {
@@ -4014,13 +4044,22 @@ function miniDelete(id){
 function miniParas(txt){
   return String(txt||'').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => '<p>' + esc(x) + '</p>').join('');
 }
+/* 论坛体、直播体这类会带 [[FORUM]]/[[CHAT]] 块，交给正文那套渲染，不然会露标记 */
+function miniBodyHtml(txt){
+  const t = String(txt||'');
+  if(/\[\/[A-Z]+\]\]|\[\[[A-Z]+\]\]/.test(t)) return '<div class="mini-rich">' + richText(t) + '</div>';
+  return miniParas(t);
+}
 function renderMiniBody(it, jumpLast){
   const body = document.getElementById('miniBody'); if(!body) return;
   body.innerHTML = (it.chapters||[]).map((c,i) =>
-    '<div class="mini-mc" data-i="' + i + '">'
-    + '<div class="mini-mc-t' + (i === 0 ? ' first' : '') + '">' + esc(c.title || ('第 ' + (i+1) + ' 段')) + '</div>'
-    + miniParas(c.content) + '</div>'
+    '<div class="mini-mc" data-i="' + i + '">' + miniBodyHtml(c.content) + '</div>'
   ).join('');
+  const logLine = document.createElement('div');
+  logLine.className = 'mini-more top'; logLine.id = 'miniLogLine';
+  logLine.innerHTML = '<span>指 令</span>';
+  logLine.onclick = () => openMiniLog();
+  body.insertBefore(logLine, body.firstChild);
   const more = document.createElement('div');
   more.className = 'mini-more'; more.id = 'miniMore';
   more.innerHTML = '<span>续 写</span>';
@@ -4039,6 +4078,29 @@ function openMiniSheet(){
   setTimeout(()=>{ const t = document.getElementById('miniIns'); if(t) t.focus(); }, 220);
 }
 function closeMiniSheet(){ document.getElementById('miniSheet').classList.remove('show'); }
+
+/* 指令记录：新建那句 + 每次续写填的方向，按先后排 */
+function miniLog(it){
+  if(Array.isArray(it.log) && it.log.length) return it.log;
+  const out = [];
+  if(it.ins) out.push({ kind:'new', text: it.ins });
+  return out;
+}
+function openMiniLog(){
+  const it = miniEnsure().find(x => x.id === miniCurId); if(!it) return;
+  const box = document.getElementById('miniLogList'); if(!box) return;
+  const rows = miniLog(it);
+  box.innerHTML = rows.length
+    ? rows.map(r => '<div class="mini-log-item">'
+        + '<div class="mini-log-k">' + (r.kind === 'new' ? '新 建' : '续 写') + '</div>'
+        + '<div class="mini-log-v">' + (r.text ? esc(r.text) : '未填方向，让它自己接') + '</div>'
+        + '</div>').join('')
+    : '<div class="mini-log-empty">这一篇没有留下指令</div>';
+  document.getElementById('miniSheet').classList.remove('show');
+  const sh = document.getElementById('miniLogSheet');
+  if(readerSettings.bg) sh.style.background = readerSettings.bg;
+  sh.classList.add('show');
+}
 function openMiniReader(id){
   const it = miniEnsure().find(x => x.id === id); if(!it) return;
   miniCurId = id;
@@ -4050,6 +4112,7 @@ function openMiniReader(id){
   renderMiniBody(it, false);
   document.getElementById('miniIns').value = '';
   document.getElementById('miniSheet').classList.remove('show');
+  document.getElementById('miniLogSheet').classList.remove('show');
   document.getElementById('miniBar').classList.remove('dim');
   ov.classList.add('show');
   document.getElementById('miniBody').scrollTop = 0;
@@ -4058,6 +4121,7 @@ function closeMiniReader(){
   const ov = document.getElementById('miniReader'); if(!ov) return;
   ov.classList.remove('show');
   document.getElementById('miniSheet').classList.remove('show');
+  document.getElementById('miniLogSheet').classList.remove('show');
   miniCurId = null;
   if(currentPage === 'mini') renderMini();
 }
@@ -4072,15 +4136,20 @@ async function miniExtend(){
   try{
     const so = (state.styles || []).find(s => s.title === it.style);
     const stylePrompt = (so && (so.content||'').trim()) || '';
-    const sys = getSysPrompt([]) + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '');
+    const sys = getSysPrompt([]) + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '')
+      + (it.form ? formRule(it.form) : '')
+      + (it.form && it.form !== '常规叙述' ? spPromptRule() : '');
     const last = String(((it.chapters||[])[(it.chapters||[]).length - 1] || {}).content || '').slice(-900);
     const n = (it.chapters||[]).length + 1;
+    const wMin = it.minWc || it.wc || 800, wMax = it.maxWc || it.wc || 1200;
     const user = '这是同一个短篇的第 ' + n + ' 段，请接着往下写。\n【前文结尾】\n' + last
       + '\n\n' + (ins ? ('【续写方向】' + ins) : '请顺着往下写，不要重复前文内容。')
-      + '\n字数约 ' + (it.wc || 1000) + ' 字，只输出正文。';
+      + '\n字数：' + wMin + '–' + wMax + ' 字，只输出正文。';
     const txt = await callAI([{role:'system', content:sys}, {role:'user', content:user}]);
     it.chapters = it.chapters || [];
-    it.chapters.push({ title:'第 ' + n + ' 段', content: txt });
+    it.chapters.push({ title:'', content: txt });
+    it.log = Array.isArray(it.log) ? it.log : [];
+    it.log.push({ kind:'ext', text: ins, at: Date.now() });
     save(); renderMiniBody(it, true);
     insEl.value = '';
     document.getElementById('miniSheet').classList.remove('show');
@@ -4098,22 +4167,38 @@ function featMiniDrama(){
   openModal('小剧场 · 新建', ''
     + '<p style="font-size:12px;color:var(--sub);margin:0 0 16px">生成后留在小剧场，不进书架。</p>'
     + '<div class="field"><label class="field-label">剧情提示词</label><textarea id="dIns" class="text-area" rows="3" placeholder="例如：末日废土下的重逢…"></textarea></div>'
-    + '<div class="field"><label class="field-label">每段字数</label><input type="number" id="dWc" class="text-input" value="1000"></div>'
-    + '<div class="field" style="margin-bottom:0"><label class="field-label">文风</label><select id="dSt" class="select">' + styleOpts + '</select></div>', [
+    + '<div class="field"><label class="field-label">每段字数</label>'
+    + '<div style="display:flex;align-items:center;gap:10px">'
+    + '<input type="number" id="dWcMin" class="text-input" value="800" style="flex:1" placeholder="最少">'
+    + '<span style="color:var(--sub);font-size:12px">—</span>'
+    + '<input type="number" id="dWcMax" class="text-input" value="1200" style="flex:1" placeholder="最多">'
+    + '</div></div>'
+    + '<div class="field"><label class="field-label">文风</label><select id="dSt" class="select">' + styleOpts + '</select></div>'
+    + '<div class="field" style="margin-bottom:0"><label class="field-label">文体</label><select id="dForm" class="select">'
+    + WRITE_FORMS.map(f => '<option value="' + f + '">' + f + '</option>').join('') + '</select></div>', [
     {label:'生成', type:'primary', onclick: async () => {
-      const ins = ($('#dIns').value || '').trim(), wc = ($('#dWc').value || '').trim(), st = ($('#dSt').value || '').trim();
-      if(!ins || !wc || !st) return toast('请填写完整');
+      const ins = ($('#dIns').value || '').trim();
+      const st = ($('#dSt').value || '').trim();
+      let wMin = parseInt($('#dWcMin').value, 10), wMax = parseInt($('#dWcMax').value, 10);
+      if(!ins || !st) return toast('请填写完整');
+      if(!wMin || wMin < 100) wMin = 800;
+      if(!wMax || wMax < 100) wMax = 1200;
+      if(wMin > wMax){ const t2 = wMin; wMin = wMax; wMax = t2; }
       const btn = document.querySelector('#modalFooter .btn-primary');
       btn.disabled = true; btn.textContent = '生成中…';
       try{
+        const fm = ($('#dForm').value || '').trim();
         const so = (state.styles || []).find(s => s.title === st);
         const stylePrompt = (so && (so.content||'').trim()) || '';
-        const sys = getSysPrompt([]) + '\n请以【' + st + '】文风创作短篇。' + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '');
-        const txt = await callAI([{role:'system', content:sys}, {role:'user', content:'指令：' + ins + '\n字数：约' + wc + '字'}]);
+        const sys = getSysPrompt([]) + '\n请以【' + st + '】文风创作短篇。'
+          + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '')
+          + formRule(fm) + (fm && fm !== '常规叙述' ? spPromptRule() : '');
+        const txt = await callAI([{role:'system', content:sys}, {role:'user', content:'指令：' + ins + '\n字数：' + wMin + '–' + wMax + ' 字'}]);
         const it = {
           id: miniId(), title: ins.slice(0, 8), ins: ins, style: st,
-          wc: parseInt(wc, 10) || 1000, date: new Date().toLocaleDateString(), created: Date.now(),
-          chapters: [{ title:'', content: txt }]
+          minWc: wMin, maxWc: wMax, form: fm, date: new Date().toLocaleDateString(), created: Date.now(),
+          chapters: [{ title:'', content: txt }],
+          log: [{ kind:'new', text: ins, at: Date.now() }]
         };
         miniEnsure().unshift(it); save();
         closeModal(); renderMini(); toast('已收进小剧场');
@@ -5713,8 +5798,8 @@ function closeModal(){$('#modalOverlay').classList.remove('show')}
    阅读设置、章节表、历史、记忆簿、小剧场续写框，都是底部的抽屉。
    以前必须去点它们自己的关闭按钮，现在点页面任意空白就收起来。 */
 (function bindTapAway(){
-  const PANELS = ['readerSettingsPanel','chapSheet','historyPanel','memoSheet','miniSheet','exportPanel'];
-  const KEEP = '#readerSettingBtn,#chapIndicator,#chapPrev,#chapNext,#readerHistoryBtn,#miniMore,#memoSheetBtn';
+  const PANELS = ['readerSettingsPanel','chapSheet','historyPanel','memoSheet','miniSheet','miniLogSheet','exportPanel'];
+  const KEEP = '#readerSettingBtn,#chapIndicator,#chapPrev,#chapNext,#readerHistoryBtn,#miniMore,#miniLogLine,#memoSheetBtn';
   let bound = false;
   document.addEventListener('click', function(e){
     const t = e.target;
