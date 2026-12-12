@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v51-2026-12-13  以 v49 为基线，翻页效果一处未改，只修「刚翻第一页会闪一下」：翻页层不再在第一帧之前就藏掉原文（等副本画过一帧再换），并在分页静置后空闲预热一次折角图层；另把 goPage/翻页启动改为下一帧执行，保证原文与副本有两帧完全重合的交接 -->
+<!-- build: v52-2026-12-13  在 v51 基础上只动翻页时序与折角纸上的那一层副本，折角几何一处未改：①折角正/反面副本补上横向位移，翻到第 N 页时折角纸上显示的就是第 N 页（原来永远是章首，往回翻会闪出开头）；②往回翻改成和往前翻同一套「纸从平到翻走」的播放，不再倒放（倒放第一帧就是上一页整页）；③预热改成逐帧真实绘制三帧，并在静置 260ms 后就做，不再等 700ms -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v51-2026-12-13">
+<meta name="app-version" content="v52-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -4471,7 +4471,7 @@ function goPage(i, animate){
   syncChapterByPage(idx);
   if(readerSettings.mode === 'page'){
     clearTimeout(goPage._warmT);
-    goPage._warmT = setTimeout(warmPeel, 700);
+    goPage._warmT = setTimeout(warmPeel, 260);
   }
 }
 
@@ -4516,11 +4516,13 @@ function buildPeel(iW){
   const front = document.createElement('div');
   front.className = 'flap-face flap-front';
   const fp1 = document.createElement('div'); fp1.className = 'flap-paper';
-  front.appendChild(fp1); front.appendChild(mk());
+  const fclone = mk(); fclone.style.left = (-iW) + 'px';
+  front.appendChild(fp1); front.appendChild(fclone);
   const back = document.createElement('div');
   back.className = 'flap-face flap-back';
   const fp2 = document.createElement('div'); fp2.className = 'flap-paper';
-  const bclone = mk(); bclone.style.opacity = '.14'; bclone.style.filter = 'grayscale(.6)';
+  const bclone = mk(); bclone.style.left = (-iW) + 'px';
+  bclone.style.opacity = '.14'; bclone.style.filter = 'grayscale(.6)';
   back.appendChild(fp2); back.appendChild(bclone);
   flapIn.appendChild(front); flapIn.appendChild(back);
   const ov = document.getElementById('readerOverlay');
@@ -4659,16 +4661,25 @@ function warmPeel(){
   if(key === peelWarmKey) return;
   const iW = pageIdx * pageStep();
   if(!buildPeel(iW)) return;
-  peelRender(0.34);
-  peelRender(0.78);
-  peelWrap.style.opacity = '0';
-  void peelWrap.offsetWidth;
   peelWarmKey = key;
-  requestAnimationFrame(()=>{
-    peelWrap.style.opacity = '';
-    if(peelBusy) return;   /* 用户已经开始翻页，交给翻页流程收尾 */
-    peelClose();
-  });
+  const peelWarmRef = peel;
+  /* 预热必须一帧一帧走：同一帧里连改三次样式，浏览器只合成最后一帧，
+     前面几帧的裁剪/文字栅格化根本不会发生，等于没预热。
+     用极低不透明度让它在「看得见但看不出」的状态下真实绘制几帧。 */
+  const steps = [0.02, 0.34, 0.78];
+  let k = 0;
+  peelWrap.style.opacity = '0.004';
+  const tick = ()=>{
+    if(peelBusy || peel !== peelWarmRef){ peelWrap.style.opacity = ''; return; }
+    peelRender(steps[k++]);
+    if(k < steps.length){ requestAnimationFrame(tick); return; }
+    requestAnimationFrame(()=>{
+      peelWrap.style.opacity = '';
+      if(peelBusy || peel !== peelWarmRef) return;
+      peelClose();
+    });
+  };
+  requestAnimationFrame(tick);
 }
 function peelAnimate(fromP, toP, dur, done){
   const t0 = performance.now();
@@ -4696,11 +4707,9 @@ function turnPage(dir){
   requestAnimationFrame(()=>{
     hideSourceRc();
     goPage(next, false);
-    if(dir > 0){
-      peelAnimate(0.001, 1, 460, fin);
-    }else{
-      peelAnimate(1, 0.001, 460, fin);
-    }
+    /* 两个方向都从「纸还平着」播到「这一页翻走」，
+       往回翻只是折痕从另一头起（左下角），不要倒放 */
+    peelAnimate(0.001, 1, 460, fin);
   });
 }
 window.turnPage = turnPage;
