@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v49-2026-12-13  翻页重写为真实 3D 翻书：右下角纸角先向上掀起、绕折痕整页翻转、纸不透明（纸背仅极淡透印）、底页只在翻板覆盖不到处露出，彻底消除两页文字重叠；保留分页步长修复（文字不被切） -->
+<!-- build: v50-2026-12-13  翻书定稿：折痕从右下角起、纸角绕折痕折回，纸背为不透明纸色（不复制正文，纸背上绝不透出下一页的字），折痕处有压痕线；克隆页改用 scrollLeft 定位修掉「翻页层显示错页/几列并排」；折角层不再克隆正文，首翻栅格化开销归零，配合延后隐藏原文与预热，首翻不再白闪 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v49-2026-12-13">
+<meta name="app-version" content="v50-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -525,14 +525,14 @@ html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border:1px so
 .peel-wrap.show{visibility:visible}
 .peel-base{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
 .peel-shade{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;background:radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.16),rgba(0,0,0,0) 60%);opacity:0}
-.peel-cshadow{position:absolute;z-index:1;pointer-events:none;background-repeat:no-repeat}
+.peel-cshadow{position:absolute;z-index:1;pointer-events:none;background-repeat:no-repeat}.peel-foldline{position:absolute;z-index:4;pointer-events:none;height:3px;transform-origin:50% 50%;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.26) 30%,rgba(0,0,0,.30) 50%,rgba(0,0,0,.26) 70%,rgba(0,0,0,0));filter:blur(1.2px);opacity:0}
 .peel-sheet{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2}
 .peel-flap{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;perspective:none}
 .peel-flap-in{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;transform-style:preserve-3d}
-.flap-face{position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap-face{position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(2px 3px 7px rgba(0,0,0,.28))}
 .flap-back{transform:rotateY(180deg)}
 .peel-base .reader-content,.peel-sheet .reader-content,.flap-face .reader-content{position:absolute;left:0;top:0;width:100%;height:100%;transition:none!important;will-change:auto!important;contain:none!important}
-.flap-paper{position:absolute;left:0;top:0;width:100%;height:100%}
+.flap-paper{position:absolute;left:0;top:0;width:100%;height:100%;box-shadow:inset 0 0 30px rgba(0,0,0,.035),inset 0 0 0 1px rgba(0,0,0,.045)}
 .sheet-paper{position:absolute;left:0;top:0;width:100%;height:100%}
 .reader-content.mode-page .chapter{break-inside:auto;}
 .reader-content.mode-page .chapter+.chapter{break-before:column;}
@@ -4469,6 +4469,11 @@ function goPage(i, animate){
   rc.style.transition = 'none';
   rc.style.transform = 'translateX(' + (-idx * pageStep()) + 'px)';
   syncChapterByPage(idx);
+  /* 静置后空闲时把翻页图层预热一次，第一次翻页不再闪/卡 */
+  if(readerSettings.mode === 'page'){
+    clearTimeout(goPage._warmT);
+    goPage._warmT = setTimeout(warmPeel, 420);
+  }
 }
 
 /* ---- 折页：角先掀起来，能看到纸背（镜像的字），再整页翻过去 ---- */
@@ -4481,7 +4486,7 @@ function buildPeel(iW){
   if(!peelWrap){
     peelWrap = document.createElement('div');
     peelWrap.className = 'peel-wrap';
-    peelWrap.innerHTML = '<div class="peel-base"></div><div class="peel-cshadow"></div><div class="peel-shade"></div><div class="peel-sheet"></div><div class="peel-flap"></div>';
+    peelWrap.innerHTML = '<div class="peel-base"></div><div class="peel-cshadow"></div><div class="peel-shade"></div><div class="peel-sheet"></div><div class="peel-flap"></div><div class="peel-foldline"></div>';
     wrap.appendChild(peelWrap);
   }
   const baseBox  = peelWrap.querySelector('.peel-base');
@@ -4494,30 +4499,40 @@ function buildPeel(iW){
     c.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     c.style.transition = 'none';
     c.style.transform = 'none';
+    /* 克隆层保留自己的横向滚动条（和 #readerContent 一样按列分页），
+       靠 scrollLeft 定位到目标页 —— 比 transform 稳，不会连同盒子一起移出屏幕 */
+    c.style.scrollSnapType = 'none';
+    c.style.overflowX = 'auto';
+    c.style.overflowY = 'hidden';
     c.querySelectorAll('textarea,input,button,a').forEach(el => el.setAttribute('tabindex','-1'));
     return c;
   };
   baseBox.innerHTML = ''; sheetBox.innerHTML = ''; flapBox.innerHTML = '';
+  /* 各层都用 transform 平移（和 #readerContent 自己翻页同一个机制），
+     不要用 left —— 列宽是按容器算的，left 容易和列步长对不上 */
   const bc = mk();
-  bc.style.left = (-(iW + peelDir * pageStep())) + 'px';
-  bc.style.transform = 'none';
   baseBox.appendChild(bc);
+  bc.scrollLeft = iW + peelDir * pageStep();
   const spaper = document.createElement('div');
   spaper.className = 'sheet-paper';
   sheetBox.appendChild(spaper);
-  sheetBox.appendChild(mk());
+  const sclone = mk();
+  sheetBox.appendChild(sclone);
+  sclone.scrollLeft = iW;
   const flapIn = document.createElement('div');
   flapIn.className = 'peel-flap-in';
   flapBox.appendChild(flapIn);
+  /* 折角那片纸只画纸本身（纸背），不克隆正文：
+     一来纸不可能透明到把下一页的字透出来，二来省掉两次整章栅格化，
+     首翻的闪屏也随之消失 */
   const front = document.createElement('div');
   front.className = 'flap-face flap-front';
   const fp1 = document.createElement('div'); fp1.className = 'flap-paper';
-  front.appendChild(fp1); front.appendChild(mk());
+  front.appendChild(fp1);
   const back = document.createElement('div');
   back.className = 'flap-face flap-back';
-  const fp2 = document.createElement('div'); fp2.className = 'flap-paper';
-  const bclone = mk(); bclone.style.opacity = '.14'; bclone.style.filter = 'grayscale(.6)';
-  back.appendChild(fp2); back.appendChild(bclone);
+  const fp2 = document.createElement('div'); fp2.className = 'flap-paper flap-paper-back';
+  back.appendChild(fp2);
   flapIn.appendChild(front); flapIn.appendChild(back);
   const ov = document.getElementById('readerOverlay');
   const bg = ov ? getComputedStyle(ov).backgroundColor : '#fff';
@@ -4527,10 +4542,16 @@ function buildPeel(iW){
   baseBox.style.background = paper;
   sheetBox.style.background = paper;
   spaper.style.background = paper;
-  fp1.style.background = paper; fp2.style.background = paper;
-  rc.style.visibility = 'hidden';
-  peel = { baseBox, sheetBox, flapBox, cshadow: peelWrap.querySelector('.peel-cshadow'), shade: peelWrap.querySelector('.peel-shade') };
+  /* 折角这一面：靠折痕那条边压出一道暗，往外渐亮，像被掀起的纸背 */
+  fp1.style.background = 'linear-gradient(135deg, rgba(0,0,0,.22) 0px, rgba(0,0,0,.075) 30px, rgba(0,0,0,.035) 220px), ' + paper;
+  fp2.style.background = 'linear-gradient(135deg, rgba(0,0,0,.26) 0px, rgba(0,0,0,.09) 30px, rgba(0,0,0,.05) 240px), ' + paper;
+  /* 关键：这里不立刻藏原文。等 peel 内容完成第一帧绘制后再藏，
+     否则首帧会出现「原文已藏、副本还没画出来」的白闪 */
+  peel = { baseBox, sheetBox, flapBox, cshadow: peelWrap.querySelector('.peel-cshadow'), shade: peelWrap.querySelector('.peel-shade'), foldline: peelWrap.querySelector('.peel-foldline') };
   peel.dir = peelDir; peel.off = iW;
+  peel.baseScroll = iW + peelDir * pageStep();
+  peel.sheetScroll = iW;
+  peel.baseEl = bc; peel.sheetEl = sclone;
   peelWrap.classList.add('show');
   return peel;
 }
@@ -4558,7 +4579,7 @@ function clipHalf(pts, a, b, cc){
 function peelRender(p){
   if(!peel) return;
   const rc = $('#readerContent'); if(!rc) return;
-  const W = rc.clientWidth, H = rc.clientHeight, off = peel.off || 0;
+  const W = rc.clientWidth, H = rc.clientHeight;
   const rect = [[0,0],[W,0],[W,H],[0,H]];
   let keepPaper, foldPaper, c;
   if(peelDir > 0){
@@ -4570,40 +4591,38 @@ function peelRender(p){
     keepPaper = clipHalf(rect, -1, 1, c);
     foldPaper = clipHalf(rect, 1, -1, -c);
   }
-  const shift = pts => pts.map(pt => [pt[0] + off, pt[1]]);
   const { baseBox, sheetBox, flapBox, cshadow, shade } = peel;
-  sheetBox.style.transform = 'translateX(' + (-off) + 'px)';
-  sheetBox.style.clipPath = polyStr(shift(keepPaper));
-  flapBox.style.clipPath = polyStr(shift(foldPaper));
-  let th;
-  if(p <= 0.85){ th = (65 * Math.PI / 180) * (p / 0.85); }
-  else { th = (65 * Math.PI / 180) + (115 * Math.PI / 180) * ((p - 0.85) / 0.15); }
-  const co = Math.cos(th), si = Math.sin(th), s2 = 1 / Math.sqrt(2);
-  let basePaper = foldPaper;
-  if(co > 0){
-    if(peelDir > 0){
-      const edge = c + (W + H - c) * co;
-      basePaper = clipHalf(foldPaper, -1, -1, -edge);
-    }else{
-      const edge = c + (H - c) * co;
-      basePaper = clipHalf(foldPaper, 1, -1, -edge);
-    }
-  }
-  baseBox.style.clipPath = polyStr(basePaper);
+  /* 列布局要等一帧才稳定，这里每次渲染都校准一次，避免克隆层停在第一页 */
+  if(peel.baseEl && peel.baseEl.scrollLeft !== peel.baseScroll) peel.baseEl.scrollLeft = peel.baseScroll;
+  if(peel.sheetEl && peel.sheetEl.scrollLeft !== peel.sheetScroll) peel.sheetEl.scrollLeft = peel.sheetScroll;
+  sheetBox.style.transform = 'none';
+  sheetBox.style.clipPath = polyStr(keepPaper);
+  /* 折角那一片纸的形状裁在「会跟着转动的那张脸」上 */
+  flapBox.style.clipPath = 'none';
+  flapBox.querySelectorAll('.flap-face').forEach(f => { f.style.clipPath = polyStr(foldPaper); });
+  /* 下一页铺满整屏：折走的区域露出来的就是它，折角纸背再压在它上面 */
+  const basePaper = rect;
+  baseBox.style.clipPath = 'none';
   if(cshadow){
     cshadow.style.width = (2 * W) + 'px';
     cshadow.style.height = (2 * H) + 'px';
-    cshadow.style.clipPath = polyStr(basePaper);
+    cshadow.style.clipPath = polyStr(foldPaper);
     if(peelDir > 0){
-      cshadow.style.background = 'linear-gradient(135deg, rgba(0,0,0,.2) 0px, rgba(0,0,0,0) 34px)';
+      cshadow.style.background = 'linear-gradient(135deg, rgba(0,0,0,.22) 0px, rgba(0,0,0,.06) 14px, rgba(0,0,0,0) 40px)';
       if(c <= H){ cshadow.style.left = '0px'; cshadow.style.top = c + 'px'; }
       else { cshadow.style.left = (c - H) + 'px'; cshadow.style.top = H + 'px'; }
     }else{
-      cshadow.style.background = 'linear-gradient(225deg, rgba(0,0,0,.2) 0px, rgba(0,0,0,0) 34px)';
+      cshadow.style.background = 'linear-gradient(225deg, rgba(0,0,0,.22) 0px, rgba(0,0,0,.06) 14px, rgba(0,0,0,0) 40px)';
       if(c <= H){ cshadow.style.left = (-2 * W) + 'px'; cshadow.style.top = c + 'px'; }
       else { cshadow.style.left = (c - H - 2 * W) + 'px'; cshadow.style.top = H + 'px'; }
     }
   }
+  /* 角度：前 90% 慢慢抬到 62°，最后 10% 加速收走 */
+  let th;
+  /* 折角：纸角绕过折痕折回来压在旧页上（155°≈镜像 + 一点翘起），
+     折角大小由折痕位置 c 推进，而不是靠角度慢慢转 */
+  th = (152 + 6 * Math.sin(p * Math.PI)) * Math.PI / 180;
+  const co = Math.cos(th), si = Math.sin(th), s2 = 1 / Math.sqrt(2);
   let ux, uy, p0x, p0y;
   if(peelDir > 0){ ux = -s2; uy = s2; p0x = W; p0y = c - W; }
   else{ ux = s2; uy = s2; p0x = 0; p0y = c; }
@@ -4616,7 +4635,23 @@ function peelRender(p){
   const fin = flapBox.querySelector('.peel-flap-in');
   const nums = [R00,R01,R02,0,R10,R11,R12,0,R20,R21,R22,0,t03,t13,t23,1];
   fin.style.transform = 'matrix3d(' + nums.map(n => Number(n).toFixed(4)).join(',') + ')';
-  if(shade) shade.style.opacity = String(Math.min(.32, p * 0.7));
+  /* 末段把纸片收掉，避免翻完时又盖回新页 */
+  flapBox.style.opacity = p <= 0.9 ? '1' : String(Math.max(0, 1 - (p - 0.9) / 0.08));
+  /* 纸翻过 88° 之后，朝脸上已经看不到本页正文了，只留纸背 */
+
+  if(shade) shade.style.opacity = String(Math.min(.28, p * 0.6));
+  const fl = peel.foldline;
+  if(fl){
+    /* 折痕线 x+y=c 两端点，落在页面框内 */
+    const x1 = Math.min(W, Math.max(0, c)), y1 = c - x1;
+    const y2 = Math.min(H, Math.max(0, c)), x2 = c - y2;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    fl.style.width = len + 'px';
+    fl.style.left = ((x1 + x2) / 2 - len / 2) + 'px';
+    fl.style.top = ((y1 + y2) / 2 - 1.5) + 'px';
+    fl.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)';
+    fl.style.opacity = String(Math.min(1, p * 3));
+  }
 }
 
 function peelOpen(iW){
@@ -4624,6 +4659,37 @@ function peelOpen(iW){
   if(!p) return false;
   peelRender(0.001);
   return true;
+}
+/* 原文延后一帧再藏：这一帧里原文与副本内容完全重合，不会出现白闪 */
+function hideSourceRc(){
+  const rc = $('#readerContent');
+  if(rc) rc.style.visibility = 'hidden';
+}
+/* 预热：进阅读页后空闲时先跑一遍翻页图层，把字体和合成层预先建好，
+   这样第一次真正翻页不会再卡一下 */
+let _peelWarmKey = '';
+function _peelCacheKey(){
+  const rc = $('#readerContent');
+  return [curChapterIdx, readerSettings.fontSize, readerSettings.font, state.theme,
+          readerSettings.mode, rc ? rc.clientWidth : 0, rc ? rc.clientHeight : 0].join('|');
+}
+function warmPeel(){
+  if(peelBusy || peel || readerSettings.mode !== 'page') return;
+  const rc = $('#readerContent'); if(!rc) return;
+  const key = _peelCacheKey();
+  if(key === _peelWarmKey) return;
+  _peelWarmKey = key;
+  peelDir = 1;
+  if(!buildPeel(pageIdx * pageStep())) return;
+  peelRender(0.38);
+  peelRender(0.82);
+  peelWrap.style.opacity = '0';
+  void peelWrap.offsetWidth;
+  requestAnimationFrame(()=>{
+    if(peelBusy) return;              // 用户已经在翻页了，别拆他的台
+    if(peelWrap){ peelWrap.style.opacity = ''; peelWrap.classList.remove('show'); }
+    peel = null;
+  });
 }
 function peelClose(){
   if(peelWrap) peelWrap.classList.remove('show');
@@ -4653,13 +4719,19 @@ function turnPage(dir){
   peelBusy = true; peelDir = dir;
   const iW = pageIdx * pageStep();
   if(!peelOpen(iW)){ goPage(next, false); peelBusy = false; return; }
-  goPage(next, false);
   const fin = ()=>{ peelClose(); peelBusy = false; };
-  if(dir > 0){
-    peelAnimate(0.001, 1, 460, fin);
-  }else{
-    peelAnimate(1, 0.001, 460, fin);
-  }
+  /* 先把副本画出来一帧（此时原文仍在、内容重合），下一帧再收原文并切页，
+     避免首帧出现「原文已藏、副本未画」的白闪 */
+  requestAnimationFrame(()=>{
+    if(!peel){ peelBusy = false; return; }
+    hideSourceRc();
+    goPage(next, false);
+    if(dir > 0){
+      peelAnimate(0.001, 1, 460, fin);
+    }else{
+      peelAnimate(1, 0.001, 460, fin);
+    }
+  });
 }
 window.turnPage = turnPage;
 
@@ -4705,7 +4777,12 @@ function bindPageSwipe(){
       pDrag.moved = true; pDrag.dir = dir; pDrag.from = pageIdx;
       peelDir = dir;
       if(!peelOpen(pageIdx * pageStep())){ pDrag = null; return; }
-      goPage(next, false);
+      /* 同样先让副本画一帧再收原文并切页，避免拖起手时闪一下 */
+      requestAnimationFrame(()=>{
+        if(!peel) return;
+        hideSourceRc();
+        goPage(next, false);
+      });
     }
     if(e.cancelable) e.preventDefault();
     pDrag.dx = dx;
