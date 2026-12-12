@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v45-2026-12-13">
+<meta name="app-version" content="v46-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -498,27 +498,37 @@ html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border:1px so
 .reader-content.mode-page.turn-prev{animation:flipPrev .46s cubic-bezier(.22,.68,.24,1)}
 @keyframes flipNext{
   0%{transform:rotateY(0deg)}
-  38%{transform:rotateY(-5.2deg)}
+  38%{transform:rotateY(-3.2deg)}
   100%{transform:rotateY(0deg)}
 }
 @keyframes flipPrev{
   0%{transform:rotateY(0deg)}
-  38%{transform:rotateY(5.2deg)}
+  38%{transform:rotateY(3.2deg)}
   100%{transform:rotateY(0deg)}
 }
-.flip-shade{position:absolute;top:0;bottom:0;left:0;width:100%;pointer-events:none;z-index:4;opacity:0;
-  background:linear-gradient(90deg,rgba(0,0,0,.13) 0%,rgba(0,0,0,.04) 22%,rgba(0,0,0,0) 46%)}
-.flip-shade.fwd{animation:shadeFwd .46s ease-out}
-.flip-shade.bwd{animation:shadeBwd .46s ease-out}
-@keyframes shadeFwd{
-  0%{opacity:0;transform:translateX(-70%)}
-  40%{opacity:.95;transform:translateX(0)}
-  100%{opacity:0;transform:translateX(60%)}
+.curl{position:absolute;bottom:0;right:0;width:52vw;height:52vw;max-width:280px;max-height:280px;
+  pointer-events:none;z-index:40;opacity:0;transform-origin:100% 100%;
+  clip-path:polygon(100% 0,100% 100%,0 100%);
+  background:linear-gradient(135deg,rgba(0,0,0,0) 49.2%,rgba(0,0,0,.15) 50%,rgba(0,0,0,.04) 50.8%,#FDFBF6 51.6%,#F2ECDC 85%,#E3DBC7 100%);
+  filter:drop-shadow(-6px -9px 13px rgba(0,0,0,.30))}
+.curl.prev{right:auto;left:0;transform-origin:0 100%;clip-path:polygon(0 0,100% 100%,0 100%);
+  background:linear-gradient(225deg,rgba(0,0,0,0) 49.2%,rgba(0,0,0,.15) 50%,rgba(0,0,0,.04) 50.8%,#FDFBF6 51.6%,#F2ECDC 85%,#E3DBC7 100%);
+  filter:drop-shadow(6px -9px 13px rgba(0,0,0,.30))}
+.curl.next{animation:curlNext .52s cubic-bezier(.3,.7,.3,1) forwards}
+.curl.prev{animation:curlPrev .52s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes curlNext{
+  0%{opacity:0;transform:scale(.2) rotate(0deg)}
+  18%{opacity:1;transform:scale(.55) rotate(-2.5deg)}
+  55%{opacity:1;transform:scale(.9) rotate(-5.5deg)}
+  82%{opacity:.92;transform:scale(1.08) rotate(-8deg)}
+  100%{opacity:0;transform:scale(1.2) rotate(-10deg)}
 }
-@keyframes shadeBwd{
-  0%{opacity:0;transform:translateX(70%) scaleX(-1)}
-  40%{opacity:.95;transform:translateX(0) scaleX(-1)}
-  100%{opacity:0;transform:translateX(-60%) scaleX(-1)}
+@keyframes curlPrev{
+  0%{opacity:0;transform:scale(.25) rotate(0deg)}
+  18%{opacity:1;transform:scale(.55) rotate(2.5deg)}
+  55%{opacity:1;transform:scale(.9) rotate(5.5deg)}
+  82%{opacity:.92;transform:scale(1.08) rotate(8deg)}
+  100%{opacity:0;transform:scale(1.2) rotate(10deg)}
 }
 
 /* 左右翻页：按屏分栏，翻一屏停一屏 */
@@ -1259,12 +1269,16 @@ html[data-layout="classic"] #page-search>.adv[open] .tag-group-title{font-size:1
 .uialert-overlay{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
   background:rgba(20,20,20,.34);opacity:0;pointer-events:none;transition:opacity .22s;padding:0 34px}
 .uialert-overlay.show{opacity:1;pointer-events:auto}
-.uialert-card{width:100%;max-width:320px;background:var(--bg);border-radius:14px;padding:22px 20px 16px;
+.uialert-card{width:100%;max-width:320px;background:var(--bg);border-radius:14px;padding:22px 20px 20px;
   box-shadow:0 18px 44px rgba(0,0,0,.16);transform:translateY(8px) scale(.98);transition:transform .22s}
 .uialert-overlay.show .uialert-card{transform:none}
 .uialert-title{font-size:14.5px;font-weight:600;letter-spacing:.06em;color:var(--text);margin-bottom:10px}
 .uialert-msg{font-size:13px;line-height:1.75;color:var(--sub);word-break:break-word;max-height:38vh;overflow-y:auto;
   padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:2px;white-space:pre-wrap}
+.uialert-actions{display:flex;gap:10px;margin-top:12px}
+.uialert-actions .uialert-btn{flex:1;margin-top:0;padding:12px 0;border-radius:10px;background:var(--text);color:var(--card);font-size:14px;letter-spacing:.12em}
+.uialert-actions .uialert-btn.uialert-ghost{background:transparent;color:var(--sub);border:1px solid var(--border)}
+.uialert-actions .uialert-btn.uialert-danger{background:#8A3A2E;color:#FFF6F2}
 .uialert-btn{display:block;width:100%;padding:12px 0 6px;font-size:13.5px;letter-spacing:.24em;text-indent:.24em;
   color:var(--text);background:transparent}
 .uialert-btn:active{opacity:.5}
@@ -3011,10 +3025,11 @@ window.editLibItem = function(key, id = null) {
 }
 
 window.delLibItem = function(key, id) {
-  if(confirm('确定删除此设定吗？')) {
+  uiConfirm('删除后无法恢复，这条设定会从库里移除。', {title:'确定删除？', okText:'删除', danger:true}).then(ok => {
+    if(!ok) return;
     state[key] = state[key].filter(x=>x.id!==id);
-    save(); renderLibs();
-  }
+    save(); renderLibs(); toast('已删除');
+  });
 }
 
 // 导入文件逻辑
@@ -4064,7 +4079,7 @@ document.addEventListener('DOMContentLoaded', function(){
         const data = obj && obj.data ? obj.data : obj;
         if(!data || !Array.isArray(data.shelf)) throw new Error('不是本 App 的备份文件');
         const n = data.shelf.length;
-        if(!confirm('备份里共 ' + n + ' 篇作品。\n\n恢复会覆盖当前的书架与全部设定（当前 ' + state.shelf.length + ' 篇），确定吗？')){ inp.value = ''; return; }
+        const doRestore = () => {
         const keepKey = state.apiKey || '';
         Object.keys(state).forEach(k => { delete state[k]; });
         Object.assign(state, data);
@@ -4084,6 +4099,10 @@ document.addEventListener('DOMContentLoaded', function(){
         if(st) st.textContent = '已恢复 ' + n + ' 篇作品';
         toast('恢复完成');
         setTimeout(()=>location.reload(), 700);
+        };
+        uiConfirm('恢复会覆盖当前的书架与全部设定（当前 ' + state.shelf.length + ' 篇）。',
+          {title:'备份里有 ' + n + ' 篇作品', okText:'覆盖恢复', danger:true})
+          .then(ok => { if(ok) doRestore(); });
       }catch(err){
         toast('恢复失败：' + (err.message || '文件格式不对'));
       }
@@ -4164,10 +4183,11 @@ function renderShelf(){
 
 window.delArticle = (e, id) => {
   e.stopPropagation();
-  if(confirm('确定删除这篇文章吗？')) {
+  uiConfirm('这篇的全部章节会一起删掉，无法恢复。', {title:'确定删除这篇？', okText:'删除', danger:true}).then(ok => {
+    if(!ok) return;
     state.shelf = state.shelf.filter(x=>x.id!==id);
-    save(); renderShelf();
-  }
+    save(); renderShelf(); toast('已删除');
+  });
 }
 
 // 编辑书本
@@ -4426,15 +4446,19 @@ function pageIndexNow(){
 function flipFx(dir){
   const rc = $('#readerContent'); if(!rc) return;
   const wrap = rc.parentElement; if(!wrap) return;
+  // 同一次翻页里 onscroll 会连报几次，这里做个最小间隔，避免叠出好几个折角
+  const _now = Date.now();
+  if(rc._curlAt && _now - rc._curlAt < 240) return;
+  rc._curlAt = _now;
+  wrap.querySelectorAll('.curl').forEach(e => e.remove());
   rc.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
   rc.classList.remove('turn-next','turn-prev');
   void rc.offsetWidth;
   rc.classList.add(dir > 0 ? 'turn-next' : 'turn-prev');
-  let sh = wrap.querySelector('.flip-shade');
-  if(!sh){ sh = document.createElement('div'); sh.className = 'flip-shade'; wrap.appendChild(sh); }
-  sh.classList.remove('fwd','bwd');
-  void sh.offsetWidth;
-  sh.classList.add(dir > 0 ? 'fwd' : 'bwd');
+  const curl = document.createElement('div');
+  curl.className = 'curl ' + (dir > 0 ? 'next' : 'prev');
+  wrap.appendChild(curl);
+  setTimeout(()=>curl.remove(), 600);
   clearTimeout(rc._fxTimer);
   rc._fxTimer = setTimeout(()=>{ rc.classList.remove('turn-next','turn-prev'); }, 480);
 }
@@ -4554,7 +4578,7 @@ async function checkUpdate(manual){
       return;
     }
     setStatus('当前 ' + APP_VERSION + ' ｜ 线上 ' + nv);
-    if(!confirm('发现新版本 ' + nv + '\n当前版本 ' + APP_VERSION + '\n\n立即更新？更新后页面直接变新版，书架和设置都会保留。')) return;
+    if(!(await uiConfirm('当前版本 ' + APP_VERSION + '\n线上版本 ' + nv + '\n\n更新后页面直接变新版，书架和设置都会保留。', {title:'发现新版本', okText:'立即更新'}))) return;
     try{
       localStorage.setItem('jj_update_html', html);
       localStorage.setItem('jj_update_ver', nv);
@@ -4670,7 +4694,7 @@ window.retryInstruction = (idx) => {
   const rec = list[idx]; if(!rec) return;
   const panel = document.getElementById('historyPanel'); if(panel) panel.classList.remove('show');
   const dir = rec.dir === '（自然续写）' ? '' : rec.dir;
-  if(confirm('用这条指令重新生成一章？\n\n「' + rec.dir + '」')) handleContinue(dir);
+  uiConfirm('「' + rec.dir + '」', {title:'用这条指令重新生成一章？', okText:'重新生成'}).then(ok => { if(ok) handleContinue(dir); });
 };
 
 window.closeReader = () => {
@@ -4877,7 +4901,7 @@ async function regenerateChapter(){
   a.history = a.history.slice(-5);
   save();
 
-  if(!confirm(msg)) return;
+  if(!(await uiConfirm(msg, {title:'继续生成', okText:'开始生成'}))) return;
 
   const btns = Array.from(document.querySelectorAll('.cont-btns .btn'));
   btns.forEach(b => { b.disabled = true; });
@@ -5050,9 +5074,11 @@ window.saveCurrentPreset = () => {
 window.deletePreset = () => {
   const name = $('#presetSelector').value;
   if (!name) return toast('请先选择一个预设');
-  if (!confirm(`确定删除预设「${name}」吗？`)) return;
-  state.apiPresets = state.apiPresets.filter(x => x.name !== name);
-  save(); renderPresetSelector(); toast('已删除');
+  uiConfirm(`删除后这套地址与模型配置会一起消失。`, {title:`确定删除「${name}」？`, okText:'删除', danger:true}).then(ok => {
+    if(!ok) return;
+    state.apiPresets = state.apiPresets.filter(x => x.name !== name);
+    save(); renderPresetSelector(); toast('已删除');
+  });
 };
 
 /* ================= 系统弹窗与初始化 ================= */
@@ -5074,6 +5100,46 @@ function uiAlert(msg, title){
 function uiAlertClose(){
   const ov = document.getElementById('uiAlertOverlay');
   if(ov) ov.classList.remove('show');
+}
+
+/* 站内确认弹窗：和提示弹窗同一套样式，返回 Promise<boolean> */
+function uiConfirm(msg, opts){
+  opts = opts || {};
+  return new Promise(resolve => {
+    let ov = document.getElementById('uiConfirmOverlay');
+    if(!ov){
+      ov = document.createElement('div');
+      ov.id = 'uiConfirmOverlay'; ov.className = 'uialert-overlay';
+      ov.innerHTML = '<div class="uialert-card">'
+        + '<div class="uialert-title"></div>'
+        + '<div class="uialert-msg"></div>'
+        + '<div class="uialert-actions">'
+        + '<button class="uialert-btn uialert-ghost" data-v="0">取消</button>'
+        + '<button class="uialert-btn" data-v="1">确定</button>'
+        + '</div></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener('click', e => {
+        if(e.target === ov){ uiConfirmClose(false); return; }
+        const b = e.target.closest('[data-v]');
+        if(b) uiConfirmClose(b.dataset.v === '1');
+      });
+    }
+    ov.querySelector('.uialert-title').textContent = opts.title || '请确认';
+    ov.querySelector('.uialert-msg').textContent = String(msg||'');
+    const okBtn = ov.querySelector('[data-v="1"]');
+    const noBtn = ov.querySelector('[data-v="0"]');
+    okBtn.textContent = opts.okText || '确定';
+    noBtn.textContent = opts.cancelText || '取消';
+    okBtn.classList.toggle('uialert-danger', !!opts.danger);
+    ov._resolve = resolve;
+    requestAnimationFrame(()=>ov.classList.add('show'));
+  });
+}
+function uiConfirmClose(v){
+  const ov = document.getElementById('uiConfirmOverlay');
+  if(!ov) return;
+  ov.classList.remove('show');
+  if(ov._resolve){ const r = ov._resolve; ov._resolve = null; setTimeout(()=>r(!!v), 60); }
 }
 function openModal(title,body,actions){
   $('#modalTitle').textContent=title;
@@ -5318,9 +5384,10 @@ function init(){
   renderThemeChips();
   
   $('#clearAllDataBtn').onclick = () => {
-    if (confirm('⚠️ 警告！\n\n将清空所有文章、设定和配置，且无法恢复。确定吗？')) {
+    uiConfirm('将清空所有文章、设定和配置，且无法恢复。\n建议先到「数据备份」导出一份。', {title:'清空所有本地数据？', okText:'仍要清空', danger:true}).then(ok => {
+      if(!ok) return;
       localStorage.removeItem('jj_v3'); localStorage.removeItem(SECRET_PERSIST_KEY); sessionStorage.removeItem(SECRET_STORAGE_KEY); location.reload();
-    }
+    });
   };
   
   $('#openGenerateBtn').onclick = openGenerateModal;
