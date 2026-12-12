@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v53-2026-12-13  修阅读模式互相污染：分页模式会把列宽写进 #readerContent 的行内样式，切回「上下滑动」「单章」时没清掉，文字还是多列排布，于是纵向阅读变成了横向拖动。现在切模式即清掉列宽/列距/位移，并由 applySingleChapter 兜底；翻页（左右）相关代码与折角几何未动 -->
+<!-- build: v55-2026-12-13  补上小剧场页的出口：左上角加「‹ 首页」，一点回主屏（生成同人文那页）。上一版小剧场独立成页后，页内只有新建没有返回，只能靠底部导航离开 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v53-2026-12-13">
+<meta name="app-version" content="v55-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1411,6 +1411,55 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
 .api-foot{display:flex;gap:8px;margin-top:11px}
 .api-foot button{flex:1;padding:9px;font-size:11.5px;letter-spacing:.1em;border:1px solid var(--border);
   border-radius:9px;color:var(--text);background:transparent}
+
+/* ================= 小剧场（与书架分开的一套界面） ================= */
+#page-mini{padding:0 20px 40px}
+.mini-head{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px}
+.mini-back{background:transparent;border:none;padding:8px 2px;font-family:inherit;font-size:12px;
+  letter-spacing:.12em;color:var(--sub);display:flex;align-items:center;gap:2px}
+.mini-back:active{opacity:.6}
+.mini-head h2{font-size:15px;font-weight:600;letter-spacing:.34em;margin:0;color:var(--text)}
+.mini-new{font-size:12px;letter-spacing:.12em;color:var(--accent);border:1px solid var(--accent);
+  border-radius:20px;padding:7px 15px;background:transparent;font-family:inherit}
+.mini-new:active{opacity:.7}
+.mini-hint{font-size:10.5px;letter-spacing:.16em;color:var(--sub);opacity:.75;margin:0 0 22px}
+.mini-card{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:17px 16px 15px;margin-bottom:12px}
+.mini-card:active{transform:scale(.995)}
+.mini-card-t{font-size:14.5px;font-weight:500;letter-spacing:.04em;line-height:1.55;color:var(--text)}
+.mini-card-m{font-size:10.5px;letter-spacing:.1em;color:var(--sub);margin-top:9px}
+.mini-empty{font-size:11.5px;color:var(--sub);letter-spacing:.12em;line-height:2;padding:64px 0;text-align:center}
+
+.mini-reader{position:fixed;inset:0;z-index:1080;display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .32s cubic-bezier(.22,.68,.24,1);pointer-events:none}
+.mini-reader.show{transform:translateY(0);pointer-events:auto}
+.mini-bar{height:54px;display:flex;align-items:center;flex:0 0 auto;padding:0 6px;transition:opacity .3s ease}
+.mini-bar.dim .mini-bar-t{opacity:0}
+.mini-bar-btn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:inherit}
+.mini-bar-t{flex:1;text-align:center;font-size:12px;letter-spacing:.16em;color:var(--sub);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 42px 0 0;transition:opacity .28s ease}
+.mini-body{flex:1;overflow-y:auto;padding:4px 24px 130px;line-height:1.95;font-size:var(--r-fs,16px);
+  -webkit-overflow-scrolling:touch}
+.mini-mc{max-width:660px;margin:0 auto}
+.mini-mc-t{font-size:10px;letter-spacing:.24em;color:var(--sub);opacity:.7;margin:24px 0 12px}
+.mini-mc-t.first{display:none}
+.mini-mc p{margin:0 0 1.05em;text-indent:2em;text-align:justify}
+.mini-fab{position:absolute;right:20px;bottom:calc(26px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:none;
+  background:var(--accent);color:var(--onAccent);font-family:inherit;font-size:11.5px;letter-spacing:.08em;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(0,0,0,.14)}
+.mini-fab:active{transform:scale(.94)}
+.mini-fab[disabled]{opacity:.5}
+.mini-sheet{position:absolute;left:0;right:0;bottom:0;transform:translateY(100%);transition:transform .26s cubic-bezier(.22,.68,.24,1);
+  padding:18px 18px calc(24px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--card);border-top:1px solid var(--border);
+  box-shadow:0 -10px 30px rgba(0,0,0,.06)}
+.mini-sheet.show{transform:translateY(0)}
+.mini-sheet textarea{width:100%;min-height:76px;border:none;outline:none;resize:none;font-size:14px;
+  line-height:1.75;background:transparent;color:var(--text);font-family:inherit}
+.mini-sheet textarea::placeholder{color:var(--sub);opacity:.7}
+.mini-sheet-btns{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:6px}
+.mini-sheet-btns button{padding:9px 18px;border-radius:20px;font-size:12.5px;letter-spacing:.1em;font-family:inherit;
+  border:1px solid var(--border);background:transparent;color:var(--text)}
+.mini-sheet-btns .pri{background:var(--accent);color:var(--onAccent);border-color:transparent}
+.mini-sheet-btns .pri[disabled]{opacity:.55}
 </style>
 </head>
 <body>
@@ -1613,6 +1662,17 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
     <section class="page" id="page-shelf">
       <div class="shelf-header"><span id="shelfCount"></span><span>点击阅读</span></div>
       <div id="shelfList"></div>
+    </section>
+
+
+    <!-- 小剧场页（与书架彼此独立） -->
+    <section class="page" id="page-mini">
+      <div class="mini-head">
+        <button class="mini-back" id="miniHomeBtn">‹ 首页</button>
+        <button class="mini-new" id="miniNewBtn">＋ 新建</button>
+      </div>
+      <div class="mini-hint" id="miniHint">一句指令，一段短篇 · 不占书架</div>
+      <div id="miniList"></div>
     </section>
 
     <!-- 设置页 -->
@@ -2018,7 +2078,27 @@ html[data-theme="night"] .api-item.on{border-color:rgba(255,255,255,.3);backgrou
     <button id="apiPanelClose">收起</button>
   </div>
 </div>
+<!-- ====== 小剧场简版阅读器 ====== -->
+<div class="mini-reader" id="miniReader">
+  <div class="mini-bar" id="miniBar">
+    <button class="mini-bar-btn" id="miniBackBtn" aria-label="返回">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div class="mini-bar-t" id="miniBarTitle"></div>
+  </div>
+  <div class="mini-body" id="miniBody"></div>
+  <button class="mini-fab" id="miniFab">续写</button>
+  <div class="mini-sheet" id="miniSheet">
+    <textarea id="miniIns" rows="3" placeholder="写点方向，不填就让它自己往下接"></textarea>
+    <div class="mini-sheet-btns">
+      <button id="miniCancel">取消</button>
+      <button class="pri" id="miniGo">续写</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
+
 
 <!-- 隐藏的文件输入 -->
 <input type="file" id="fileInput" accept=".txt,.md,.json,.docx" style="display:none">
@@ -2113,7 +2193,8 @@ const DEFAULT_STYLES = [
   {id:'s4', title:'LOFTER文学', content:'偏同人向，重氛围与意象，语言有个人风格与轻微文艺感；善用感官细节与隐喻，情绪克制但后劲足，可适度使用碎片化叙事与留白。'}
 ];
 const state = {
-  theme:'shuge', profile:{name:'', avatar:''}, ao3Draft:null, genLog:[], seeds:[], selectedTags:{}, customTags:{}, hiddenTags:{}, shelf:[], 
+  theme:'shuge', profile:{name:'', avatar:''}, ao3Draft:null, genLog:[], seeds:[], selectedTags:{}, customTags:{}, hiddenTags:{}, shelf:[],
+  mini:[], miniMigrated:false, 
   apiUrl:'', apiKey:'', apiModel:'gpt-3.5-turbo',
   apiPresets: [],
   updateUrl: '',
@@ -2280,9 +2361,9 @@ function renderThemeChips(){
 }
 let currentPage = 'search';
 function pageTitleFor(p, ly){
-  if(ly === 'mag') return ({search:'SEARCH',shelf:'SHELF',settings:'SETTINGS'}[p] || p);
-  if(ly === 'ao3') return ({search:'Search the Archive',shelf:'Bookmarks',settings:'Preferences'}[p] || p);
-  return ({search:'搜索',shelf:'书架',settings:'设置'}[p] || p);
+  if(ly === 'mag') return ({search:'SEARCH',shelf:'SHELF',settings:'SETTINGS',mini:'MINI'}[p] || p);
+  if(ly === 'ao3') return ({search:'Search the Archive',shelf:'Bookmarks',settings:'Preferences',mini:'Little Theater'}[p] || p);
+  return ({search:'搜索',shelf:'书架',settings:'设置',mini:'小剧场'}[p] || p);
 }
 function switchPage(p){
   currentPage = p;
@@ -3836,32 +3917,201 @@ function featPickPhone(){
   ]);
 }
 
-/* ---------- ② 小剧场 ---------- */
+/* ---------- ② 小剧场（与书架彻底分开的一套） ---------- */
+let miniCurId = null;
+
+function miniEnsure(){ if(!Array.isArray(state.mini)) state.mini = []; return state.mini; }
+function miniId(){ return 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function miniWords(it){ return (it.chapters||[]).reduce((n,c)=> n + String(c.content||'').replace(/\s/g,'').length, 0); }
+function miniText(v){
+  if(typeof v === 'string') return v;
+  if(Array.isArray(v)) return v.join('\n\n');
+  return String(v || '');
+}
+
+/* 以前的小剧场是把成品直接塞进书架，这里一次性把它们搬出来，只迁一次 */
+function miniMigrate(){
+  miniEnsure();
+  if(state.miniMigrated) return;
+  const keep = [];
+  (state.shelf || []).forEach(a => {
+    if(String(a.title||'').indexOf('小剧场·') === 0){
+      const chs = (Array.isArray(a.chapters) && a.chapters.length) ? a.chapters : [{ title:'', content:a.content || '' }];
+      state.mini.push({
+        id: miniId(),
+        title: String(a.title||'').replace('小剧场·','').trim() || '未命名',
+        ins: a.ins || '', style: a.style || '', wc: a.wc || 1000,
+        date: a.date || '', created: Date.now(),
+        chapters: chs.map(c => ({ title: c.title || '', content: miniText(c.content) }))
+      });
+    } else keep.push(a);
+  });
+  state.shelf = keep;
+  state.miniMigrated = true;
+  save();
+}
+
+function renderMini(){
+  miniEnsure();
+  const box = document.getElementById('miniList'); if(!box) return;
+  const list = state.mini;
+  const hint = document.getElementById('miniHint');
+  if(hint) hint.textContent = list.length ? ('一句指令，一段短篇 · 共 ' + list.length + ' 篇') : '一句指令，一段短篇 · 不占书架';
+  if(!list.length){
+    box.innerHTML = '<div class="mini-empty">还没有小剧场<br>点右上角新建一个</div>';
+    return;
+  }
+  box.innerHTML = list.map(it => {
+    const n = (it.chapters||[]).length;
+    return '<div class="mini-card" data-id="' + it.id + '">'
+      + '<div class="mini-card-t">' + esc(it.title || '未命名') + '</div>'
+      + '<div class="mini-card-m">' + n + ' 段 · ' + miniWords(it) + ' 字' + (it.date ? (' · ' + esc(it.date)) : '') + '</div>'
+      + '</div>';
+  }).join('');
+  box.querySelectorAll('.mini-card').forEach(c => {
+    let t = null, held = false;
+    c.addEventListener('touchstart', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; miniMenu(c.dataset.id); }, 600); }, {passive:true});
+    c.addEventListener('touchmove', () => { held = true; clearTimeout(t); }, {passive:true});
+    c.addEventListener('touchend', () => clearTimeout(t));
+    c.onclick = () => { if(held){ held = false; return; } openMiniReader(c.dataset.id); };
+  });
+}
+
+function openMiniPage(){ switchPage('mini'); renderMini(); }
+
+function miniMenu(id){
+  const it = miniEnsure().find(x => x.id === id); if(!it) return;
+  openModal('小剧场', '<div style="font-size:13.5px;line-height:1.9">' + esc(it.title||'未命名') + '</div>'
+    + '<div style="font-size:11px;color:var(--sub);margin-top:6px">' + (it.chapters||[]).length + ' 段 · ' + miniWords(it) + ' 字</div>', [
+    {label:'改个名字', type:'outline', onclick: () => { closeModal(); setTimeout(()=>miniRename(id), 120); }},
+    {label:'删除', type:'outline', onclick: () => { closeModal(); setTimeout(()=>miniDelete(id), 120); }},
+    {label:'取消', type:'outline', onclick: closeModal}
+  ]);
+}
+
+function miniRename(id){
+  const it = miniEnsure().find(x => x.id === id); if(!it) return;
+  openModal('改个名字', '<div class="field" style="margin:0"><input id="miniNameInput" class="text-input" maxlength="24" value="' + esc(it.title||'') + '" placeholder="给它一个名字"></div>', [
+    {label:'保存', type:'primary', onclick: () => {
+      const v = (document.getElementById('miniNameInput').value || '').trim();
+      if(!v) return toast('名字不能为空');
+      it.title = v; save(); renderMini(); closeModal(); toast('已改名');
+    }},
+    {label:'取消', type:'outline', onclick: closeModal}
+  ]);
+  setTimeout(()=>{ const el = document.getElementById('miniNameInput'); if(el){ el.focus(); el.select(); } }, 160);
+}
+
+function miniDelete(id){
+  const it = miniEnsure().find(x => x.id === id); if(!it) return;
+  uiConfirm('删掉就找不回来了，书架不受影响。', {title:'删除「' + (it.title||'未命名') + '」？', okText:'删除', danger:true}).then(ok => {
+    if(!ok) return;
+    state.mini = state.mini.filter(x => x.id !== id);
+    if(miniCurId === id) closeMiniReader();
+    save(); renderMini(); toast('已删除');
+  });
+}
+
+/* ---------- 简版阅读器（不接翻页那套） ---------- */
+function miniParas(txt){
+  return String(txt||'').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => '<p>' + esc(x) + '</p>').join('');
+}
+function renderMiniBody(it, jumpLast){
+  const body = document.getElementById('miniBody'); if(!body) return;
+  body.innerHTML = (it.chapters||[]).map((c,i) =>
+    '<div class="mini-mc" data-i="' + i + '">'
+    + '<div class="mini-mc-t' + (i === 0 ? ' first' : '') + '">' + esc(c.title || ('第 ' + (i+1) + ' 段')) + '</div>'
+    + miniParas(c.content) + '</div>'
+  ).join('');
+  if(jumpLast){
+    const el = body.querySelector('.mini-mc[data-i="' + ((it.chapters||[]).length - 1) + '"]');
+    if(el) body.scrollTop = Math.max(0, el.offsetTop - 16);
+  }
+}
+function openMiniReader(id){
+  const it = miniEnsure().find(x => x.id === id); if(!it) return;
+  miniCurId = id;
+  const ov = document.getElementById('miniReader');
+  ov.style.background = readerSettings.bg || '#FFFFFF';
+  ov.style.color = readerSettings.text || '#111111';
+  ov.style.setProperty('--r-fs', (readerSettings.fs || 16) + 'px');
+  document.getElementById('miniBarTitle').textContent = it.title || '未命名';
+  renderMiniBody(it, false);
+  document.getElementById('miniIns').value = '';
+  document.getElementById('miniSheet').classList.remove('show');
+  document.getElementById('miniBar').classList.remove('dim');
+  ov.classList.add('show');
+  document.getElementById('miniBody').scrollTop = 0;
+}
+function closeMiniReader(){
+  const ov = document.getElementById('miniReader'); if(!ov) return;
+  ov.classList.remove('show');
+  document.getElementById('miniSheet').classList.remove('show');
+  miniCurId = null;
+  if(currentPage === 'mini') renderMini();
+}
+
+async function miniExtend(){
+  const it = miniEnsure().find(x => x.id === miniCurId); if(!it) return;
+  const go = document.getElementById('miniGo'), fab = document.getElementById('miniFab');
+  const insEl = document.getElementById('miniIns');
+  const ins = (insEl.value || '').trim();
+  go.disabled = true; fab.disabled = true;
+  const oldTxt = go.textContent; go.textContent = '续写中…';
+  try{
+    const so = (state.styles || []).find(s => s.title === it.style);
+    const stylePrompt = (so && (so.content||'').trim()) || '';
+    const sys = getSysPrompt([]) + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '');
+    const last = String(((it.chapters||[])[(it.chapters||[]).length - 1] || {}).content || '').slice(-900);
+    const n = (it.chapters||[]).length + 1;
+    const user = '这是同一个短篇的第 ' + n + ' 段，请接着往下写。\n【前文结尾】\n' + last
+      + '\n\n' + (ins ? ('【续写方向】' + ins) : '请顺着往下写，不要重复前文内容。')
+      + '\n字数约 ' + (it.wc || 1000) + ' 字，只输出正文。';
+    const txt = await callAI([{role:'system', content:sys}, {role:'user', content:user}]);
+    it.chapters = it.chapters || [];
+    it.chapters.push({ title:'第 ' + n + ' 段', content: txt });
+    save(); renderMiniBody(it, true);
+    insEl.value = '';
+    document.getElementById('miniSheet').classList.remove('show');
+    toast('续写完成');
+  }catch(e){
+    uiAlert(e.message, '续写失败');
+  }finally{
+    go.disabled = false; go.textContent = oldTxt; fab.disabled = false;
+  }
+}
+
+/* 新建一篇小剧场 */
 function featMiniDrama(){
-  const styleOpts = state.styles.map(s=>`<option value="${esc(s.title)}">${esc(s.title)}</option>`).join('');
-  openModal('小剧场', `
-    <p style="font-size:12px;color:var(--sub);margin:0 0 16px">输入剧情指令，生成短篇。</p>
-    <div class="field"><label class="field-label">剧情提示词</label><textarea id="dIns" class="text-area" rows="3" placeholder="例如：末日废土下的重逢…"></textarea></div>
-    <div class="field"><label class="field-label">字数</label><input type="number" id="dWc" class="text-input" value="1000"></div>
-    <div class="field" style="margin-bottom:0"><label class="field-label">文风</label><select id="dSt" class="select">${styleOpts}</select></div>
-  `, [
+  const styleOpts = (state.styles || []).map(s=>'<option value="' + esc(s.title) + '">' + esc(s.title) + '</option>').join('');
+  openModal('小剧场 · 新建', ''
+    + '<p style="font-size:12px;color:var(--sub);margin:0 0 16px">生成后留在小剧场，不进书架。</p>'
+    + '<div class="field"><label class="field-label">剧情提示词</label><textarea id="dIns" class="text-area" rows="3" placeholder="例如：末日废土下的重逢…"></textarea></div>'
+    + '<div class="field"><label class="field-label">每段字数</label><input type="number" id="dWc" class="text-input" value="1000"></div>'
+    + '<div class="field" style="margin-bottom:0"><label class="field-label">文风</label><select id="dSt" class="select">' + styleOpts + '</select></div>', [
     {label:'生成', type:'primary', onclick: async () => {
-      const ins = $('#dIns').value.trim(), wc = $('#dWc').value.trim(), st = $('#dSt').value.trim();
+      const ins = ($('#dIns').value || '').trim(), wc = ($('#dWc').value || '').trim(), st = ($('#dSt').value || '').trim();
       if(!ins || !wc || !st) return toast('请填写完整');
       const btn = document.querySelector('#modalFooter .btn-primary');
       btn.disabled = true; btn.textContent = '生成中…';
       try{
-        const so = (state.styles || []).find(s=>s.title === st);
+        const so = (state.styles || []).find(s => s.title === st);
         const stylePrompt = (so && (so.content||'').trim()) || '';
-        const sys = getSysPrompt([]) + `\n请以【${st}】文风创作短篇。` + (stylePrompt ? `\n【文风要求】\n${stylePrompt}` : '');
-        const txt = await callAI([{role:'system', content:sys}, {role:'user', content:`指令：${ins}\n字数：约${wc}字`}]);
-        const a = { id:'a_'+Date.now(), title:'小剧场·'+ins.slice(0,8), date:new Date().toLocaleDateString(), content:txt, history:[], cover:'' };
-        state.shelf.unshift(a); save(); renderShelf(); closeModal(); toast('生成成功'); openReader(a.id);
+        const sys = getSysPrompt([]) + '\n请以【' + st + '】文风创作短篇。' + (stylePrompt ? ('\n【文风要求】\n' + stylePrompt) : '');
+        const txt = await callAI([{role:'system', content:sys}, {role:'user', content:'指令：' + ins + '\n字数：约' + wc + '字'}]);
+        const it = {
+          id: miniId(), title: ins.slice(0, 8), ins: ins, style: st,
+          wc: parseInt(wc, 10) || 1000, date: new Date().toLocaleDateString(), created: Date.now(),
+          chapters: [{ title:'', content: txt }]
+        };
+        miniEnsure().unshift(it); save();
+        closeModal(); renderMini(); toast('已收进小剧场');
+        openMiniReader(it.id);
       }catch(e){
         uiAlert(e.message, '生成失败'); btn.disabled = false; btn.textContent = '生成';
       }
     }},
-    {label:'取消', type:'outline', onclick:closeModal}
+    {label:'取消', type:'outline', onclick: closeModal}
   ]);
 }
 
@@ -5450,6 +5700,7 @@ function closeModal(){$('#modalOverlay').classList.remove('show')}
 
 function init(){
   load();
+  miniMigrate();
   loadReaderSettings();
   applyTheme(state.theme);
   renderTags(); renderLibs(); renderShelf();
@@ -5458,6 +5709,27 @@ function init(){
   
   // 导航栏与抽屉
   document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
+
+  /* 小剧场事件 */
+  const mnb = document.getElementById('miniNewBtn');
+  if(mnb) mnb.onclick = () => featMiniDrama();
+  const mhome = document.getElementById('miniHomeBtn');
+  if(mhome) mhome.onclick = () => switchPage('search');
+  const mback = document.getElementById('miniBackBtn');
+  if(mback) mback.onclick = () => closeMiniReader();
+  const mfab = document.getElementById('miniFab');
+  if(mfab) mfab.onclick = () => {
+    document.getElementById('miniSheet').classList.add('show');
+    setTimeout(()=>{ const t=document.getElementById('miniIns'); if(t) t.focus(); }, 220);
+  };
+  const mcan = document.getElementById('miniCancel');
+  if(mcan) mcan.onclick = () => document.getElementById('miniSheet').classList.remove('show');
+  const mgo = document.getElementById('miniGo');
+  if(mgo) mgo.onclick = () => miniExtend();
+  const mbody = document.getElementById('miniBody');
+  if(mbody) mbody.addEventListener('scroll', () => {
+    document.getElementById('miniBar').classList.toggle('dim', mbody.scrollTop > 36);
+  }, {passive:true});
   document.querySelectorAll('.section-header').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('expanded'));
 
   /* 悬浮接口按钮 */
@@ -5510,7 +5782,7 @@ function init(){
     const type = b.dataset.drawer;
     if(type === 'close') return;
     if(type === 'phone') return featPickPhone();     // 见下方「专属小功能 ①」
-    if(type === 'drama') return featMiniDrama();     // 见下方「专属小功能 ②」
+    if(type === 'drama') return openMiniPage();      // 见下方「专属小功能 ②」
   });
 
   // 阅读器设置事件
