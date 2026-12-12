@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v46-2026-12-13">
+<meta name="app-version" content="v47-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -537,12 +537,19 @@ html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border:1px so
   column-gap:48px;
   column-fill:auto;
   height:100%;
-  overflow-x:auto;
-  overflow-y:hidden;
+  overflow:visible;          /* 不用原生横向滚动，彻底没有滚动条 */
   padding:16px 24px;
-  scroll-behavior:auto;
-  -webkit-overflow-scrolling:touch;
+  will-change:transform;
+  transition:transform .34s cubic-bezier(.22,.68,.24,1);
 }
+.reader-content.mode-page.dragging{transition:none}
+.reader-content-wrap.paged{overscroll-behavior-x:none;overscroll-behavior-y:contain;touch-action:pan-y}
+.page-sheet-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:35;
+  box-shadow:-1px 0 0 rgba(0,0,0,.05)}
+.page-sheet-wrap.show{visibility:visible}
+.page-sheet-wrap .reader-content{position:absolute;left:0;top:0;width:100%;height:100%;transition:none!important}
+.sheet-edge{position:absolute;left:0;top:0;bottom:0;width:26px;pointer-events:none;
+  background:linear-gradient(to right,rgba(0,0,0,.13),rgba(0,0,0,.03) 55%,rgba(0,0,0,0));transition:none}
 .reader-content.mode-page .chapter{break-inside:auto;}
 .reader-content.mode-page .chapter+.chapter{break-before:column;}
 
@@ -4288,37 +4295,26 @@ function openReader(id) {
   $('#readerContent').className = 'reader-content mode-' + readerSettings.mode;
   applyReaderTheme();
 
-  lastFlipIdx = 0; pageAnchor = 0;
-  bindPageTap();
+  lastFlipIdx = 0; pageIdx = 0; pageAnchor = 0;
+  bindPageTap(); bindPageSwipe();
   $('#readerOverlay').classList.add('show');
   $('#readerContent').scrollTop = 0;
   $('#readerContent').scrollLeft = 0;
-  pageAnchor = 0;
+  $('#readerContent').scrollLeft = 0;
+  $('#readerContent').style.transform = '';
   applySingleChapter();
   $('#readerSettingsPanel').classList.remove('show');
   const hpEl = $('#historyPanel'); if(hpEl) hpEl.classList.remove('show');
   updateChapNav();
+  if(readerSettings.mode === 'page'){
+    requestAnimationFrame(()=>{ measureChapPages(); goPage(0, false); });
+  }
 
   const rc = $('#readerContent');
   rc.onscroll = () => {
     if(!readerChapters.length) return;
     if(readerSettings.mode === 'single') return;
-    if(readerSettings.mode === 'page'){
-      const step = rc.clientWidth || 1;
-      // 甩太狠时只放行一页，避免一下跳好几页
-      if(Math.abs(rc.scrollLeft - pageAnchor) > step * 1.25){
-        const maxIdx = Math.max(0, Math.round(rc.scrollWidth / step) - 1);
-        const dir = rc.scrollLeft > pageAnchor ? 1 : -1;
-        const idx = Math.max(0, Math.min(maxIdx, Math.round(pageAnchor / step) + dir));
-        pageAnchor = idx * step;
-        rc.scrollTo({ left: pageAnchor, behavior: 'auto' });
-      }
-      const nowIdx = Math.round(rc.scrollLeft / step);
-      if(nowIdx !== lastFlipIdx){ flipFx(nowIdx > lastFlipIdx ? 1 : -1); lastFlipIdx = nowIdx; }
-      clearTimeout(pageSnapTimer);
-      pageSnapTimer = setTimeout(snapPage, 180);
-      return;
-    }
+    if(readerSettings.mode === 'page') return;   // 翻页模式用位移，不监听滚动
     if(Date.now() < chapScrollLock) return;
     const top = rc.getBoundingClientRect().top;
     let idx = 0;
@@ -4436,43 +4432,129 @@ window.pickChapter = (i) => { closeChapSheet(); gotoChapterIdx(i); };
 let pageSnapTimer = null;
 let pageAnchor = 0;
 
-/* ===== 翻书动效 ===== */
+/* ===== 翻书：整块位移分页（不滚动、无滚动条） ===== */
 let lastFlipIdx = 0;
-function pageIndexNow(){
-  const rc = $('#readerContent'); if(!rc) return 0;
-  const w = rc.clientWidth || 1;
-  return Math.round(rc.scrollLeft / w);
+let pageIdx = 0;
+let pDrag = null;
+let chapPages = [];
+
+function pageStep(){
+  const rc = $('#readerContent'); if(!rc) return 1;
+  return rc.clientWidth || 1;
 }
+function pageCount(){
+  const rc = $('#readerContent'); if(!rc) return 1;
+  const st = pageStep();
+  const sw = rc.scrollWidth || st;
+  return Math.max(1, Math.ceil((sw - 4) / st));
+}
+function pageIndexNow(){ return pageIdx; }
+
+/* 量出每章从第几页开始（用于底部章节名 + 目录跳转） */
+function measureChapPages(){
+  const rc = $('#readerContent'); if(!rc) return;
+  const st = pageStep();
+  const base = rc.getBoundingClientRect().left;
+  chapPages = Array.prototype.map.call(rc.querySelectorAll('.chapter'), el => {
+    const l = el.getBoundingClientRect().left - base;
+    return Math.max(0, Math.round(l / st));
+  });
+}
+function syncChapterByPage(idx){
+  if(!chapPages.length) return;
+  let i = 0;
+  for(let k=0;k<chapPages.length;k++) if(chapPages[k] <= idx + 0.2) i = k;
+  if(i !== curChapterIdx){ curChapterIdx = i; updateChapNav(); }
+}
+
+/* 翻书动效：只折页角 */
 function flipFx(dir){
   const rc = $('#readerContent'); if(!rc) return;
   const wrap = rc.parentElement; if(!wrap) return;
-  // 同一次翻页里 onscroll 会连报几次，这里做个最小间隔，避免叠出好几个折角
   const _now = Date.now();
-  if(rc._curlAt && _now - rc._curlAt < 240) return;
+  if(rc._curlAt && _now - rc._curlAt < 160) return;
   rc._curlAt = _now;
   wrap.querySelectorAll('.curl').forEach(e => e.remove());
-  rc.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
-  rc.classList.remove('turn-next','turn-prev');
-  void rc.offsetWidth;
-  rc.classList.add(dir > 0 ? 'turn-next' : 'turn-prev');
   const curl = document.createElement('div');
   curl.className = 'curl ' + (dir > 0 ? 'next' : 'prev');
   wrap.appendChild(curl);
   setTimeout(()=>curl.remove(), 600);
-  clearTimeout(rc._fxTimer);
-  rc._fxTimer = setTimeout(()=>{ rc.classList.remove('turn-next','turn-prev'); }, 480);
 }
+
+function goPage(i, animate){
+  const rc = $('#readerContent'); if(!rc) return;
+  const _w = rc.parentElement; if(_w) _w.classList.toggle('paged', readerSettings.mode === 'page');
+  const n = pageCount();
+  const idx = Math.max(0, Math.min(n - 1, i));
+  pageIdx = idx; lastFlipIdx = idx;
+  rc.style.transition = 'none';
+  rc.style.transform = 'translateX(' + (-idx * pageStep()) + 'px)';
+  syncChapterByPage(idx);
+}
+
+/* ---- 纸页层：翻页时由「上一页」这张纸滑走，露出下面已经就位的新页 ---- */
+let sheetWrap = null, sheetInner = null, sheetEdge = null, sheetSeq = 0;
+function buildSheet(){
+  const rc = $('#readerContent'); if(!rc) return null;
+  const wrap = rc.parentElement; if(!wrap) return null;
+  if(!sheetWrap){
+    sheetWrap = document.createElement('div');
+    sheetWrap.className = 'page-sheet-wrap';
+    wrap.appendChild(sheetWrap);
+  }
+  sheetWrap.innerHTML = '';
+  const c = rc.cloneNode(true);
+  c.removeAttribute('id');
+  c.className = 'reader-content mode-page sheet-inner';
+  c.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  c.style.transition = 'none';
+  c.querySelectorAll('textarea,input,button,a').forEach(el => el.setAttribute('tabindex','-1'));
+  sheetWrap.appendChild(c);
+  const ov = document.getElementById('readerOverlay');
+  const bgs = ov ? getComputedStyle(ov).backgroundColor : '#fff';
+  sheetWrap.style.background = (bgs && bgs !== 'rgba(0, 0, 0, 0)') ? bgs : '#FFFDF9';
+  const edge = document.createElement('div');
+  edge.className = 'sheet-edge';
+  sheetWrap.appendChild(edge);
+  sheetInner = c; sheetEdge = edge;
+  return c;
+}
+function setSheetX(x){
+  if(!sheetInner) return;
+  sheetInner.style.transform = 'translateX(' + x + 'px)';
+  if(sheetEdge) sheetEdge.style.transform = 'translateX(' + (x + pageStep()) + 'px)';
+}
+function sheetShowAt(x){
+  if(!sheetInner) return;
+  sheetInner.style.transition = 'none';
+  if(sheetEdge) sheetEdge.style.transition = 'none';
+  setSheetX(x);
+  sheetWrap.classList.add('show');
+}
+function sheetHide(){ if(sheetWrap) sheetWrap.classList.remove('show'); }
+function sheetTo(x, dur, hideWhenDone){
+  if(!sheetInner) return;
+  const seq = ++sheetSeq;
+  sheetInner.style.transition = 'transform ' + dur + 'ms cubic-bezier(.28,.72,.28,1)';
+  if(sheetEdge) sheetEdge.style.transition = 'transform ' + dur + 'ms cubic-bezier(.28,.72,.28,1)';
+  setSheetX(x);
+  setTimeout(()=>{ if(seq === sheetSeq && hideWhenDone) sheetHide(); }, dur + 30);
+}
+
 function turnPage(dir){
   const rc = $('#readerContent'); if(!rc) return;
-  const w = rc.clientWidth || 1;
-  const max = Math.max(0, Math.round((rc.scrollWidth - w) / w));
-  const idx = Math.max(0, Math.min(max, pageIndexNow() + dir));
-  flipFx(dir);
-  pageAnchor = idx * w;
-  lastFlipIdx = idx;
-  rc.scrollTo({ left: pageAnchor, behavior: 'smooth' });
+  const n = pageCount();
+  const next = pageIdx + dir;
+  if(next < 0 || next > n - 1) return;
+  const w = pageStep();
+  buildSheet();
+  sheetShowAt(-pageIdx * w);       // 先在当前位置铺上「当前这页」
+  goPage(next, false);             // 下面立刻换成新页（不动画）
+  flipFx(dir);                     // 右下角卷起
+  requestAnimationFrame(()=> sheetTo(-next * w, 430, true));
 }
 window.turnPage = turnPage;
+
 function bindPageTap(){
   const rc0 = document.getElementById('readerContent');
   const wrap = rc0 ? rc0.parentElement : null;
@@ -4480,6 +4562,7 @@ function bindPageTap(){
   wrap._tapBound = true;
   wrap.addEventListener('click', e => {
     if(readerSettings.mode !== 'page') return;
+    if(wrap._tapOff) return;
     if(e.target.closest('button,a,textarea,input,select,.sp,.chip,.chap-sheet')) return;
     if(document.getElementById('readerSettingsPanel').classList.contains('show')) return;
     if(document.getElementById('chapSheet').classList.contains('show')) return;
@@ -4490,13 +4573,57 @@ function bindPageTap(){
   }, true);
 }
 
+/* 手指拖动：这张纸跟手走，松手翻过去或者退回去 */
+function bindPageSwipe(){
+  const rc0 = document.getElementById('readerContent');
+  const wrap = rc0 ? rc0.parentElement : null;
+  if(!wrap || wrap._swipeBound) return;
+  wrap._swipeBound = true;
+  wrap.addEventListener('touchstart', e => {
+    if(readerSettings.mode !== 'page' || e.touches.length !== 1) return;
+    if(e.target.closest('textarea,input,select,.reader-setting-panel,.reader-settings-panel')) return;
+    pDrag = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, moved: false };
+  }, { passive: true });
+  wrap.addEventListener('touchmove', e => {
+    if(!pDrag || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - pDrag.x;
+    const dy = e.touches[0].clientY - pDrag.y;
+    if(!pDrag.moved){
+      if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      pDrag.moved = true;
+      const w = pageStep();
+      buildSheet();
+      sheetShowAt(-pageIdx * w);
+    }
+    if(e.cancelable) e.preventDefault();
+    pDrag.dx = dx;
+    const w = pageStep(), n = pageCount();
+    let off = dx;
+    if((pageIdx === 0 && dx > 0) || (pageIdx >= n - 1 && dx < 0)) off = dx * 0.28;
+    setSheetX(-pageIdx * w + off);
+  }, { passive: false });
+  const finish = () => {
+    if(!pDrag) return;
+    const d = pDrag; pDrag = null;
+    if(!d.moved) return;
+    wrap._tapOff = true; setTimeout(()=>{ wrap._tapOff = false; }, 350);
+    const w = pageStep(), n = pageCount();
+    const dir = d.dx < 0 ? 1 : -1;
+    const next = pageIdx + dir;
+    if(Math.abs(d.dx) > w * 0.16 && next >= 0 && next <= n - 1){
+      goPage(next, false);
+      flipFx(dir);
+      sheetTo(-next * w, 400, true);
+    }else{
+      sheetTo(-pageIdx * w, 300, true);
+    }
+  };
+  wrap.addEventListener('touchend', finish);
+  wrap.addEventListener('touchcancel', finish);
+}
+
 function snapPage(){
-  const rc = $('#readerContent');
-  const step = rc.clientWidth; if(!step) return;
-  const target = Math.round(rc.scrollLeft / step) * step;
-  if(Math.abs(rc.scrollLeft - target) > 3) rc.scrollTo({ left: target, behavior: 'smooth' });
-  pageAnchor = target;
-  lastFlipIdx = Math.round(target / step);
+  if(readerSettings.mode === 'page') goPage(pageIdx);
 }
 window.gotoChapterIdx = (i) => {
   const el = document.getElementById('chap-'+i); if(!el) return;
@@ -4509,8 +4636,8 @@ window.gotoChapterIdx = (i) => {
   }
   applySingleChapter();
   if(readerSettings.mode === 'page'){
-    try{ el.scrollIntoView({ block: 'nearest', inline: 'start' }); }catch(e){}
-    setTimeout(snapPage, 80);
+    measureChapPages();
+    goPage(chapPages[i] || 0);
     return;
   }
   $('#readerContent').scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
@@ -4992,6 +5119,10 @@ function applyReaderTheme() {
   const bgState = document.getElementById('readerBgState');
   if(bgState) bgState.textContent = readerSettings.bgImg ? '已用图片' : '纯色';
   rc.style.fontSize = readerSettings.fs + 'px';
+  if(readerSettings.mode === 'page'){
+    clearTimeout(rc._repagTimer);
+    rc._repagTimer = setTimeout(()=>{ measureChapPages(); goPage(Math.min(pageIdx, pageCount()-1), false); }, 40);
+  }
 
   const fontMap = {
     'system': '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
@@ -5340,10 +5471,11 @@ function init(){
       readerSettings.mode = b.dataset.mode;
       $('#readerContent').className = 'reader-content mode-' + readerSettings.mode;
       applySingleChapter();
-      $('#readerContent').scrollLeft = 0;
-      pageAnchor = 0;
-      if(readerSettings.mode === 'single') $('#readerContent').scrollTo({ top: 0, behavior: 'auto' });
-      if(readerSettings.mode === 'page') setTimeout(()=>{ lastFlipIdx = pageIndexNow(); pageAnchor = lastFlipIdx * ($('#readerContent').clientWidth || 1); snapPage(); }, 60);
+      const _rc = $('#readerContent');
+      _rc.scrollLeft = 0; _rc.style.transform = ''; pageIdx = 0;
+      _rc.parentElement && _rc.parentElement.classList.toggle('paged', readerSettings.mode === 'page');
+      if(readerSettings.mode === 'single') _rc.scrollTo({ top: 0, behavior: 'auto' });
+      if(readerSettings.mode === 'page') setTimeout(()=>{ measureChapPages(); goPage(0, false); }, 60);
       saveReaderSettings();
     };
   });
