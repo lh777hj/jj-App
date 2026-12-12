@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v44-2026-12-13">
+<meta name="app-version" content="v45-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -490,6 +490,37 @@ html[data-theme="day"] .theme-chip{background:rgba(255,255,255,.7);border:1px so
 .cs-item.active::before{content:'●';font-size:8px;color:#8c2f2f;}
 .cs-idx{font-size:11px;color:var(--sub);min-width:22px;}
 .cs-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ===== 左右翻页：翻书动效 ===== */
+.reader-content-wrap{perspective:1500px}
+.reader-content.mode-page{backface-visibility:hidden;will-change:transform;scroll-snap-type:none}
+.reader-content.mode-page.turn-next{animation:flipNext .46s cubic-bezier(.22,.68,.24,1)}
+.reader-content.mode-page.turn-prev{animation:flipPrev .46s cubic-bezier(.22,.68,.24,1)}
+@keyframes flipNext{
+  0%{transform:rotateY(0deg)}
+  38%{transform:rotateY(-5.2deg)}
+  100%{transform:rotateY(0deg)}
+}
+@keyframes flipPrev{
+  0%{transform:rotateY(0deg)}
+  38%{transform:rotateY(5.2deg)}
+  100%{transform:rotateY(0deg)}
+}
+.flip-shade{position:absolute;top:0;bottom:0;left:0;width:100%;pointer-events:none;z-index:4;opacity:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.13) 0%,rgba(0,0,0,.04) 22%,rgba(0,0,0,0) 46%)}
+.flip-shade.fwd{animation:shadeFwd .46s ease-out}
+.flip-shade.bwd{animation:shadeBwd .46s ease-out}
+@keyframes shadeFwd{
+  0%{opacity:0;transform:translateX(-70%)}
+  40%{opacity:.95;transform:translateX(0)}
+  100%{opacity:0;transform:translateX(60%)}
+}
+@keyframes shadeBwd{
+  0%{opacity:0;transform:translateX(70%) scaleX(-1)}
+  40%{opacity:.95;transform:translateX(0) scaleX(-1)}
+  100%{opacity:0;transform:translateX(-60%) scaleX(-1)}
+}
+
 /* 左右翻页：按屏分栏，翻一屏停一屏 */
 .reader-content.mode-page{
   column-width:calc(100vw - 48px);
@@ -3757,6 +3788,77 @@ function toggleApiPanel(force){
   else pnl.classList.remove('show');
 }
 
+
+/* ==========================================================================
+   专属小功能区（和主线生成/阅读逻辑互不干扰，改这里不会碰到别处）
+   ① 捡手机：选角色 → 生成聊天记录 → 存成一本书
+   ② 小剧场：一句指令 → 生成短篇
+   这里的函数只依赖：state / save / renderShelf / openReader / callAI /
+   getSysPrompt / openModal / closeModal / toast / uiAlert / esc
+   ========================================================================== */
+
+/* ---------- ① 捡手机 ---------- */
+function featPickPhone(){
+  const charOpts = state.characters.map(c=>`<option value="${esc(c.content)}">${esc(c.title)}</option>`).join('');
+  const maskOpts = state.masks.map(m=>`<option value="${esc(m.content)}">${esc(m.title)}</option>`).join('');
+  openModal('捡手机', `
+    <p style="font-size:12px;color:var(--sub);margin:0 0 16px">选择设定，生成聊天记录。</p>
+    <div class="field"><label class="field-label">角色 1</label><select id="pC1" class="select"><option value="">-- 选择角色库 --</option>${charOpts}</select></div>
+    <div class="field"><label class="field-label">角色 2</label><select id="pC2" class="select"><option value="">-- 选择角色库 --</option>${charOpts}</select></div>
+    <div class="field"><label class="field-label">User 面具（选填）</label><select id="pM" class="select"><option value="">-- 选择面具 --</option>${maskOpts}</select></div>
+    <div class="field" style="margin-bottom:0"><label class="field-label">聊天指令</label><textarea id="pIns" class="text-area" rows="3" placeholder="例如：两人因为一瓶水吵架…"></textarea></div>
+  `, [
+    {label:'生成', type:'primary', onclick: async () => {
+      const c1 = $('#pC1').value.trim(), c2 = $('#pC2').value.trim();
+      const m = $('#pM').value.trim(), ins = $('#pIns').value.trim();
+      if(!c1 || !c2 || !ins) return toast('请选择角色并填写指令');
+      const btn = document.querySelector('#modalFooter .btn-primary');
+      btn.disabled = true; btn.textContent = '生成中…';
+      try{
+        let sys = getSysPrompt([]);
+        sys += `\n【角色1设定】\n${c1}\n【角色2设定】\n${c2}`;
+        if(m) sys += `\n【User面具】\n${m}`;
+        sys += '\n请只输出聊天记录，每行格式「角色名：内容」，不要写旁白和解释。';
+        const txt = await callAI([{role:'system', content:sys}, {role:'user', content:`指令：${ins}`}]);
+        const a = { id:'a_'+Date.now(), title:'捡手机·聊天记录', date:new Date().toLocaleDateString(), content:txt, history:[], cover:'' };
+        state.shelf.unshift(a); save(); renderShelf(); closeModal(); toast('生成成功'); openReader(a.id);
+      }catch(e){
+        uiAlert(e.message, '生成失败'); btn.disabled = false; btn.textContent = '生成';
+      }
+    }},
+    {label:'取消', type:'outline', onclick:closeModal}
+  ]);
+}
+
+/* ---------- ② 小剧场 ---------- */
+function featMiniDrama(){
+  const styleOpts = state.styles.map(s=>`<option value="${esc(s.title)}">${esc(s.title)}</option>`).join('');
+  openModal('小剧场', `
+    <p style="font-size:12px;color:var(--sub);margin:0 0 16px">输入剧情指令，生成短篇。</p>
+    <div class="field"><label class="field-label">剧情提示词</label><textarea id="dIns" class="text-area" rows="3" placeholder="例如：末日废土下的重逢…"></textarea></div>
+    <div class="field"><label class="field-label">字数</label><input type="number" id="dWc" class="text-input" value="1000"></div>
+    <div class="field" style="margin-bottom:0"><label class="field-label">文风</label><select id="dSt" class="select">${styleOpts}</select></div>
+  `, [
+    {label:'生成', type:'primary', onclick: async () => {
+      const ins = $('#dIns').value.trim(), wc = $('#dWc').value.trim(), st = $('#dSt').value.trim();
+      if(!ins || !wc || !st) return toast('请填写完整');
+      const btn = document.querySelector('#modalFooter .btn-primary');
+      btn.disabled = true; btn.textContent = '生成中…';
+      try{
+        const so = (state.styles || []).find(s=>s.title === st);
+        const stylePrompt = (so && (so.content||'').trim()) || '';
+        const sys = getSysPrompt([]) + `\n请以【${st}】文风创作短篇。` + (stylePrompt ? `\n【文风要求】\n${stylePrompt}` : '');
+        const txt = await callAI([{role:'system', content:sys}, {role:'user', content:`指令：${ins}\n字数：约${wc}字`}]);
+        const a = { id:'a_'+Date.now(), title:'小剧场·'+ins.slice(0,8), date:new Date().toLocaleDateString(), content:txt, history:[], cover:'' };
+        state.shelf.unshift(a); save(); renderShelf(); closeModal(); toast('生成成功'); openReader(a.id);
+      }catch(e){
+        uiAlert(e.message, '生成失败'); btn.disabled = false; btn.textContent = '生成';
+      }
+    }},
+    {label:'取消', type:'outline', onclick:closeModal}
+  ]);
+}
+
 /* ================= 书架与阅读器 ================= */
 /* ================= 作品详情 / 目录 ================= */
 let detailArticleId = null;
@@ -4166,6 +4268,8 @@ function openReader(id) {
   $('#readerContent').className = 'reader-content mode-' + readerSettings.mode;
   applyReaderTheme();
 
+  lastFlipIdx = 0; pageAnchor = 0;
+  bindPageTap();
   $('#readerOverlay').classList.add('show');
   $('#readerContent').scrollTop = 0;
   $('#readerContent').scrollLeft = 0;
@@ -4189,6 +4293,8 @@ function openReader(id) {
         pageAnchor = idx * step;
         rc.scrollTo({ left: pageAnchor, behavior: 'auto' });
       }
+      const nowIdx = Math.round(rc.scrollLeft / step);
+      if(nowIdx !== lastFlipIdx){ flipFx(nowIdx > lastFlipIdx ? 1 : -1); lastFlipIdx = nowIdx; }
       clearTimeout(pageSnapTimer);
       pageSnapTimer = setTimeout(snapPage, 180);
       return;
@@ -4309,12 +4415,64 @@ window.pickChapter = (i) => { closeChapSheet(); gotoChapterIdx(i); };
 
 let pageSnapTimer = null;
 let pageAnchor = 0;
+
+/* ===== 翻书动效 ===== */
+let lastFlipIdx = 0;
+function pageIndexNow(){
+  const rc = $('#readerContent'); if(!rc) return 0;
+  const w = rc.clientWidth || 1;
+  return Math.round(rc.scrollLeft / w);
+}
+function flipFx(dir){
+  const rc = $('#readerContent'); if(!rc) return;
+  const wrap = rc.parentElement; if(!wrap) return;
+  rc.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
+  rc.classList.remove('turn-next','turn-prev');
+  void rc.offsetWidth;
+  rc.classList.add(dir > 0 ? 'turn-next' : 'turn-prev');
+  let sh = wrap.querySelector('.flip-shade');
+  if(!sh){ sh = document.createElement('div'); sh.className = 'flip-shade'; wrap.appendChild(sh); }
+  sh.classList.remove('fwd','bwd');
+  void sh.offsetWidth;
+  sh.classList.add(dir > 0 ? 'fwd' : 'bwd');
+  clearTimeout(rc._fxTimer);
+  rc._fxTimer = setTimeout(()=>{ rc.classList.remove('turn-next','turn-prev'); }, 480);
+}
+function turnPage(dir){
+  const rc = $('#readerContent'); if(!rc) return;
+  const w = rc.clientWidth || 1;
+  const max = Math.max(0, Math.round((rc.scrollWidth - w) / w));
+  const idx = Math.max(0, Math.min(max, pageIndexNow() + dir));
+  flipFx(dir);
+  pageAnchor = idx * w;
+  lastFlipIdx = idx;
+  rc.scrollTo({ left: pageAnchor, behavior: 'smooth' });
+}
+window.turnPage = turnPage;
+function bindPageTap(){
+  const rc0 = document.getElementById('readerContent');
+  const wrap = rc0 ? rc0.parentElement : null;
+  if(!wrap || wrap._tapBound) return;
+  wrap._tapBound = true;
+  wrap.addEventListener('click', e => {
+    if(readerSettings.mode !== 'page') return;
+    if(e.target.closest('button,a,textarea,input,select,.sp,.chip,.chap-sheet')) return;
+    if(document.getElementById('readerSettingsPanel').classList.contains('show')) return;
+    if(document.getElementById('chapSheet').classList.contains('show')) return;
+    const r = wrap.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    if(x > 0.68) turnPage(1);
+    else if(x < 0.32) turnPage(-1);
+  }, true);
+}
+
 function snapPage(){
   const rc = $('#readerContent');
   const step = rc.clientWidth; if(!step) return;
   const target = Math.round(rc.scrollLeft / step) * step;
   if(Math.abs(rc.scrollLeft - target) > 3) rc.scrollTo({ left: target, behavior: 'smooth' });
   pageAnchor = target;
+  lastFlipIdx = Math.round(target / step);
 }
 window.gotoChapterIdx = (i) => {
   const el = document.getElementById('chap-'+i); if(!el) return;
@@ -4988,58 +5146,10 @@ function init(){
   
   document.querySelectorAll('.drawer-item').forEach(b=>b.onclick=()=>{
     $('#drawerOverlay').classList.remove('show');
-    const type=b.dataset.drawer;
-    if(type==='close')return;
-    if(type==='phone'){
-      // 捡手机
-      const charOpts = state.characters.map(c=>`<option value="${esc(c.content)}">${esc(c.title)}</option>`).join('');
-      const maskOpts = state.masks.map(m=>`<option value="${esc(m.content)}">${esc(m.title)}</option>`).join('');
-      openModal('捡手机',`
-        <p style="font-size:12px;color:var(--sub);margin:0 0 16px">选择设定，生成聊天记录。</p>
-        <div class="field"><label class="field-label">角色1</label><select id="pC1" class="select"><option value="">-- 选择角色库 --</option>${charOpts}</select></div>
-        <div class="field"><label class="field-label">角色2</label><select id="pC2" class="select"><option value="">-- 选择角色库 --</option>${charOpts}</select></div>
-        <div class="field"><label class="field-label">User面具 (选填)</label><select id="pM" class="select"><option value="">-- 选择面具 --</option>${maskOpts}</select></div>
-        <div class="field" style="margin-bottom:0"><label class="field-label">聊天指令</label><textarea id="pIns" class="text-area" rows="3" placeholder="例如：两人因为一瓶水吵架..."></textarea></div>
-      `,[
-        {label:'生成',type:'primary',onclick:async()=>{
-          const c1=$('#pC1').value.trim(),c2=$('#pC2').value.trim(),m=$('#pM').value.trim(),ins=$('#pIns').value.trim();
-          if(!c1||!c2||!ins)return toast('请选择角色并填写指令');
-          const btn=document.querySelector('#modalFooter .btn-primary');btn.disabled=true;btn.textContent='生成中...';
-          try{
-            let sys = getSysPrompt([]);
-            sys += `\n【角色1设定】\n${c1}\n【角色2设定】\n${c2}`;
-            if(m) sys += `\n【User面具】\n${m}`;
-            sys += '\n请创作聊天记录格式，例如【角色】：内容';
-            const txt=await callAI([{role:'system',content:sys},{role:'user',content:`指令：${ins}`}]);
-            const a = { id:'a_'+Date.now(), title:'捡手机·聊天记录', date:new Date().toLocaleDateString(), content:txt, history:[], cover:'' };
-            state.shelf.unshift(a); save(); renderShelf(); closeModal(); toast('生成成功'); openReader(a.id);
-          }catch(e){uiAlert(e.message, '生成失败');btn.disabled=false;btn.textContent='生成'}
-        }},{label:'取消',type:'outline',onclick:closeModal}
-      ]);
-    }else if(type==='drama'){
-      // 小剧场
-      const styleOpts = state.styles.map(s=>`<option value="${esc(s.title)}">${esc(s.title)}</option>`).join('');
-      openModal('小剧场', `
-        <p style="font-size:12px;color:var(--sub);margin:0 0 16px">输入剧情指令，生成短篇。</p>
-        <div class="field"><label class="field-label">剧情提示词</label><textarea id="dIns" class="text-area" rows="3" placeholder="例如：末日废土下的重逢..."></textarea></div>
-        <div class="field"><label class="field-label">字数</label><input type="number" id="dWc" class="text-input" value="1000"></div>
-        <div class="field" style="margin-bottom:0"><label class="field-label">文风</label><select id="dSt" class="select">${styleOpts}</select></div>
-      `, [
-        {label: '生成', type: 'primary', onclick: async () => {
-          const ins = $('#dIns').value.trim(), wc = $('#dWc').value.trim(), st = $('#dSt').value.trim();
-          if (!ins || !wc || !st) return toast('请填写完整');
-          const btn = document.querySelector('#modalFooter .btn-primary'); btn.disabled = true; btn.textContent = '生成中...';
-          try {
-            const txt = await callAI([{role: 'system', content: getSysPrompt([]) + `\n请以【${st}】文风创作。`}, {role: 'user', content: `指令:${ins}\n字数:约${wc}字`}]);
-            const a = { id: 'a_' + Date.now(), title: '小剧场·' + ins.slice(0, 8), date: new Date().toLocaleDateString(), content: txt, history: [], cover:''};
-            state.shelf.unshift(a); save(); renderShelf(); closeModal(); toast('生成成功'); openReader(a.id);
-          } catch (e) {
-            uiAlert(e.message, '生成失败'); btn.disabled = false; btn.textContent = '生成';
-          }
-        }},
-        {label: '取消', type: 'outline', onclick: closeModal}
-      ]);
-    }
+    const type = b.dataset.drawer;
+    if(type === 'close') return;
+    if(type === 'phone') return featPickPhone();     // 见下方「专属小功能 ①」
+    if(type === 'drama') return featMiniDrama();     // 见下方「专属小功能 ②」
   });
 
   // 阅读器设置事件
@@ -5167,7 +5277,7 @@ function init(){
       $('#readerContent').scrollLeft = 0;
       pageAnchor = 0;
       if(readerSettings.mode === 'single') $('#readerContent').scrollTo({ top: 0, behavior: 'auto' });
-      if(readerSettings.mode === 'page') setTimeout(snapPage, 60);
+      if(readerSettings.mode === 'page') setTimeout(()=>{ lastFlipIdx = pageIndexNow(); pageAnchor = lastFlipIdx * ($('#readerContent').clientWidth || 1); snapPage(); }, 60);
       saveReaderSettings();
     };
   });
