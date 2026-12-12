@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v62-2026-12-13  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
+<!-- build: v63-2026-12-13  顶栏合行 + 胶片同色呼应：①小剧场页收起全局顶栏（连同那条金线），三条横线并进「首页 / 新建」同一行，菜单仍可点开抽屉；②全页补 #9A7975 同色系：刊头分隔线、作品档案前竖条、新建按钮描边、页脚短线与文字、胶片上下沿描边，夜间另有对应色  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
 <!-- v61  小剧场版式微调：「此间故事」刊头挪到胶片上方，顶栏不再重复显示「小剧场」字样，页面自上而下就是 刊头 → 胶片 → 作品档案 -->
 <!-- v60  小剧场改成独立的「放映厅」：①胶片带改成通栏、酒渍玫瑰色、照片铺满后自己循环慢慢走（两张也能滚），长按胶片任意处添照片；②档案列表改成杂志索引（NO.001 + 文体 + 日期 + 大字标题 + 摘句 + 段数/字数 + ↗）；③顶部加「此间故事」刊头；④小剧场页去掉同人文的底栏，右上角换肤键也不出现；⑤顺手清掉了文件里重复的一整份代码 -->
 <!-- v59  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v62-2026-12-13">
+<meta name="app-version" content="v63-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1438,13 +1438,21 @@ html[data-theme="night"] #page-mini{
   --mp-edge:#4A4B42;
   --mp-film:#533D3C; --mp-film-deep:#442F30; --mp-film-ink:#E8D3D0;
 }
-#page-mini .mini-head{padding:2px 0 8px}
+
+html[data-theme="night"] #page-mini .mini-new{color:#C0A09B;border-color:rgba(192,160,155,.42)}
+html[data-theme="night"] #page-mini .mini-item-no,
+html[data-theme="night"] #page-mini .mini-item-go{color:#A8847F}
+html[data-theme="night"] #page-mini .mini-mast-bot{border-top-color:rgba(192,160,155,.2)}
+html[data-theme="night"] #page-mini .mini-foot{color:rgba(192,160,155,.5)}
+html[data-theme="night"] #page-mini .mini-foot:before{background:rgba(192,160,155,.4)}
+#page-mini .mini-head{padding:10px 0 4px}
 #page-mini .mini-back{color:var(--mp-sub)}
-#page-mini .mini-new{color:var(--mp-accent);border-color:var(--mp-accent)}
+#page-mini .mini-new{color:#8A6A66;border-color:rgba(154,121,117,.55)}
 #page-mini .mini-hint{color:var(--mp-sub);opacity:.9}
 
 /* 胶片带：整条通栏，酒渍玫瑰，双份循环慢慢往左流 */
 .film-strip{margin:0;width:100vw;margin-left:calc(50% - 50vw);background:var(--mp-film);
+  border-top:1px solid rgba(122,91,89,.22);border-bottom:1px solid rgba(122,91,89,.22);
   overflow:hidden;position:relative}
 .film-perf{height:12px;background:var(--mp-film);
   background-image:repeating-linear-gradient(90deg,var(--mp-paper) 0 9px,transparent 9px 23px);
@@ -1472,14 +1480,16 @@ html[data-theme="night"] #page-mini{
 .mini-mast-t{margin:18px 0 0;font-family:"Songti SC","SimSun",serif;font-size:30px;font-weight:600;
   letter-spacing:.16em;color:var(--mp-ink);line-height:1.15}
 .mini-mast-sub{margin-top:10px;font-size:11.5px;letter-spacing:.10em;line-height:1.9;color:var(--mp-sub)}
-.mini-mast-bot{margin-top:16px;padding-top:12px;border-top:1px solid var(--mp-line);
+.mini-mast-bot{margin-top:16px;padding-top:12px;border-top:1px solid rgba(154,121,117,.26);
   display:flex;justify-content:space-between;align-items:baseline;
   font-size:8.5px;letter-spacing:.26em;color:#B8B6A9;text-transform:uppercase}
 
 /* ---- 作品档案 ---- */
 .mini-arch-h{display:flex;align-items:baseline;gap:10px;padding:24px 0 14px}
 .mini-arch-h b{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--mp-ink);
-  font-family:"Songti SC","SimSun",serif}
+  font-family:"Songti SC","SimSun",serif;display:flex;align-items:center}
+.mini-arch-h b:before{content:'';width:2px;height:11px;margin-right:9px;background:var(--mp-film);
+  opacity:.5;border-radius:1px}
 .mini-arch-h i{font-style:normal;flex:1;font-size:8px;letter-spacing:.26em;color:#C3C0B4}
 .mini-arch-h span{font-size:8.5px;letter-spacing:.2em;color:#B8B6A9;font-variant-numeric:tabular-nums}
 
@@ -1499,13 +1509,15 @@ html[data-theme="night"] #page-mini{
 .mini-empty{padding:44px 0 30px;text-align:center;font-size:11.5px;line-height:2.2;
   letter-spacing:.14em;color:var(--mp-sub)}
 .mini-empty b{display:block;font-family:"Songti SC",serif;font-size:16px;font-weight:600;
-  letter-spacing:.2em;color:var(--mp-ink);margin-bottom:8px}
-.mini-foot{padding:44px 0 8px;text-align:center;font-size:8px;letter-spacing:.36em;color:#C3C0B4}
+  letter-spacing:.2em;color:#8A6A66;margin-bottom:8px}
+.mini-foot{padding:44px 0 8px;text-align:center;font-size:8px;letter-spacing:.36em;color:rgba(154,121,117,.5)}
+.mini-foot:before{content:'';display:block;width:26px;height:1px;margin:0 auto 14px;background:rgba(154,121,117,.4)}
 
 /* 小剧场是它自己的一个 App：不用同人文的底栏，也不出现换肤键 */
 body.on-mini .bottom-bar{display:none}
 body.on-mini #themeQuickBtn{visibility:hidden}
-body.on-mini .header-search{visibility:hidden}   /* 标题交给下面的刊头 */   /* 留出位置，标题才不会被挤到右边 */
+body.on-mini .app-header{display:none}   /* 顶栏收进页面里，标题交给刊头 */
+body.on-mini .page-container{padding-top:2px}   /* 留出位置，标题才不会被挤到右边 */
 body.on-mini .app{background:#F8F7F3}
 html[data-theme="night"] body.on-mini .app{background:#1B1C18}
 
@@ -1523,7 +1535,10 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
 
 /* ================= 小剧场（与书架分开的一套界面） ================= */
 #page-mini{padding:0 18px 72px}
-.mini-head{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px}
+.mini-head{display:flex;align-items:center;gap:16px;padding:10px 0 4px}
+.mini-head .mini-new{margin-left:auto}
+.mini-menu{background:none;border:0;padding:2px 0;display:flex;align-items:center;color:var(--mp-sub)}
+.mini-menu:active{opacity:.55}
 .mini-back{background:transparent;border:none;padding:8px 2px;font-family:inherit;font-size:12px;
   letter-spacing:.12em;color:var(--sub);display:flex;align-items:center;gap:2px}
 .mini-back:active{opacity:.6}
@@ -1795,6 +1810,9 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
     <!-- 小剧场页（与书架彼此独立） -->
     <section class="page" id="page-mini">
       <div class="mini-head">
+        <button class="mini-menu" id="miniSideBtn" aria-label="菜单">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="17" x2="21" y2="17"></line></svg>
+        </button>
         <button class="mini-back" id="miniHomeBtn">‹ 首页</button>
         <button class="mini-new" id="miniNewBtn">＋ 新建</button>
       </div>
@@ -6201,6 +6219,9 @@ function init(){
   };
   filmStart();
   renderFilm();
+  /* 小剧场自带的菜单键（全局顶栏在这页收起来了） */
+  const mside = document.getElementById('miniSideBtn');
+  if(mside) mside.onclick = () => { const d = document.getElementById('drawerBtn'); if(d) d.click(); };
   const mback = document.getElementById('miniBackBtn');
   if(mback) mback.onclick = () => closeMiniReader();
   const mcan = document.getElementById('miniCancel');
