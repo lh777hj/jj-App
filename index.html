@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v65-2026-12-13  设置加温度滑杆（0–2，默认 0.85，存本机）；小剧场新建可勾选角色卡/世界观（可不选，选中的存进该篇、续写沿用）；页内更新后落到首页而不是书架  指令抽屉收干净：收起位移从 translateY(-140%) 改成 calc(-100% - 58px)，面板再矮也整块滑出标题栏上沿，不再在状态栏下面留一截白圆角和影子  顶栏合行 + 胶片同色呼应：①小剧场页收起全局顶栏（连同那条金线），三条横线并进「首页 / 新建」同一行，菜单仍可点开抽屉；②全页补 #9A7975 同色系：刊头分隔线、作品档案前竖条、新建按钮描边、页脚短线与文字、胶片上下沿描边，夜间另有对应色  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
+<!-- build: v66-2026-12-13  故事简介可点开读全文：起名时同时产出「一句钩子 + 380-450 字晋江式文案」，列表卡片整卡可点、右下角「读全文 ›」，弹出的简介按段落排版并可「就以这本开篇」，文案会带进 AI 扩写指令  设置加温度滑杆（0–2，默认 0.85，存本机）；小剧场新建可勾选角色卡/世界观（可不选，选中的存进该篇、续写沿用）；页内更新后落到首页而不是书架  指令抽屉收干净：收起位移从 translateY(-140%) 改成 calc(-100% - 58px)，面板再矮也整块滑出标题栏上沿，不再在状态栏下面留一截白圆角和影子  顶栏合行 + 胶片同色呼应：①小剧场页收起全局顶栏（连同那条金线），三条横线并进「首页 / 新建」同一行，菜单仍可点开抽屉；②全页补 #9A7975 同色系：刊头分隔线、作品档案前竖条、新建按钮描边、页脚短线与文字、胶片上下沿描边，夜间另有对应色  胶片提亮：片基从深酒渍玫瑰提到 #9A7975，上下齿孔改成「透光的洞」直接透出纸色，不再是灰条纹 -->
 <!-- v61  小剧场版式微调：「此间故事」刊头挪到胶片上方，顶栏不再重复显示「小剧场」字样，页面自上而下就是 刊头 → 胶片 → 作品档案 -->
 <!-- v60  小剧场改成独立的「放映厅」：①胶片带改成通栏、酒渍玫瑰色、照片铺满后自己循环慢慢走（两张也能滚），长按胶片任意处添照片；②档案列表改成杂志索引（NO.001 + 文体 + 日期 + 大字标题 + 摘句 + 段数/字数 + ↗）；③顶部加「此间故事」刊头；④小剧场页去掉同人文的底栏，右上角换肤键也不出现；⑤顺手清掉了文件里重复的一整份代码 -->
 <!-- v59  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v65-2026-12-13">
+<meta name="app-version" content="v66-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -2380,6 +2380,7 @@ const state = {
   streaming: true,
   characters: [], masks: [], worldviews: [], worldbooks: [],
   styles: DEFAULT_STYLES.map(s=>({...s})),
+  seedBlurb:'',
   appIcon: '', // 存储自定义图标 base64
   customFont: null // 存储用户上传的自定义字体
 };
@@ -3048,16 +3049,20 @@ function ssRenderSeeds(){
   const box=document.getElementById('ssSeeds'); if(!box) return;
   const seeds = state.seeds||[];
   if(!seeds.length){
-    box.innerHTML = `<div class="ss-empty" style="padding-top:4px">选好标签，让 AI 拟五个方向；点开一个就能顺着它写下去。</div>`;
+    box.innerHTML = `<div class="ss-empty" style="padding-top:4px">选好标签，让 AI 拟五个方向；点卡片先读完整文案，再决定开哪本。</div>`;
     return;
   }
-  box.innerHTML = seeds.slice(0,5).map((s,i)=>`<div class="ss-seed">
+  box.innerHTML = seeds.slice(0,5).map((s,i)=>`<div class="ss-seed" data-card="${i}" style="cursor:pointer">
       <div class="ss-seed-no">No.${i+1}</div>
       <div class="ss-seed-t">${esc(s.title||'无题')}</div>
       <div class="ss-seed-x">${esc(s.intro||'')}</div>
-      <button class="ss-seed-go" data-seed="${i}">就以这本开篇 →</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+        <button class="ss-seed-go" data-seed="${i}">就以这本开篇 →</button>
+        <span style="font-size:11px;letter-spacing:.14em;color:var(--sub);opacity:.85">读全文 ›</span>
+      </div>
     </div>`).join('');
-  box.querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>useSeed(parseInt(b.dataset.seed,10)||0));
+  box.querySelectorAll('[data-seed]').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); useSeed(parseInt(b.dataset.seed,10)||0); });
+  box.querySelectorAll('[data-card]').forEach(c=>c.onclick=()=>openSeedCard(parseInt(c.dataset.card,10)||0));
 }
 function parseSeedJson(raw){
   let s = String(raw||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
@@ -3065,7 +3070,11 @@ function parseSeedJson(raw){
   if(a>-1 && b>a) s = s.slice(a,b+1);
   try{
     const arr = JSON.parse(s);
-    if(Array.isArray(arr)) return arr.map(x=>({title:String(x.title||x.name||'').trim(), intro:String(x.intro||x.summary||x.desc||'').trim()})).filter(x=>x.title);
+    if(Array.isArray(arr)) return arr.map(x=>({
+      title:String(x.title||x.name||'').trim(),
+      intro:String(x.intro||x.summary||x.desc||'').trim(),
+      blurb:String(x.blurb||x.synopsis||x.full||x.long||'').replace(/\\n/g,'\n').trim()
+    })).filter(x=>x.title);
   }catch(e){}
   // 兜底：正则粗抓
   const out=[]; const re=/\{[^{}]*"title"\s*:\s*"([^"]+)"[^{}]*"(?:intro|summary|desc)"\s*:\s*"([^"]*)"/g; let m;
@@ -3080,23 +3089,49 @@ async function aiSeeds(){
   try{
     const sys = '你是一位资深同人小说策划编辑，熟悉中文网文与同人圈的口味。只输出 JSON，不写任何解释。';
     const user = `读者选的标签：${tags.join('、')}\n`
-      + `请围绕这些标签，设计 5 本角度各不相同的小说：每本给一个中文书名（4-12 字，要像真的书，不要编号和标点堆砌），`
-      + `再给一句简介（40-70 字，写清人物关系、冲突和最有钩子的那一笔，不要剧透结局）。\n`
-      + `严格只输出 JSON 数组，不要代码块、不要多余文字，格式：\n[{"title":"书名","intro":"简介"}]`;
+      + `请围绕这些标签，设计 5 本角度各不相同的小说，每本给三样东西：\n`
+      + `1. title：中文书名，4-12 字，要像真的书，不要编号、不要书名号。\n`
+      + `2. intro：一句话钩子，45-75 字，只有一两句，写清人物关系、冲突和最抓人的那一笔，不剧透结局。这句会显示在列表里。\n`
+      + `3. blurb：完整文案，380-450 字，晋江文案的写法。要求：\n`
+      + `   · 分 3-4 个自然段，段落之间用 \\n 分隔，不用小标题、不用分点、不写「文案」二字；\n`
+      + `   · 第一段就抛最尖锐的关系或处境，把张力顶到前面，不要从"某天""从前"这种平缓开头起笔；\n`
+      + `   · 中间交代人物是谁、为什么走到这一步，用具体的动作、细节、对话带出关系，少用形容词堆情绪；\n`
+      + `   · 最后一段落一个钩子或一句转折，让人想知道后面怎么走，但不要剧透结局；\n`
+      + `   · 人称统一（第一或第三人称择一），语气克制、有画面感。\n`
+      + `严格只输出 JSON 数组，不要代码块、不要多余文字，格式：\n[{"title":"书名","intro":"一句话钩子","blurb":"第一段\\n第二段\\n第三段"}]`;
     const raw = await callAI([{role:'system',content:sys},{role:'user',content:user}]);
     const arr = parseSeedJson(raw);
     if(!arr.length) throw new Error('模型返回的格式没法解析，再点一次试试');
-    state.seeds = arr.slice(0,5).map(x=>({title:x.title, intro:x.intro, tags:tags.slice(), ts:Date.now()}));
+    state.seeds = arr.slice(0,5).map(x=>({title:x.title, intro:x.intro, blurb:x.blurb||'', tags:tags.slice(), ts:Date.now()}));
     save(); ssRenderSeeds();
   }catch(e){
     uiAlert(e.message, 'AI 起名失败');
   }
   if(btn){ btn.disabled=false; btn.textContent=btn.dataset.old||'让 AI 拟 5 个书名与简介'; }
 }
+function openSeedCard(i){
+  const s = (state.seeds||[])[i]; if(!s) return;
+  const hasBlurb = !!(s.blurb && s.blurb.trim());
+  const raw = String(hasBlurb ? s.blurb : (s.intro||'')).trim();
+  const paras = raw.split(/\n+/).filter(t=>t.trim())
+    .map(t=>'<p style="margin:0 0 15px;line-height:1.98;font-size:14.5px;text-align:justify;letter-spacing:.01em">'+esc(t.trim())+'</p>').join('');
+  const tagLine = (s.tags||[]).slice(0,4).map(t=>esc(t)).join(' · ');
+  const body = '<div style="font-size:10.5px;letter-spacing:.2em;color:var(--sub);margin:0 0 12px">'+(tagLine||'')+'</div>'
+    + '<div style="font-family:\'Songti SC\',\'SimSun\',serif;font-size:21px;letter-spacing:.06em;margin:0 0 8px">'+esc(s.title||'无题')+'</div>'
+    + '<div style="font-size:10.5px;letter-spacing:.18em;color:var(--sub);margin:0 0 20px">'
+    + (hasBlurb ? '故 事 简 介' : '旧版只存了短简介，重新拟一次会有完整文案')
+    + '</div>'
+    + (paras || '<p style="font-size:13px;color:var(--sub)">这条还没有简介</p>');
+  openModal('故事简介', body, [
+    {label:'关闭', type:'outline', onclick:closeModal},
+    {label:'就以这本开篇', type:'primary', onclick:()=>{ useSeed(i); }}
+  ]);
+}
 function useSeed(i){
   const s = (state.seeds||[])[i]; if(!s) return;
   state.seedTitle = s.title || '';
   state.seedIntro = s.intro || '';
+  state.seedBlurb = s.blurb || '';
   if(s.tags && s.tags.length){
     state.selectedTags = {};
     s.tags.forEach(t=>{ const g=groupOfTag(t); if(g){ state.selectedTags[g]=state.selectedTags[g]||[]; if(state.selectedTags[g].indexOf(t)<0) state.selectedTags[g].push(t); } });
@@ -3681,7 +3716,8 @@ function openGenerateModal() {
       <select class="select" id="mForm">${WRITE_FORMS.map(f=>`<option value="${f}">${f}</option>`).join('')}</select>
     </div>
     <div class="field"><label class="field-label">AI扩写指令（选填）</label>
-      <textarea class="text-area" id="mExpand" rows="3" placeholder="例如：两人在雨夜重逢，气氛暧昧...">${esc(state.seedIntro || state.ideaDraft || '')}</textarea>
+      <textarea class="text-area" id="mExpand" rows="5" placeholder="例如：两人在雨夜重逢，气氛暧昧...">${esc(state.seedBlurb || state.seedIntro || state.ideaDraft || '')}</textarea>
+      <div style="font-size:11.5px;color:var(--sub);margin-top:6px">从「故事简介」带过来的文案会落在这里，可以随手改两句</div>
     </div>
     <div class="field" style="margin-bottom:0"><label class="field-label">严禁生成的内容<span style="color:#D93025">*</span></label>
       <textarea class="text-area" id="mForbidden" rows="2" placeholder="例如：政治敏感、暴力、OOC..."></textarea>
@@ -3702,7 +3738,7 @@ function openGenerateModal() {
     b.onclick = () => b.classList.toggle('on');
   });
   const sd = document.getElementById('seedDrop');
-  if(sd) sd.onclick = () => { state.seedTitle=''; state.seedIntro=''; save(); closeModal(); openSearch(); };
+  if(sd) sd.onclick = () => { state.seedTitle=''; state.seedIntro=''; state.seedBlurb=''; save(); closeModal(); openSearch(); };
 }
 
 async function handleGenerate(tags) {
@@ -3783,7 +3819,7 @@ async function handleGenerate(tags) {
     state.shelf.unshift(newArticle); 
     state.genLog = [{ id:'g_'+Date.now(), title:newArticle.title, tags:tags.slice(), ts:Date.now() }]
       .concat(state.genLog||[]).slice(0,10);
-    state.seedTitle = ''; state.seedIntro = '';
+    state.seedTitle = ''; state.seedIntro = ''; state.seedBlurb = '';
     save(); renderShelf();
     closeModal(); 
     toast('生成成功');
