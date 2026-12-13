@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: v68-2026-12-13  新增「收藏到书架」：在作品简介弹窗底部一键收藏，只存书名与文案（不写正文），书架里显示「待写」，点开是空态详情与阅读器，底部「开始写第一章」用收藏的文案直接落笔，写完变「续写下一章」；重复收藏自动识别为「✓ 已在书架」 -->
+<!-- build: v69-2026-12-13  首页收敛成一条线：一枚输入框 + 一行细工具（已选方向 / 随机一组 / 全部设定）+ 一个「开卷 · 落笔」，标签云默认收起、掷骰子不再占一张卡；顶栏标题改纯文字「白水鉴心」；「应用更新」整块提到 API 预设之上；AI 拟 5 本开始读角色库（按你的角色配成不同的对，卡片标出「A × B」，点开写时自动勾上这两个人），生成弹窗的角色/面具/世界观默认带上 -->
 <!-- v61  小剧场版式微调：「此间故事」刊头挪到胶片上方，顶栏不再重复显示「小剧场」字样，页面自上而下就是 刊头 → 胶片 → 作品档案 -->
 <!-- v60  小剧场改成独立的「放映厅」：①胶片带改成通栏、酒渍玫瑰色、照片铺满后自己循环慢慢走（两张也能滚），长按胶片任意处添照片；②档案列表改成杂志索引（NO.001 + 文体 + 日期 + 大字标题 + 摘句 + 段数/字数 + ↗）；③顶部加「此间故事」刊头；④小剧场页去掉同人文的底栏，右上角换肤键也不出现；⑤顺手清掉了文件里重复的一整份代码 -->
 <!-- v59  正文文体去掉整篇外框：日记体/书信体/聊天体/论坛体/邮件体/剧本都不再包一层卡片，跟着正文横跨整屏；只保留局部小元素（热搜小框、动态小卡、气泡、楼层号胶囊、邮件信头线） -->
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="app-version" content="v68-2026-12-13">
+<meta name="app-version" content="v69-2026-12-13">
 <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -725,7 +725,7 @@ html[data-theme="shuge"] .cover-char{font-size:19px;opacity:.45;color:#5E594C}
   letter-spacing:.24em;text-indent:.24em;margin:22px 0 12px;color:var(--text);line-height:1.2}
 .hero-sub{font-size:12.5px;letter-spacing:.2em;color:var(--sub);margin:0}
 .hero-input{margin-top:24px;display:flex;align-items:center;gap:8px;background:var(--card);
-  border:1px solid var(--border);border-radius:12px;padding:5px 6px 5px 16px;
+  border:1px solid var(--border);border-radius:12px;padding:4px 16px;
   box-shadow:0 8px 26px rgba(90,88,78,.06)}
 .hero-input input{flex:1;border:0;background:none;padding:12px 0;font-size:14px;font-family:inherit;
   color:var(--text);letter-spacing:.04em;outline:none;min-width:0}
@@ -733,6 +733,19 @@ html[data-theme="shuge"] .cover-char{font-size:19px;opacity:.45;color:#5E594C}
 .hero-go{width:36px;height:36px;flex:0 0 auto;border-radius:9px;background:var(--accent);color:var(--onAccent);
   font-size:15px;display:flex;align-items:center;justify-content:center}
 .hero-go:active{opacity:.8}
+
+/* 首页一行细工具条：已选方向 / 掷骰子 / 全部设定 */
+.hero-tools{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.hero-tool{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:0;background:none;
+  color:var(--sub);font-family:inherit;font-size:11.5px;letter-spacing:.1em;border-radius:7px;
+  transition:color .18s,background .18s;opacity:.9}
+.hero-tool:active{background:rgba(127,127,127,.07)}
+.hero-tool.on{color:var(--accent);opacity:1}
+.hero-sep{width:1px;height:9px;background:var(--border);opacity:.8}
+.hero-chev{font-style:normal;font-size:10px;opacity:.6;transition:transform .2s;margin-left:-1px}
+.hero-tool.expanded .hero-chev{transform:rotate(180deg)}
+.hero-tool .dice-face{display:none}
+.hero-tool[data-rolling] .dice-face{animation:diceSpin .42s linear infinite}
 
 .dice-block{margin:24px 0 4px}
 .dice-btn{width:100%;display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:12px;
@@ -755,7 +768,9 @@ html[data-theme="shuge"] .cover-char{font-size:19px;opacity:.45;color:#5E594C}
 .dice-result.show{display:flex;animation:fadeIn .3s ease}
 .dice-kicker{font-size:10px;letter-spacing:.24em;color:var(--sub)}
 .dice-result b{font-family:"Songti SC",Georgia,serif;font-size:14.5px;font-weight:500;letter-spacing:.1em}
-.pick-block{margin:20px 0 4px;border-top:1px solid var(--border);padding-top:14px}
+.pick-block{margin:20px 0 4px;border-top:1px solid var(--border);padding-top:14px;display:none}
+.pick-block.open{display:block;animation:fadeIn .22s ease}
+html[data-layout="ao3"] .pick-block{display:block}
 .pick-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;
   letter-spacing:.12em;color:var(--sub);margin-bottom:10px}
 .pick-clear{font-size:11px;letter-spacing:.1em;color:var(--sub);background:none;border:0;padding:0;font-family:inherit}
@@ -765,6 +780,8 @@ html[data-theme="shuge"] .cover-char{font-size:19px;opacity:.45;color:#5E594C}
   background:var(--accent);color:var(--onAccent);font-size:12px;letter-spacing:.06em;border:0;font-family:inherit}
 .pick-chip i{font-style:normal;opacity:.7;font-size:13px;line-height:1}
 .pick-empty{font-size:12px;color:var(--sub);opacity:.75;letter-spacing:.06em}
+#modalBody input[type="checkbox"]{accent-color:var(--accent);width:15px;height:15px;vertical-align:-2px;margin-right:5px}
+#modalBody label{color:var(--text)}
 
 .gen-cta{position:static;margin-top:22px;z-index:1;
   box-shadow:0 10px 30px rgba(60,58,50,.16)}
@@ -936,7 +953,10 @@ html[data-layout="mag"] .pick-chip i{display:none}
 html[data-layout="mag"] .pick-empty{font-size:11px;color:#8F8C7E;letter-spacing:.06em}
 
 /* 生成按钮：报纸里的一条通栏 */
-html[data-layout="mag"] .gen-cta{background:transparent;color:var(--text);
+html[data-layout="mag"] .hero-tools{justify-content:flex-start;margin:14px 0 0;gap:0}
+html[data-layout="mag"] .hero-sep{background:#CFCBBD}
+html[data-layout="mag"] .hero-tool{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px}
+html[data-layout="mag"] .gen-cta{display:none;background:transparent;color:var(--text);
   border:1.5px solid var(--text);border-radius:0;font-size:10px;font-weight:700;
   letter-spacing:.26em;padding:16px;box-shadow:none;text-indent:.26em;margin-top:20px}
 
@@ -1227,12 +1247,14 @@ html[data-layout="ao3"] .ss-rec-tags i{background:#F3F3F3;border:1px solid #DDD;
 html[data-layout="mag"] .ss-seed-btn{border-radius:0;border:1px solid var(--text);background:var(--text);color:var(--bg);letter-spacing:.2em}
 html[data-layout="shuge"] .ss-seed-btn{border-radius:2px;border:1px solid #9C7B3B;color:#86692F}
 .ss-seeds{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.ss-seed-hint{font-size:11px;line-height:1.75;color:var(--sub);letter-spacing:.02em;margin:10px 2px 0;opacity:.9}
 .ss-seed{border:1px solid var(--border);border-radius:10px;padding:12px 13px;background:var(--card);text-align:left}
 html[data-layout="mag"] .ss-seed{border-radius:0;border:1px solid #DDD9CB;background:#fff}
 html[data-layout="shuge"] .ss-seed{border-radius:2px;border-color:#E0DED2;background:#FBFAF5}
 html[data-layout="ao3"] .ss-seed{border-radius:2px}
 .ss-seed-no{font-size:9px;letter-spacing:.24em;color:var(--sub)}
 .ss-seed-t{font-size:15px;font-weight:600;margin:5px 0 6px;line-height:1.4}
+.ss-seed-cast{font-size:11px;letter-spacing:.08em;color:var(--accent);opacity:.85;margin:3px 0 0}
 html[data-layout="mag"] .ss-seed-t{font-family:Georgia,"Songti SC",serif;font-size:17px}
 html[data-layout="ao3"] .ss-seed-t{color:#990000;font-weight:700}
 .ss-seed-x{font-size:12px;color:var(--sub);line-height:1.75}
@@ -1246,12 +1268,13 @@ html[data-layout="classic"] #page-search.active{display:flex;flex-direction:colu
 html[data-layout="classic"] #page-search:not(.active){display:none}
 html[data-layout="classic"] .dice-block{display:none}
 html[data-layout="classic"] #page-search>.search-hero{order:1}
-html[data-layout="classic"] #page-search>.dice-block{order:2}
-html[data-layout="classic"] #page-search>.adv{order:3;margin:22px 0 0;border-top:1px solid var(--border);padding-top:12px}
-html[data-layout="classic"] #page-search>.pick-block{order:4;margin-top:20px}
-html[data-layout="classic"] #page-search>.gen-cta{order:5;margin-top:16px}
+html[data-layout="classic"] #page-search>.hero-tools{order:2}
+html[data-layout="classic"] #page-search>.dice-result{order:3}
+html[data-layout="classic"] #page-search>.pick-block{order:4;margin-top:16px}
+html[data-layout="classic"] #page-search>.gen-cta{order:5;margin-top:14px}
 html[data-layout="classic"] #page-search>.recent-block{order:6}
 html[data-layout="classic"] #page-search>.home-foot{order:7}
+html[data-layout="classic"] #page-search>.adv{order:8;margin:26px 0 0;border-top:1px solid var(--border);padding-top:12px}
 html[data-layout="classic"] #page-search>.adv[open] .tag-group{margin-top:17px}
 html[data-layout="classic"] #page-search>.adv[open] .tag-group-title{font-size:11.5px;letter-spacing:.18em;color:var(--sub)}
 
@@ -1769,26 +1792,25 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
         <h1 class="hero-title" id="heroTitle">寻一段故事</h1>
         <p class="hero-sub" id="heroSub">于山水之间，落笔成篇</p>
         <div class="hero-input">
-          <input type="text" id="ideaInput" placeholder="写下一个念头，或留空让它自己起笔" autocomplete="off">
-          <button class="hero-go" id="heroGoBtn" aria-label="开始">→</button>
+          <input type="text" id="ideaInput" placeholder="写一句念头，留空也可以" autocomplete="off">
         </div>
       </div>
 
-      <div class="dice-block">
-        <button class="dice-btn" id="diceBtn">
-          <span class="dice-face" id="diceFace"></span>
-          <span class="dice-text"><b>掷个骰子</b><em>随机替你配一组方向，不满意再掷</em></span>
-          <span class="dice-arrow">›</span>
-        </button>
-        <div class="dice-result" id="diceResult"></div>
+      <div class="hero-tools" id="heroTools">
+        <button class="hero-tool" id="pickToggle" type="button"><span id="pickCount">尚未选择</span><i class="hero-chev">⌄</i></button>
+        <span class="hero-sep"></span>
+        <button class="hero-tool" id="diceBtn" type="button"><span class="dice-face" id="diceFace" aria-hidden="true"></span>随机一组</button>
+        <span class="hero-sep"></span>
+        <button class="hero-tool" id="advQuick" type="button">全部设定</button>
       </div>
+      <div class="dice-result" id="diceResult"></div>
 
-      <div class="pick-block">
-        <div class="pick-head"><span id="pickCount">尚未选择</span><button class="pick-clear" id="pickClearBtn">清空</button></div>
+      <div class="pick-block" id="pickBlock">
+        <div class="pick-head"><span>已 选 方 向</span><button class="pick-clear" id="pickClearBtn">清空</button></div>
         <div class="pick-list" id="pickList"></div>
       </div>
 
-      <button class="btn btn-primary btn-block gen-cta" id="openGenerateBtn">生成同人文</button>
+      <button class="btn btn-primary btn-block gen-cta" id="openGenerateBtn">开 卷 · 落 笔</button>
 
       <div class="recent-block" id="recentBlock"></div>
 
@@ -1847,6 +1869,29 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
         </div>
         <input type="file" id="avatarInput" accept="image/*" style="display:none">
         <div class="account-tip">点头像可更换 · 头像与名字只存在这台设备上，会跟着整库备份一起走</div>
+      </div>
+
+      <!-- 应用更新 -->
+      <div class="settings-section" id="sec-update">
+        <div class="section-header"><div><div class="section-title">应用更新</div><div class="section-desc">页内直接换新版，不用删图标</div></div><span class="chevron">⌄</span></div>
+        <div class="section-body">
+          <div class="field">
+            <label class="field-label">更新源</label>
+            <div id="updateSrcMasked" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 14px;">
+              <span style="font-size:13px;color:var(--text);">已内置更新源<span style="color:var(--sub);">（隐藏）</span></span>
+              <button class="btn btn-outline" style="flex:0 0 auto;padding:5px 12px;font-size:12px;" onclick="toggleUpdateSrc()">更换</button>
+            </div>
+            <div id="updateSrcEdit" style="display:none;margin-top:10px;">
+              <input type="text" id="updateUrl" class="text-input" placeholder="https://raw.githubusercontent.com/…/index.html" autocomplete="off" spellcheck="false">
+              <p class="field-hint" style="font-size:11px;color:var(--sub);line-height:1.6;margin-top:8px;">留空即用内置地址。自己填会覆盖内置的，支持 GitHub 文件页链接（自动转 raw）。</p>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="checkUpdate(true)">检查并更新</button>
+          <div class="btn-row">
+            <button class="btn btn-outline" style="flex:1" onclick="clearUpdateCache()">清除更新缓存</button>
+          </div>
+          <p class="field-hint" id="updateStatus" style="font-size:11.5px;color:var(--sub);line-height:1.7;margin-top:12px;">当前版本：<span id="curVersion">-</span></p>
+        </div>
       </div>
 
       <!-- API预设管理 -->
@@ -1961,29 +2006,6 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
             <button class="btn btn-outline" style="flex:1" onclick="editLibItem('styles')">+ 手动新建</button>
             <button class="btn btn-outline" style="flex:1" onclick="triggerImport('styles')">导入文件</button>
           </div>
-        </div>
-      </div>
-
-      <!-- 外观与重置 -->
-      <div class="settings-section" id="sec-update">
-        <div class="section-header"><div><div class="section-title">应用更新</div><div class="section-desc">页内直接换新版，不用删图标</div></div><span class="chevron">⌄</span></div>
-        <div class="section-body">
-          <div class="field">
-            <label class="field-label">更新源</label>
-            <div id="updateSrcMasked" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 14px;">
-              <span style="font-size:13px;color:var(--text);">已内置更新源<span style="color:var(--sub);">（隐藏）</span></span>
-              <button class="btn btn-outline" style="flex:0 0 auto;padding:5px 12px;font-size:12px;" onclick="toggleUpdateSrc()">更换</button>
-            </div>
-            <div id="updateSrcEdit" style="display:none;margin-top:10px;">
-              <input type="text" id="updateUrl" class="text-input" placeholder="https://raw.githubusercontent.com/…/index.html" autocomplete="off" spellcheck="false">
-              <p class="field-hint" style="font-size:11px;color:var(--sub);line-height:1.6;margin-top:8px;">留空即用内置地址。自己填会覆盖内置的，支持 GitHub 文件页链接（自动转 raw）。</p>
-            </div>
-          </div>
-          <button class="btn btn-primary btn-block" onclick="checkUpdate(true)">检查并更新</button>
-          <div class="btn-row">
-            <button class="btn btn-outline" style="flex:1" onclick="clearUpdateCache()">清除更新缓存</button>
-          </div>
-          <p class="field-hint" id="updateStatus" style="font-size:11.5px;color:var(--sub);line-height:1.7;margin-top:12px;">当前版本：<span id="curVersion">-</span></p>
         </div>
       </div>
 
@@ -2382,7 +2404,7 @@ const state = {
   streaming: true,
   characters: [], masks: [], worldviews: [], worldbooks: [],
   styles: DEFAULT_STYLES.map(s=>({...s})),
-  seedBlurb:'',
+  seedBlurb:'', pendingCast:[],
   appIcon: '', // 存储自定义图标 base64
   customFont: null // 存储用户上传的自定义字体
 };
@@ -2545,7 +2567,7 @@ let currentPage = 'search';
 function pageTitleFor(p, ly){
   if(ly === 'mag') return ({search:'SEARCH',shelf:'SHELF',settings:'SETTINGS',mini:'MINI'}[p] || p);
   if(ly === 'ao3') return ({search:'Search the Archive',shelf:'Bookmarks',settings:'Preferences',mini:'Little Theater'}[p] || p);
-  return ({search:'搜索',shelf:'书架',settings:'设置',mini:'小剧场'}[p] || p);
+  return ({search:'白水鉴心',shelf:'书架',settings:'设置',mini:'小剧场'}[p] || p);
 }
 function switchPage(p){
   currentPage = p;
@@ -2553,7 +2575,7 @@ function switchPage(p){
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===p));
   $('#headerTitle').textContent = pageTitleFor(p, layoutNow());
   const hs = document.getElementById('headerSearchBtn');
-  if(hs) hs.classList.toggle('plain', p !== 'search');
+  if(hs) hs.classList.toggle('plain', p === 'search' && layoutNow() !== 'ao3');
   if(p !== 'settings'){
     document.querySelectorAll('#page-settings .settings-section.expanded').forEach(s=>s.classList.remove('expanded'));
   }
@@ -2711,6 +2733,8 @@ function renderPick(){
   const cnt = document.getElementById('pickCount');
   if(cnt) cnt.textContent = picks.length ? ('已选 ' + picks.length + ' 项') : '尚未选择';
   const clr = document.getElementById('pickClearBtn'); if(clr) clr.disabled = !picks.length;
+  const pt = document.getElementById('pickToggle');
+  if(pt){ pt.classList.toggle('on', picks.length > 0 || (document.getElementById('pickBlock')||{}).classList?.contains('open')); }
   list.innerHTML = picks.length
     ? picks.map(p => `<button class="pick-chip" data-g="${p.g}" data-t="${esc(p.t)}">${esc(p.t)}<i>×</i></button>`).join('')
     : '<span class="pick-empty">不选也行，留空让 AI 自由发挥</span>';
@@ -2766,6 +2790,8 @@ function rollDice(){
       res.innerHTML = `<span class="dice-kicker">这 次 写</span><b>${names.map(esc).join(' · ')}</b>`;
       res.classList.add('show');
     }
+    const pt = document.getElementById('pickToggle');
+    if(pt) pt.classList.add('on');
     showDice(face, 1 + Math.floor(Math.random() * 6));
     delete btn.dataset.rolling;
   }
@@ -2971,6 +2997,28 @@ function applyHeroName(){
   }
   if(hs) hs.textContent = '于山水之间，落笔成篇';
 }
+function bindHeroTools(){
+  const pt = document.getElementById('pickToggle');
+  const pb = document.getElementById('pickBlock');
+  if(pt && pb){
+    pt.onclick = () => {
+      const open = pb.classList.toggle('open');
+      pt.classList.toggle('expanded', open);
+      pt.classList.toggle('on', open || allPicked().length > 0);
+    };
+  }
+  const aq = document.getElementById('advQuick');
+  if(aq) aq.onclick = () => {
+    const adv = document.getElementById('advPanel');
+    if(!adv) return;
+    const willOpen = !adv.open;
+    adv.open = willOpen;
+    if(willOpen){
+      if(typeof renderTags === 'function') renderTags();
+      setTimeout(()=>adv.scrollIntoView({behavior:'smooth', block:'start'}), 30);
+    }
+  };
+}
 function bindHeroControls(){
   const idea = document.getElementById('ideaInput');
   if(idea){
@@ -3018,6 +3066,7 @@ function ssSheetHtml(){
     <div class="ss-recs" id="ssRecs"></div>
     <div class="ss-sec-h"><span>AI 替你起 5 本</span><span id="ssSeedN">按当前标签</span></div>
     <button class="ss-seed-btn" id="ssSeedBtn">让 AI 拟 5 个书名与简介</button>
+    <div class="ss-seed-hint" id="ssSeedHint"></div>
     <div class="ss-seeds" id="ssSeeds"></div>`;
 }
 function ssRender(q){
@@ -3062,6 +3111,7 @@ function ssRenderSeeds(){
   box.innerHTML = seeds.slice(0,5).map((s,i)=>`<div class="ss-seed" data-card="${i}" style="cursor:pointer">
       <div class="ss-seed-no">No.${i+1}</div>
       <div class="ss-seed-t">${esc(s.title||'无题')}</div>
+      ${castLine(s) ? `<div class="ss-seed-cast">${esc(castLine(s))}</div>` : ''}
       <div class="ss-seed-x">${esc(s.intro||'')}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
         <button class="ss-seed-go" data-seed="${i}">就以这本开篇 →</button>
@@ -3092,6 +3142,16 @@ function fixJsonNewlines(t){
 function seedUnescape(t){
   return String(t||'').replace(/\\r\\n|\\n/g,'\n').replace(/\\"/g,'"').replace(/\\\\/g,'\\').trim();
 }
+function castPool(){
+  return (state.characters||[]).map(c=>({
+    id:c.id, name:String(c.title||'').trim(),
+    brief:String(c.content||'').replace(/\s+/g,' ').slice(0,70)
+  })).filter(x=>x.name);
+}
+function castLine(seed){
+  const c = (seed && seed.cast) || [];
+  return c.length ? c.join(' × ') : '';
+}
 function parseSeedJson(raw){
   let s = String(raw||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
   const a = s.indexOf('['), b = s.lastIndexOf(']');
@@ -3101,7 +3161,9 @@ function parseSeedJson(raw){
     if(Array.isArray(arr)) return arr.map(x=>({
       title:String(x.title||x.name||'').trim(),
       intro:String(x.intro||x.summary||x.desc||'').trim(),
-      blurb:seedUnescape(x.blurb||x.synopsis||x.full||x.long||'')
+      blurb:seedUnescape(x.blurb||x.synopsis||x.full||x.long||''),
+      cast:(Array.isArray(x.cast)?x.cast:[]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,3),
+      world:String(x.world||'').trim()
     })).filter(x=>x.title);
   }catch(e){}
   // 再试一次：修掉字符串里的裸换行
@@ -3110,7 +3172,9 @@ function parseSeedJson(raw){
     if(Array.isArray(arr)) return arr.map(x=>({
       title:String(x.title||x.name||'').trim(),
       intro:String(x.intro||x.summary||x.desc||'').trim(),
-      blurb:seedUnescape(x.blurb||x.synopsis||x.full||x.long||'')
+      blurb:seedUnescape(x.blurb||x.synopsis||x.full||x.long||''),
+      cast:(Array.isArray(x.cast)?x.cast:[]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,3),
+      world:String(x.world||'').trim()
     })).filter(x=>x.title);
   }catch(e){}
   // 兜底：按 title 切块抓
@@ -3120,7 +3184,9 @@ function parseSeedJson(raw){
     if(!t) return;
     const mi = seg.match(/"intro"\s*:\s*"([\s\S]*?)"\s*[,}]/);
     const mb = seg.match(/"blurb"\s*:\s*"([\s\S]*?)"\s*[,}]/);
-    out.push({ title:t, intro: mi ? seedUnescape(mi[1]) : '', blurb: mb ? seedUnescape(mb[1]) : '' });
+    const mc = seg.match(/"cast"\s*:\s*\[([^\]]*)\]/);
+    out.push({ title:t, intro: mi ? seedUnescape(mi[1]) : '', blurb: mb ? seedUnescape(mb[1]) : '',
+      cast: mc ? mc[1].split(',').map(v=>v.replace(/["'\s]/g,'')).filter(Boolean) : [] });
   });
   return out;
 }
@@ -3142,11 +3208,24 @@ async function aiSeeds(){
       + `   · 最后一段落一个钩子或一句转折，让人想知道后面怎么走，但不要剧透结局；\n`
       + `   · 人称统一（第一或第三人称择一），语气克制、有画面感。\n`
       + `blurb 必须是一个合法的 JSON 字符串：段落之间用两个字符「\\n」分隔，不要在里面真的换行；引号请用「」或“”，不要在字符串里出现未转义的英文双引号。\n`
-      + `严格只输出 JSON 数组，不要代码块、不要多余文字，格式：\n[{"title":"书名","intro":"一句话钩子","blurb":"第一段文字\\n第二段文字\\n第三段文字"}]`;
-    const raw = await callAI([{role:'system',content:sys},{role:'user',content:user}]);
+      + `严格只输出 JSON 数组，不要代码块、不要多余文字，格式：\n[{"title":"书名","intro":"一句话钩子","cast":["角色A","角色B"],"world":"一句话场景","blurb":"第一段文字\\n第二段文字\\n第三段文字"}]`;
+    const cast = castPool();
+    let castRule = '';
+    if(cast.length){
+      castRule = `\n【可用角色】以下是读者自己的角色库：\n`
+        + cast.map((c,i)=>`${i+1}. ${c.name}${c.brief ? '：' + c.brief : ''}`).join('\n')
+        + (cast.length >= 2
+            ? `\n每本从上面挑 2 位做主角，5 本尽量用不同的组合；主角必须是上面的人，不许改名、不许换人。书名与文案要认得出这两个人，写他们之间具体的关系与冲突，不要写成陌生人。`
+              + `\ncast 是长度为 2 的数组，照抄这两个人的名字。`
+            : `\n只有这一位角色可用，每本都以 TA 为主角，另配一个对手/搭档（可新造，但要围着 TA 写），5 本换不同的关系角度。`
+              + `\ncast 是数组，第一项必须是「${cast[0].name}」，第二项写那位新角色。`)
+        + `\nworld 是一句话场景/世界（15-25 字）。\n`;
+    }
+    const raw = await callAI([{role:'system',content:sys},{role:'user',content:user + castRule}]);
     const arr = parseSeedJson(raw);
     if(!arr.length) throw new Error('模型返回的格式没法解析，再点一次试试');
-    state.seeds = arr.slice(0,5).map(x=>({title:x.title, intro:x.intro, blurb:x.blurb||'', tags:tags.slice(), ts:Date.now()}));
+    state.seeds = arr.slice(0,5).map(x=>({title:x.title, intro:x.intro, blurb:x.blurb||'', tags:tags.slice(),
+      cast:(x.cast||[]).slice(0,3), world:x.world||'', ts:Date.now()}));
     save(); ssRenderSeeds();
     if(!state.seeds.some(x=>x.blurb)) toast('这次只给了短简介，点开卡片可以补完整文案');
   }catch(e){
@@ -3161,10 +3240,15 @@ function openSeedCard(i){
   const paras = raw.split(/\n+/).filter(t=>t.trim())
     .map(t=>'<p style="margin:0 0 15px;line-height:1.98;font-size:14.5px;text-align:justify;letter-spacing:.01em">'+esc(t.trim())+'</p>').join('');
   const tags = (s.tags||[]);
+  const castRow = castLine(s)
+    ? '<div style="font-size:12px;letter-spacing:.08em;color:var(--accent);margin:0 0 10px">'+esc(castLine(s))+'</div>' : '';
+  const worldRow = (s.world && String(s.world).trim())
+    ? '<div style="font-size:11.5px;line-height:1.8;color:var(--sub);margin:0 0 14px">'+esc(String(s.world).trim())+'</div>' : '';
   const chips = tags.length
     ? '<div style="display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px">' + tags.slice(0,8).map(t=>'<span style="font-size:11px;letter-spacing:.04em;color:var(--sub);border:1px solid var(--border);border-radius:20px;padding:4px 11px">'+esc(t)+'</span>').join('') + '</div>'
     : '';
   const body = '<div style="font-family:\'Songti SC\',\'SimSun\',serif;font-size:22px;letter-spacing:.06em;margin:0 0 8px">'+esc(s.title||'无题')+'</div>'
+    + castRow + worldRow
     + chips
     + '<div style="font-size:10.5px;letter-spacing:.2em;color:var(--sub);margin:0 0 16px">作 品 简 介</div>'
     + (paras || '<p style="font-size:13px;color:var(--sub)">这条还没有简介</p>')
@@ -3199,6 +3283,8 @@ async function aiFillBlurb(i){
     const sys = '你是一位资深同人小说策划编辑，熟悉中文网文与同人圈的口味。只输出文案正文，不写解释、不写标题、不用代码块。';
     const user = '书名：《' + (s.title||'') + '》\n'
       + '标签：' + ((s.tags||[]).join('、') || '（无）') + '\n'
+      + ((s.cast&&s.cast.length) ? ('主角：' + s.cast.join('、') + '\n文案必须围绕这两个人写，写出他们之间的具体关系与本作独有的处境。\n') : '')
+      + ((s.world&&String(s.world).trim()) ? ('场景：' + String(s.world).trim() + '\n') : '')
       + '已有一句话钩子：' + (s.intro||'（无）') + '\n\n'
       + '请按晋江文案的写法，为这本书写完整文案，350-480 字：\n'
       + '· 分 3-4 个自然段，段与段之间换行，不用小标题、不用分点、不要写「文案」二字；\n'
@@ -3246,6 +3332,7 @@ function useSeed(i){
   state.seedTitle = s.title || '';
   state.seedIntro = s.intro || '';
   state.seedBlurb = s.blurb || '';
+  state.pendingCast = (s.cast||[]).slice();
   if(s.tags && s.tags.length){
     state.selectedTags = {};
     s.tags.forEach(t=>{ const g=groupOfTag(t); if(g){ state.selectedTags[g]=state.selectedTags[g]||[]; if(state.selectedTags[g].indexOf(t)<0) state.selectedTags[g].push(t); } });
@@ -3264,7 +3351,16 @@ function openSearch(){
   if(sb) sb.onclick = aiSeeds;
   const mc = document.getElementById('modalClose');
   if(mc) mc.onclick = closeModal;
-  ssRender(''); ssRenderSeeds();
+  ssRender(''); ssRenderSeeds(); ssSeedHint();
+}
+function ssSeedHint(){
+  const el = document.getElementById('ssSeedHint'); if(!el) return;
+  const n = castPool().length;
+  el.textContent = n >= 2
+    ? `会从你的角色库挑人：库里 ${n} 位，5 本轮着配成不同的对`
+    : (n === 1
+        ? '角色库只有 1 位，故事会围着 TA 写；再加一张卡，才能写出两个人的拉扯'
+        : '角色库是空的，拟出来的也是全新人物。想让故事落在你写的人身上，先去「角色库」加两张卡。');
 }
 
 function initHome(){
@@ -3276,8 +3372,11 @@ function initHome(){
   const meta = document.getElementById('advMeta');
   const total = TAGS.reduce((n,g)=>n+tagListOf(g).length,0);
   if(meta) meta.textContent = TAGS.length + ' 组 · ' + total + ' 个';
-  if(adv) adv.open = (layoutNow()==='classic');
+  if(adv) adv.open = false;
   bindHeroControls();
+  bindHeroTools();
+  const hs0 = document.getElementById('headerSearchBtn');
+  if(hs0 && currentPage === 'search' && layoutNow() !== 'ao3') hs0.classList.add('plain');
   const clr = document.getElementById('pickClearBtn');
   if(clr) clr.onclick = () => { state.selectedTags = {}; save(); renderTags(); renderPick();
     const r = document.getElementById('diceResult'); if(r){ r.classList.remove('show'); r.innerHTML=''; } };
@@ -3309,12 +3408,12 @@ function onLayoutChange(ly){
   applyHeroName();
   bindHeroControls();
   const advP = document.getElementById('advPanel');
-  if(advP) advP.open = (ly==='classic');
+  if(advP) advP.open = false;
   const hd = document.getElementById('headerTitle');
   if(hd) hd.textContent = pageTitleFor(currentPage, ly);
   const cta = document.getElementById('openGenerateBtn');
   if(cta) cta.textContent = ly==='ao3' ? 'Post New Work'
-    : (ly==='shuge' ? '开 卷 · 落 笔' : (ly==='mag' ? 'WRITE THIS ISSUE  →' : '生成同人文'));
+    : (ly==='mag' ? 'WRITE THIS ISSUE  →' : '开 卷 · 落 笔');
   const kick = document.querySelector('.hero-kicker');
   if(kick) kick.textContent = ly==='mag' ? '2026 WINTER · 同人创作' : '同 人 创 作';
   const sub = document.getElementById('heroSub');
@@ -3796,14 +3895,22 @@ function openGenerateModal() {
   if (!tags.length && !idea) return toast('选一个方向，或先写一句灵感');
   
   const hasLib = ['characters','masks','worldviews','worldbooks'].some(k=>(state[k]||[]).length);
-  let checkHtml = hasLib ? '<div class="field"><label class="field-label">勾选本次使用的设定</label>' : '<div class="field" style="display:none">';
-  const buildChecks = (key, label) => {
+  const pendCast = (state.pendingCast||[]).map(n=>String(n||'').trim()).filter(Boolean);
+  const castIds = pendCast.length
+    ? (state.characters||[]).filter(c=>pendCast.indexOf(String(c.title||'').trim())>-1).map(c=>c.id) : [];
+  let checkHtml = hasLib ? '<div class="field"><label class="field-label">本次使用的设定</label>' : '<div class="field" style="display:none">';
+  // mode: 'cast' 只勾这本的角色 · 'all' 全勾 · 'none' 不勾
+  const buildChecks = (key, label, mode) => {
     if(!state[key] || !state[key].length) return '';
     let h = `<div style="margin-top:8px;font-size:12px;color:var(--sub)">${label}:</div>`;
-    h += state[key].map(x => `<label style="display:inline-flex;align-items:center;margin-right:12px;margin-top:4px;font-size:13px;"><input type="checkbox" value="${x.id}" style="margin-right:4px;"> ${esc(x.title)}</label>`).join('');
+    h += state[key].map(x => {
+      const on = mode === 'all' ? true
+        : (mode === 'cast' ? (castIds.length ? castIds.indexOf(x.id) > -1 : true) : false);
+      return `<label style="display:inline-flex;align-items:center;margin-right:12px;margin-top:4px;font-size:13px;"><input type="checkbox" value="${x.id}"${on ? ' checked' : ''} style="margin-right:4px;"> ${esc(x.title)}</label>`;
+    }).join('');
     return h;
   };
-  checkHtml += buildChecks('characters', '角色') + buildChecks('masks', '面具') + buildChecks('worldviews', '世界观') + buildChecks('worldbooks', '世界书') + '</div>';
+  checkHtml += buildChecks('characters', '角色', 'cast') + buildChecks('masks', '面具', 'all') + buildChecks('worldviews', '世界观', 'all') + buildChecks('worldbooks', '世界书', 'none') + '</div>';
 
   const styleOptions = state.styles.map(s => `<option value="${esc(s.title)}">${esc(s.title)}</option>`).join('');
 
@@ -3935,7 +4042,7 @@ async function handleGenerate(tags) {
     state.shelf.unshift(newArticle); 
     state.genLog = [{ id:'g_'+Date.now(), title:newArticle.title, tags:tags.slice(), ts:Date.now() }]
       .concat(state.genLog||[]).slice(0,10);
-    state.seedTitle = ''; state.seedIntro = ''; state.seedBlurb = '';
+    state.seedTitle = ''; state.seedIntro = ''; state.seedBlurb = ''; state.pendingCast = [];
     save(); renderShelf();
     closeModal(); 
     toast('生成成功');
