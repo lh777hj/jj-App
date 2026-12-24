@@ -1,0 +1,11 @@
+{
+  "name": "jj-app-music-backend",
+  "private": true,
+  "engines": {
+    "node": "20.x"
+  },
+  "dependencies": {
+    "@neteasecloudmusicapienhanced/api": "4.42.0",
+    "qqmusic-api-enhanced": "1.0.11"
+  }
+}
