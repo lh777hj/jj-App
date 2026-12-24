@@ -103,7 +103,8 @@ function createHandler(options = {}) {
     }
 
     const url = new URL(req.url || '/', 'http://localhost');
-    const path = url.pathname.replace(/\/$/, '') || '/';
+    const routedPath = url.searchParams.get('__path');
+    const path = (routedPath || url.pathname).replace(/\/$/, '') || '/';
 
     if ((path === '/' || path === '/health' || path === '/api/health') && req.method === 'GET') {
       return ok(res, {
