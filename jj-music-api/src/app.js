@@ -272,4 +272,7 @@ function createHandler(options = {}) {
   };
 }
 
-module.exports = { createHandler, isOriginAllowed };
+module.exports = createHandler();
+module.exports.createHandler = createHandler;
+module.exports.isOriginAllowed = isOriginAllowed;
+module.exports.default = module.exports;
