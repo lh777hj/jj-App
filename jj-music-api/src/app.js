@@ -73,8 +73,16 @@ function upstreamError(error) {
 
 function createHandler(options = {}) {
   const env = options.env || process.env;
-  const netease = options.netease || require('@neteasecloudmusicapienhanced/api');
-  const qq = options.qq || require('qqmusic-api-enhanced');
+  let netease = options.netease || null;
+  let qq = options.qq || null;
+  const getNetease = () => (netease ||= require('@neteasecloudmusicapienhanced/api'));
+  const getQQ = async () => {
+    if (!qq) {
+      const mod = await import('qqmusic-api-enhanced');
+      qq = mod.default && Object.keys(mod).length <= 1 ? mod.default : { ...mod.default, ...mod };
+    }
+    return qq;
+  };
 
   return async function handler(req, res) {
     const origin = req.headers?.origin || '';
@@ -115,10 +123,10 @@ function createHandler(options = {}) {
       const cookie = typeof body.cookie === 'string' ? body.cookie : '';
 
       if (path === '/api/netease/qr/create' && req.method === 'POST') {
-        const keyRes = await netease.login_qr_key({ timestamp: Date.now() });
+        const keyRes = await getNetease().login_qr_key({ timestamp: Date.now() });
         const key = keyRes?.body?.data?.unikey || keyRes?.body?.unikey;
         if (!key) throw new Error('网易云没有返回二维码 key');
-        const qrRes = await netease.login_qr_create({ key, qrimg: true, timestamp: Date.now() });
+        const qrRes = await getNetease().login_qr_create({ key, qrimg: true, timestamp: Date.now() });
         const data = qrRes?.body?.data || {};
         return ok(res, {
           platform: 'netease',
@@ -131,13 +139,13 @@ function createHandler(options = {}) {
 
       if (path === '/api/netease/qr/check' && req.method === 'POST') {
         if (!body.key) return fail(res, 400, 'KEY_REQUIRED', '缺少二维码 key', corsOrigin);
-        const result = await netease.login_qr_check({ key: body.key, timestamp: Date.now() });
+        const result = await getNetease().login_qr_check({ key: body.key, timestamp: Date.now() });
         return ok(res, normalizeNeteaseQrStatus(result?.body, result?.cookie), corsOrigin);
       }
 
       if (path === '/api/qq/qr/create' && req.method === 'POST') {
         const type = ['qq', 'wx', 'mobile'].includes(body.type) ? body.type : 'qq';
-        const result = await qq.login_qr_create({ type });
+        const result = await (await getQQ()).login_qr_create({ type });
         const data = result?.body || {};
         if (!data.qrimg && !data.qrcode && !data.url && !data.qrurl) {
           throw new Error(data.message || 'QQ音乐没有返回二维码');
@@ -162,7 +170,7 @@ function createHandler(options = {}) {
       if (path === '/api/qq/qr/check' && req.method === 'POST') {
         const session = body.session && typeof body.session === 'object' ? body.session : body;
         const type = ['qq', 'wx', 'mobile'].includes(session.type) ? session.type : 'qq';
-        const result = await qq.login_qr_check({
+        const result = await (await getQQ()).login_qr_check({
           type,
           qrsig: session.qrsig || undefined,
           ptqrtoken: session.ptqrtoken || undefined,
@@ -183,8 +191,8 @@ function createHandler(options = {}) {
           if (!q) return fail(res, 400, 'QUERY_REQUIRED', '请输入歌名或歌手', corsOrigin);
           const limit = Math.min(Math.max(Number(body.limit) || 20, 1), 50);
           const result = platform === 'netease'
-            ? await netease.cloudsearch({ keywords: q, type: 1, limit, cookie })
-            : await qq.search({ keywords: q, type: 0, limit, cookie });
+            ? await getNetease().cloudsearch({ keywords: q, type: 1, limit, cookie })
+            : await (await getQQ()).search({ keywords: q, type: 0, limit, cookie });
           return ok(res, { platform, tracks: normalizeSearch(platform, result?.body) }, corsOrigin);
         }
 
@@ -192,16 +200,16 @@ function createHandler(options = {}) {
           const id = String(body.id || '').trim();
           if (!id) return fail(res, 400, 'ID_REQUIRED', '缺少歌曲 ID', corsOrigin);
           if (platform === 'netease') {
-            let result = await netease.song_url_v1({ id, level: body.quality || 'exhigh', cookie });
+            let result = await getNetease().song_url_v1({ id, level: body.quality || 'exhigh', cookie });
             let item = result?.body?.data?.[0];
             if (!item?.url && (body.quality || 'exhigh') !== 'standard') {
-              result = await netease.song_url_v1({ id, level: 'standard', cookie });
+              result = await getNetease().song_url_v1({ id, level: 'standard', cookie });
               item = result?.body?.data?.[0];
             }
             if (!item?.url) return fail(res, 404, 'PLAY_URL_UNAVAILABLE', '这首歌暂时拿不到播放地址，可能是会员或版权限制', corsOrigin);
             return ok(res, { platform, id, url: item.url, type: item.type || '', expiresAt: item.expi ? Date.now() + Number(item.expi) * 1000 : null }, corsOrigin);
           }
-          const result = await qq.song_url({ id, type: body.quality || '320', cookie });
+          const result = await (await getQQ()).song_url({ id, type: body.quality || '320', cookie });
           const item = result?.body?.data?.[0];
           if (!item?.url) return fail(res, 404, 'PLAY_URL_UNAVAILABLE', '这首歌暂时拿不到播放地址，可能是会员或版权限制', corsOrigin);
           return ok(res, { platform, id, url: item.url, type: item.type || '', expiresAt: item.expiration || null }, corsOrigin);
@@ -210,7 +218,7 @@ function createHandler(options = {}) {
         if (action === 'playlist-tracks') {
           if (platform !== 'qq') return fail(res, 400, 'UNSUPPORTED_PLATFORM', '网易云歌单请使用页内歌单播放器', corsOrigin);
           if (!body.id) return fail(res, 400, 'ID_REQUIRED', '缺少歌单 ID', corsOrigin);
-          const result = await qq.playlist_track_all({ id: body.id, limit: 100, cookie });
+          const result = await (await getQQ()).playlist_track_all({ id: body.id, limit: 100, cookie });
           const songs = result?.body?.songs || [];
           return ok(res, { platform, tracks: normalizeSearch(platform, { songs }) }, corsOrigin);
         }
@@ -218,7 +226,7 @@ function createHandler(options = {}) {
         if (action === 'status') {
           if (!cookie) return ok(res, { platform, loggedIn: false }, corsOrigin);
           if (platform === 'netease') {
-            const result = await netease.login_status({ cookie });
+            const result = await getNetease().login_status({ cookie });
             const profile = result?.body?.data?.profile || result?.body?.profile;
             const account = result?.body?.data?.account || result?.body?.account;
             return ok(res, {
@@ -227,7 +235,7 @@ function createHandler(options = {}) {
               user: profile ? { id: String(profile.userId || ''), nickname: profile.nickname || '', avatar: profile.avatarUrl || '' } : null,
             }, corsOrigin);
           }
-          const result = await qq.login_status({ cookie });
+          const result = await (await getQQ()).login_status({ cookie });
           const data = result?.body || {};
           return ok(res, {
             platform,
@@ -242,14 +250,14 @@ function createHandler(options = {}) {
           if (platform === 'netease') {
             let uid = body.uid;
             if (!uid) {
-              const status = await netease.login_status({ cookie });
+              const status = await getNetease().login_status({ cookie });
               uid = status?.body?.data?.profile?.userId || status?.body?.profile?.userId || status?.body?.data?.account?.id;
             }
             if (!uid) return fail(res, 401, 'LOGIN_EXPIRED', '网易云登录已失效，请重新扫码', corsOrigin);
-            const result = await netease.user_playlist({ uid, limit: 100, cookie });
+            const result = await getNetease().user_playlist({ uid, limit: 100, cookie });
             return ok(res, { platform, playlists: normalizePlaylists(platform, result?.body) }, corsOrigin);
           }
-          const result = await qq.user_playlist({ id: body.uid || undefined, limit: 100, cookie });
+          const result = await (await getQQ()).user_playlist({ id: body.uid || undefined, limit: 100, cookie });
           return ok(res, { platform, playlists: normalizePlaylists(platform, result?.body) }, corsOrigin);
         }
       }
