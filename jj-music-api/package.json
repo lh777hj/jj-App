@@ -1,0 +1,1 @@
+{"name":"jj-music-api","version":"1.0.0","private":true,"type":"commonjs","engines":{"node":">=20"},"scripts":{"start":"node src/server.js","test":"node --test"},"dependencies":{"@neteasecloudmusicapienhanced/api":"4.42.0","qqmusic-api-enhanced":"1.0.11"}}
