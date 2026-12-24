@@ -2,7 +2,7 @@
   "name": "jj-app-music-backend",
   "private": true,
   "engines": {
-    "node": "20.x"
+    "node": "22.x"
   },
   "dependencies": {
     "@neteasecloudmusicapienhanced/api": "4.42.0",
