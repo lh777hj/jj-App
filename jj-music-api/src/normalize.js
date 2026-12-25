@@ -99,10 +99,10 @@ function normalizePlaylists(platform, body) {
       return;
     }
     if (typeof value !== 'object') return;
-    const id = text(value.dissid || value.diss_id || value.tid || value.dirid || value.dir_id || value.playlist_id || value.id);
-    const title = stripHtml(value.dissname || value.title || value.name || value.dirname);
+    const id = text(value.tid || value.dissid || value.diss_id || value.dirId || value.dirid || value.dir_id || value.playlist_id || value.id);
+    const title = stripHtml(value.dirName || value.dissname || value.title || value.name || value.dirname);
     const looksLikePlaylist = id && title && (
-      value.dissid || value.diss_id || value.tid || value.dirid || value.dir_id || value.playlist_id || value.songnum || value.song_cnt || value.song_count || value.total_song_num || value.logo || value.picurl || value.pic || value.cover
+      value.dirId || value.dissid || value.diss_id || value.tid || value.dirid || value.dir_id || value.playlist_id || value.songNum || value.songnum || value.song_cnt || value.song_count || value.total_song_num || value.logo || value.picUrl || value.picurl || value.pic || value.cover
     );
     if (looksLikePlaylist && !seen.has(id)) {
       seen.add(id);
@@ -110,8 +110,8 @@ function normalizePlaylists(platform, body) {
         platform,
         id,
         title,
-        cover: text(value.logo || value.picurl || value.cover || value.picUrl || value.pic || value.imgurl),
-        trackCount: Number(value.songnum || value.song_cnt || value.song_count || value.total_song_num || value.songCount || 0) || null,
+        cover: text(value.picUrl || value.bigpicUrl || value.logo || value.picurl || value.cover || value.pic || value.imgurl),
+        trackCount: Number(value.songNum || value.songnum || value.song_cnt || value.song_count || value.total_song_num || value.songCount || 0) || null,
         creator: stripHtml(value.creator?.nick || value.nick || value.creator),
       });
     }
