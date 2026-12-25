@@ -192,7 +192,7 @@ function createHandler(options = {}) {
         return ok(res, normalizeQQQrStatus(result?.body), corsOrigin);
       }
 
-      const match = path.match(/^\/api\/(netease|qq)\/(search|song-url|playlists|playlist-tracks|status|lyric)$/);
+      const match = path.match(/^\/api\/(netease|qq)\/(search|song-url|playlists|playlist-tracks|status|lyric|recommend)$/);
       if (match && req.method === 'POST') {
         const platform = match[1];
         const action = match[2];
@@ -224,6 +224,20 @@ function createHandler(options = {}) {
           const item = result?.body?.data?.[0];
           if (!item?.url) return fail(res, 404, 'PLAY_URL_UNAVAILABLE', '这首歌暂时拿不到播放地址，可能是会员或版权限制', corsOrigin);
           return ok(res, { platform, id, url: item.url, type: item.type || '', expiresAt: item.expiration || null }, corsOrigin);
+        }
+
+        if (action === 'recommend') {
+          if (platform === 'netease') {
+            const result = cookie && typeof getNetease().recommend_songs === 'function'
+              ? await getNetease().recommend_songs({ cookie })
+              : await getNetease().personalized_newsong({ limit: 30, cookie });
+            const songs = result?.body?.data?.dailySongs || result?.body?.result?.map((x) => x.song || x) || [];
+            return ok(res, { platform, tracks: normalizeSearch(platform, { result: { songs } }) }, corsOrigin);
+          }
+          const result = await (await getQQ()).recommend_songs({ type: 5, cookie });
+          const data = result?.body?.data || {};
+          const songs = data.songlist || data.song_list || data.list || data.new_song || [];
+          return ok(res, { platform, tracks: normalizeSearch(platform, { songs: Array.isArray(songs) ? songs : [] }) }, corsOrigin);
         }
 
         if (action === 'lyric') {
