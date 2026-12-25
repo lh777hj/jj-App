@@ -7102,6 +7102,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     profile.className = 'jj-music-profile';
     profile.innerHTML = '<div class="jj-music-avatar">乐</div><div class="jj-music-title">我的音乐</div><div class="jj-music-sub">网易云与 QQ音乐的登录、歌单和设置都在这里</div>';
     mine.appendChild(profile);
+    panel.appendChild(mine);
     mine.appendChild($('jjMusicLoginStatus'));
     mine.appendChild($('jjMusicQrBox'));
     var shortcuts = document.createElement('div');
