@@ -7593,7 +7593,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     }
   }
 
-  document.querySelectorAll('[data-drawer="music"]').forEach(function(btn){ btn.onclick = openPanel; });
+  document.querySelectorAll('[data-drawer="music"]').forEach(function(btn){ btn.addEventListener('click', openPanel); });
   buildMusicApp();
   mask.onclick = closePanel;
   $('jjMusicClose').onclick = closePanel;
