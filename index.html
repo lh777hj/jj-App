@@ -6916,7 +6916,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     font-family:var(--font,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)}
   #jjMusicPanel.show{transform:translateX(0)}
   .jj-music-nav{position:fixed;left:0;right:0;bottom:0;z-index:1203;display:none;grid-template-columns:1fr 1fr 1fr;background:var(--bg,#fff);border-top:1px solid var(--border,#ddd);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
-  #jjMusicPanel.show .jj-music-nav{display:grid}
+  .jj-music-nav.show{display:grid}
   .jj-music-nav button{border:0;background:transparent;color:var(--sub,#888);font-size:14px;padding:10px;cursor:pointer}
   .jj-music-nav button.active{color:var(--text,#111);font-weight:600}
   .jj-music-profile{text-align:center;padding:22px 0 6px}
@@ -7138,7 +7138,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     nav.innerHTML = '<button type="button" data-jj-view="home" class="active">首页</button>' +
       '<button type="button" data-jj-view="login">登录</button>' +
       '<button type="button" data-jj-view="lists">歌单</button>';
-    panel.appendChild(nav);
+    document.body.appendChild(nav);
     showMusicView = function(view){
       home.hidden = view !== 'home';
       login.hidden = view !== 'login';
@@ -7276,6 +7276,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     refreshCharacters();
     mask.classList.add('show');
     panel.classList.add('show');
+    var navEl = document.querySelector('.jj-music-nav'); if (navEl) navEl.classList.add('show');
     if (backendBase()) {
       loadRecommend(cookies.qq && !cookies.netease ? 'qq' : 'netease');
       syncPlaylists(false);
@@ -7284,6 +7285,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   function closePanel(){
     mask.classList.remove('show');
     panel.classList.remove('show');
+    var navEl = document.querySelector('.jj-music-nav'); if (navEl) navEl.classList.remove('show');
     stopQrPolling();
     saveMusic();
   }
