@@ -7006,6 +7006,27 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-player-lyrics{color:#777}
   .jj-player-lyrics .current{color:#e8a87c}
   #jjPlayerComments{color:#eee}
+
+  /* QQ音乐白色播放页 */
+  #jjPlayer{background:#f7f7f9;color:#111;display:flex;flex-direction:column}
+  #jjPlayer .jj-music-close{color:#666;align-self:flex-start}
+  .jj-vinyl{background:repeating-radial-gradient(circle,#d9d9de 0 2px,#c9c9cf 2px 4px);border:1px solid #bbb;box-shadow:0 24px 50px rgba(0,0,0,.14);margin:34px auto 10px}
+  .jj-vinyl::after{right:-4%;top:0;width:6px;height:72%;background:linear-gradient(#fff,#ccc);transform:rotate(14deg);transform-origin:50% 4%}
+  .jj-vinyl.paused::after{transform:rotate(-6deg)}
+  #jjPlayer .jj-music-song{color:#111}
+  #jjPlayer .jj-music-artist{color:#888}
+  .jj-player-lyrics{display:none;flex:1;max-height:none;color:#999;font-size:16px;line-height:2.2}
+  #jjPlayer.show-lyrics .jj-player-lyrics{display:block}
+  #jjPlayer.show-lyrics .jj-vinyl{display:none}
+  .jj-player-lyrics .current{color:var(--jj-accent,#e8a87c);font-weight:700}
+  #jjPlayerSeek{accent-color:var(--jj-accent,#111)}
+  .jj-player-play{background:#111!important;color:#fff!important}
+  #jjPlayer .jj-player-controls button{color:#111}
+  #jjPlayerCommentsWrap{display:none;position:fixed;inset:auto 0 0 0;max-height:72vh;overflow:auto;background:#fff;color:#111;border-radius:20px 20px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));z-index:1450;box-shadow:0 -12px 40px rgba(0,0,0,.2)}
+  #jjPlayerCommentsWrap.show{display:block}
+  #jjCommentsBtn{position:absolute;right:20px;top:52px;border:0;background:#fff;border-radius:999px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.1);cursor:pointer;font-size:14px}
+  #jjLyricBar span{pointer-events:none}
+  #jjLyricBar{color:var(--jj-accent,#fff)}
   .jj-rec-cards{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
   .jj-rec-card{flex:0 0 78%;scroll-snap-align:start;border:0;border-radius:16px;overflow:hidden;position:relative;padding:0;cursor:pointer;background:#ddd;text-align:left}
   .jj-rec-card img{width:100%;height:190px;object-fit:cover;display:block}
@@ -7100,6 +7121,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   <div class="jj-music-song" id="jjPlayerTitle" style="text-align:center"></div>
   <div class="jj-music-artist" id="jjPlayerArtist" style="text-align:center"></div>
   <div class="jj-player-lyrics" id="jjPlayerLyrics"></div>
+  <div style="flex:1"></div>
   <input type="range" id="jjPlayerSeek" min="0" max="1000" value="0">
   <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub,#888)"><span id="jjPlayerNow">0:00</span><span id="jjPlayerTotal">0:00</span></div>
   <div class="jj-player-controls">
@@ -7108,8 +7130,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     <button type="button" id="jjPlayerPlay" class="jj-player-play">❚❚</button>
     <button type="button" id="jjPlayerNext">▶▶|</button>
   </div>
-  <div class="jj-music-title" style="font-size:16px;margin-top:16px">评论</div>
-  <div id="jjPlayerComments"><div class="jj-music-tip">正在加载评论…</div></div>
+  <button type="button" id="jjCommentsBtn">💬 评论</button>
+  <div id="jjPlayerCommentsWrap"><div class="jj-music-title" style="font-size:18px">评论</div>
+  <div id="jjPlayerComments"><div class="jj-music-tip">正在加载评论…</div></div></div>
 </section>
 
 <script>
@@ -7355,6 +7378,25 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     $('jjPlayerArtist').textContent = (track.artist || '') + ' · ' + platformName(track.platform);
     $('jjPlayerLyrics').innerHTML = '<div>正在加载歌词…</div>';
     loadComments(track);
+    sampleAccent(track.cover);
+  }
+
+  function sampleAccent(url){
+    if (!url) return;
+    var img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = function(){
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = 24;
+        var ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 24, 24);
+        var d = ctx.getImageData(0, 0, 24, 24).data, r=0,g=0,b=0,n=0;
+        for (var i=0;i<d.length;i+=16){ var mx=Math.max(d[i],d[i+1],d[i+2]), mn=Math.min(d[i],d[i+1],d[i+2]);
+          if (mx-mn>40 && mx>60 && mx<245){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; } }
+        if (!n) return;
+        var color = 'rgb(' + Math.round(r/n) + ',' + Math.round(g/n) + ',' + Math.round(b/n) + ')';
+        document.documentElement.style.setProperty('--jj-accent', color);
+      } catch(e) {}
+    };
+    img.src = url;
   }
   async function loadComments(track){
     var box = $('jjPlayerComments');
@@ -7381,7 +7423,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     box.querySelectorAll('[data-lyric-i]').forEach(function(el){
       var on = Number(el.getAttribute('data-lyric-i')) === idx;
       el.classList.toggle('current', on);
-      if (on) el.scrollIntoView({ block:'center', behavior:'smooth' });
+      if (on) box.scrollTop = el.offsetTop - box.clientHeight/2 + 20;
     });
   }
   function playNext(step){
@@ -7940,7 +7982,20 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     $(id).addEventListener('change', saveMusic);
   });
 
-  $('jjPlayerClose').onclick = function(){ $('jjPlayer').classList.remove('show'); };
+  $('jjPlayerClose').onclick = function(){ $('jjPlayer').classList.remove('show'); $('jjPlayerCommentsWrap').classList.remove('show'); };
+  $('jjCommentsBtn').onclick = function(){ $('jjPlayerCommentsWrap').classList.toggle('show'); };
+  (function(){
+    var player = $('jjPlayer'), startX = null;
+    player.addEventListener('touchstart', function(e){ startX = e.touches[0].clientX; }, { passive:true });
+    player.addEventListener('touchend', function(e){
+      if (startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX; startX = null;
+      if (dx < -50) player.classList.add('show-lyrics');
+      else if (dx > 50) player.classList.remove('show-lyrics');
+    }, { passive:true });
+    var vinylArea = player;
+    vinylArea.addEventListener('dblclick', function(){ player.classList.toggle('show-lyrics'); });
+  })();
   $('jjMiniPlayer').onclick = function(e){ if (e.target.id !== 'jjMiniPlay') $('jjPlayer').classList.add('show'); };
   $('jjMiniPlay').onclick = function(){ if (!currentAudio) return; if (currentAudio.paused) currentAudio.play(); else currentAudio.pause(); };
   $('jjPlayerPlay').onclick = function(){ if (!currentAudio) return; if (currentAudio.paused) currentAudio.play(); else currentAudio.pause(); };
