@@ -6977,7 +6977,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-music-qr-status{font-size:13px;line-height:1.7;margin-top:8px}
 
   /* 参考视频的音乐 App 风格 */
-  #jjMusicPanel{background:#f2f2f4}
+  #jjMusicPanel{background:#fff}
   .jj-music-title{font-size:26px;font-weight:700;letter-spacing:0}
   .jj-music-track{border:0;border-radius:12px;padding:10px;margin-bottom:2px}
   .jj-music-track img{width:52px;height:52px;border-radius:8px}
@@ -7186,7 +7186,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var tabs = panel.querySelector('.jj-music-tabs');
     panel.insertBefore(home, tabs);
     var recommend = document.createElement('div');
-    recommend.innerHTML = '<div class="jj-music-title" style="font-size:22px;margin-top:6px">精选歌单</div><div class="jj-rec-cards" id="jjRecCards"></div><div class="jj-music-title" style="font-size:22px;margin-top:6px">热歌榜</div>' +
+    recommend.innerHTML = '<div style="display:flex;gap:18px;font-size:17px;margin:4px 0 12px"><b>推荐</b><span style="color:#999">刷歌</span><span style="color:#999">乐馆</span><span style="color:#999">听歌报告</span></div><div class="jj-rec-cards" id="jjRecCards"></div><div class="jj-music-title" style="font-size:20px;margin-top:10px">你的歌单宝藏库</div><div class="jj-rec-cards" id="jjTreasureCards"></div><div class="jj-music-title" style="font-size:20px;margin-top:6px">热歌榜</div>' +
       '<div class="jj-music-row"><button class="jj-music-btn" type="button" id="jjRecNetease">网易云推荐</button>' +
       '<button class="jj-music-btn" type="button" id="jjRecQQ">QQ音乐推荐</button></div>' +
       '<div class="jj-music-queue" id="jjMusicRecommend"></div>';
@@ -7262,7 +7262,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
           var card = document.createElement('button');
           card.type = 'button'; card.className = 'jj-rec-card';
           card.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
-            '<span>' + escHtml(track.title) + '<br><small>' + escHtml(track.artist || '') + '</small></span>';
+            '<span><b style="font-size:20px">' + (cards.children.length === 0 ? 'For You' : (cards.children.length === 1 ? 'Daily 30' : '猜你喜欢')) + '</b><br>' + escHtml(track.title) + ' · ' + escHtml(track.artist || '') + '</span>';
           card.onclick = function(){ playTrack(track, data.tracks, data.tracks.indexOf(track)); };
           cards.appendChild(card);
         });
