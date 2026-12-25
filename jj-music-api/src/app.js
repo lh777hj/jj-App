@@ -258,7 +258,8 @@ function createHandler(options = {}) {
             const result = await getNetease().user_playlist({ uid, limit: 100, cookie });
             return ok(res, { platform, playlists: normalizePlaylists(platform, result?.body) }, corsOrigin);
           }
-          const result = await (await getQQ()).user_playlist({ id: body.uid || undefined, limit: 100, cookie });
+          const uin = String(body.uid || (cookie.match(/(?:^|;\s*)(?:uin|qqmusic_uin|wxuin)=o?(\d+)/) || [])[1] || '');
+          const result = await (await getQQ()).user_playlist({ uin: uin || undefined, cookie });
           return ok(res, { platform, playlists: normalizePlaylists(platform, result?.body) }, corsOrigin);
         }
       }
