@@ -296,11 +296,26 @@ function createHandler(options = {}) {
             }, { cookie, platform: 'web' });
             list = result?.body?.comments || result?.body?.CommentList || result?.body?.comment_list || [];
           }
+          if (!list.length) {
+            try {
+              const params = new URLSearchParams({
+                g_tk: '5381', loginUin: '0', hostUin: '0', format: 'json', inCharset: 'utf8', outCharset: 'utf-8',
+                notice: '0', platform: 'yqq.json', needNewCode: '0', cid: '205360772', reqtype: '2', biztype: '1',
+                topid: String(songId), cmd: '8', needmusiccrit: '0', pagenum: '0', pagesize: '25',
+                lasthotcommentid: '', domain: 'qq.com', ct: '24', cv: '10101010',
+              });
+              const resp = await fetch('https://c.y.qq.com/base/fcgi-bin/fcg_global_comment_h5.fcg?' + params, {
+                headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://y.qq.com/' },
+              });
+              const json = await resp.json();
+              list = json?.hot_comment?.commentlist || json?.comment?.commentlist || [];
+            } catch {}
+          }
           const comments = (Array.isArray(list) ? list : []).slice(0, 30).map((c) => ({
-            user: c.nick || c.nickname || c.user?.nick || '听众',
-            avatar: c.avatar || c.headurl || '',
+            user: c.nick || c.nickname || c.user?.nick || c.rootcommentnick || '听众',
+            avatar: c.avatar || c.headurl || c.rootcommentavatar || '',
             content: c.content || c.rootcommentcontent || '',
-            likes: c.praise_num || c.like_num || c.likes || 0,
+            likes: c.praise_num || c.like_num || c.likes || c.praisenum || 0,
             time: c.time || c.pub_time || null,
           })).filter((c) => c.content);
           return ok(res, { platform, id, comments }, corsOrigin);
