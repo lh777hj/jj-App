@@ -247,7 +247,7 @@ function createHandler(options = {}) {
             const result = await getNetease().lyric({ id, cookie });
             return ok(res, { platform, id, lyric: result?.body?.lrc?.lyric || '' }, corsOrigin);
           }
-          const result = await (await getQQ()).lyric({ id, cookie });
+          const result = await (await getQQ()).lyric({ id, qrc: false, cookie });
           let lyric = result?.body?.lyric || '';
           if (/^\[\d+,\d+\]/m.test(lyric)) {
             lyric = lyric.split(/\r?\n/).map((line) => {
@@ -277,7 +277,14 @@ function createHandler(options = {}) {
             return ok(res, { platform, id, comments }, corsOrigin);
           }
           const qq = await getQQ();
-          const songId = Number(body.songId || (/^\d+$/.test(id) ? id : 0));
+          let songId = Number(body.songId || (/^\d+$/.test(id) ? id : 0));
+          if (!songId && typeof qq.song_detail === 'function') {
+            try {
+              const detail = await qq.song_detail({ id, cookie });
+              const info = detail?.body?.track_info || detail?.body?.data?.[0] || detail?.body || {};
+              songId = Number(info.id || info.songid || 0);
+            } catch {}
+          }
           if (!songId || typeof qq.request !== 'function') return ok(res, { platform, id, comments: [] }, corsOrigin);
           let result = await qq.request('music.globalComment.CommentRead', 'GetHotCommentList', {
             BizType: 1, BizId: String(songId), PageNum: 1, PageSize: 30, LastCommentSeqNo: '',
