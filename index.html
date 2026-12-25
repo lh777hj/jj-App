@@ -6975,6 +6975,40 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-music-qr{text-align:center;border:1px solid var(--border,#ddd);background:#fff;color:#222;border-radius:10px;padding:16px;margin-top:12px}
   .jj-music-qr img{width:min(220px,70vw);aspect-ratio:1;object-fit:contain}
   .jj-music-qr-status{font-size:13px;line-height:1.7;margin-top:8px}
+
+  /* 参考视频的音乐 App 风格 */
+  #jjMusicPanel{background:#f2f2f4}
+  .jj-music-title{font-size:26px;font-weight:700;letter-spacing:0}
+  .jj-music-track{border:0;border-radius:12px;padding:10px;margin-bottom:2px}
+  .jj-music-track img{width:52px;height:52px;border-radius:8px}
+  .jj-music-nav{left:12px;right:72px;bottom:calc(12px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px}
+  .jj-music-nav button{border-radius:999px;padding:9px 4px}
+  .jj-music-nav button.active{background:#e9e9ec}
+  #jjMiniPlayer{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1250;display:none;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:999px;padding:7px 14px 7px 7px;box-shadow:0 10px 30px rgba(0,0,0,.16);cursor:pointer}
+  #jjMiniPlayer.show{display:flex}
+  #jjMiniPlayer img{width:42px;height:42px;border-radius:50%;object-fit:cover;animation:jjSpin 12s linear infinite}
+  #jjMiniPlayer .jj-mini-title{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #jjMiniPlayer .jj-mini-title small{display:block;color:#888;font-size:12px}
+  #jjMiniPlayer button{border:0;background:transparent;font-size:18px;cursor:pointer}
+  @keyframes jjSpin{to{transform:rotate(360deg)}}
+  #jjPlayer{background:#0d0d0f;color:#fff;text-align:left}
+  #jjPlayer .jj-music-close{color:#ccc}
+  .jj-vinyl{width:min(78vw,340px);aspect-ratio:1;margin:26px auto;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1e 2px 4px);display:flex;align-items:center;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,.6);position:relative}
+  .jj-vinyl img{width:58%;height:58%;border-radius:50%;object-fit:cover;animation:jjSpin 16s linear infinite}
+  .jj-vinyl.paused img{animation-play-state:paused}
+  .jj-vinyl::after{content:"";position:absolute;right:6%;top:-4%;width:110px;height:8px;background:#ddd;border-radius:99px;transform:rotate(38deg);transform-origin:right center}
+  #jjPlayer .jj-music-song{color:#fff;font-size:20px;text-align:left!important}
+  #jjPlayer .jj-music-artist{color:#aaa;text-align:left!important}
+  #jjPlayerSeek{accent-color:#e8a87c}
+  .jj-player-play{background:#e8a87c!important;color:#111!important}
+  #jjPlayer .jj-player-controls button{color:#fff}
+  .jj-player-lyrics{color:#777}
+  .jj-player-lyrics .current{color:#e8a87c}
+  #jjPlayerComments{color:#eee}
+  .jj-rec-cards{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
+  .jj-rec-card{flex:0 0 78%;scroll-snap-align:start;border:0;border-radius:16px;overflow:hidden;position:relative;padding:0;cursor:pointer;background:#ddd;text-align:left}
+  .jj-rec-card img{width:100%;height:190px;object-fit:cover;display:block}
+  .jj-rec-card span{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));font-size:15px}
 </style>
 
 <div id="jjMusicMask"></div>
@@ -7058,6 +7092,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   <div class="jj-music-queue" id="jjMusicQueue"></div>
 </section>
 <div id="jjLyricBar" aria-live="polite"><span></span></div>
+<div id="jjMiniPlayer"><img alt=""><div class="jj-mini-title"></div><button type="button" id="jjMiniPlay">⏸</button></div>
 <section id="jjPlayer" aria-label="音乐播放页">
   <button class="jj-music-close" id="jjPlayerClose" type="button">‹ 返回</button>
   <img class="jj-player-cover" id="jjPlayerCover" alt="">
@@ -7127,7 +7162,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var tabs = panel.querySelector('.jj-music-tabs');
     panel.insertBefore(home, tabs);
     var recommend = document.createElement('div');
-    recommend.innerHTML = '<div class="jj-music-title" style="font-size:16px;margin-top:6px">今日推荐</div>' +
+    recommend.innerHTML = '<div class="jj-music-title" style="font-size:22px;margin-top:6px">精选歌单</div><div class="jj-rec-cards" id="jjRecCards"></div><div class="jj-music-title" style="font-size:22px;margin-top:6px">热歌榜</div>' +
       '<div class="jj-music-row"><button class="jj-music-btn" type="button" id="jjRecNetease">网易云推荐</button>' +
       '<button class="jj-music-btn" type="button" id="jjRecQQ">QQ音乐推荐</button></div>' +
       '<div class="jj-music-queue" id="jjMusicRecommend"></div>';
@@ -7164,7 +7199,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     panel.appendChild(lists);
     var nav = document.createElement('nav');
     nav.className = 'jj-music-nav';
-    nav.innerHTML = '<button type="button" data-jj-view="home" class="active">首页</button>' +
+    nav.innerHTML = '<button type="button" data-jj-view="home" class="active">发现</button>' +
       '<button type="button" data-jj-view="login">我的</button>' +
       '<button type="button" data-jj-view="lists">歌单</button>';
     document.body.appendChild(nav);
@@ -7196,6 +7231,18 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       var data = await apiFetch('/api/' + platform + '/recommend', { cookie:cookies[platform] });
       if (!data.tracks || !data.tracks.length) { box.innerHTML = '<div class="jj-music-tip">暂时没有抓到推荐，登录后再试试</div>'; return; }
       box.innerHTML = '';
+      var cards = $('jjRecCards');
+      if (cards) {
+        cards.innerHTML = '';
+        data.tracks.slice(0, 6).forEach(function(track){
+          var card = document.createElement('button');
+          card.type = 'button'; card.className = 'jj-rec-card';
+          card.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
+            '<span>' + escHtml(track.title) + '<br><small>' + escHtml(track.artist || '') + '</small></span>';
+          card.onclick = function(){ playTrack(track, data.tracks, data.tracks.indexOf(track)); };
+          cards.appendChild(card);
+        });
+      }
       data.tracks.slice(0, 20).forEach(function(track){
         var button = document.createElement('button');
         button.type = 'button'; button.className = 'jj-music-track';
@@ -7292,8 +7339,17 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   function fmtTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec%60)).slice(-2); }
   function openPlayer(track){
     $('jjPlayer').classList.add('show');
-    $('jjPlayerCover').src = track.cover || '';
-    $('jjPlayerCover').style.display = track.cover ? 'block' : 'none';
+    var cover = $('jjPlayerCover');
+    if (cover.parentNode && !cover.parentNode.classList.contains('jj-vinyl')) {
+      var vinyl = document.createElement('div'); vinyl.className = 'jj-vinyl'; vinyl.id = 'jjVinyl';
+      cover.parentNode.insertBefore(vinyl, cover); vinyl.appendChild(cover);
+    }
+    cover.src = track.cover || '';
+    cover.style.display = track.cover ? 'block' : 'none';
+    var mini = $('jjMiniPlayer');
+    mini.querySelector('img').src = track.cover || '';
+    mini.querySelector('.jj-mini-title').innerHTML = escHtml(track.title || '') + '<small>' + escHtml(track.artist || '') + '</small>';
+    mini.classList.add('show');
     $('jjPlayerTitle').textContent = track.title || '';
     $('jjPlayerArtist').textContent = (track.artist || '') + ' · ' + platformName(track.platform);
     $('jjPlayerLyrics').innerHTML = '<div>正在加载歌词…</div>';
@@ -7545,8 +7601,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
           if (audio.duration) $('jjPlayerSeek').value = Math.round(audio.currentTime / audio.duration * 1000);
         });
         audio.addEventListener('loadedmetadata', function(){ $('jjPlayerTotal').textContent = fmtTime(audio.duration); });
-        audio.addEventListener('play', function(){ $('jjPlayerPlay').textContent = '⏸'; });
-        audio.addEventListener('pause', function(){ $('jjPlayerPlay').textContent = '▶'; });
+        audio.addEventListener('play', function(){ $('jjPlayerPlay').textContent = '⏸'; $('jjMiniPlay').textContent = '⏸'; var v=$('jjVinyl'); if(v)v.classList.remove('paused'); });
+        audio.addEventListener('pause', function(){ $('jjPlayerPlay').textContent = '▶'; $('jjMiniPlay').textContent = '▶'; var v=$('jjVinyl'); if(v)v.classList.add('paused'); });
         audio.addEventListener('ended', function(){
           if (playMode === 'loop') { audio.currentTime = 0; audio.play(); }
           else playNext(1);
@@ -7884,6 +7940,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   });
 
   $('jjPlayerClose').onclick = function(){ $('jjPlayer').classList.remove('show'); };
+  $('jjMiniPlayer').onclick = function(e){ if (e.target.id !== 'jjMiniPlay') $('jjPlayer').classList.add('show'); };
+  $('jjMiniPlay').onclick = function(){ if (!currentAudio) return; if (currentAudio.paused) currentAudio.play(); else currentAudio.pause(); };
   $('jjPlayerPlay').onclick = function(){ if (!currentAudio) return; if (currentAudio.paused) currentAudio.play(); else currentAudio.pause(); };
   $('jjPlayerPrev').onclick = function(){ playNext(-1); };
   $('jjPlayerNext').onclick = function(){ playNext(1); };
