@@ -2122,6 +2122,10 @@ html[data-theme="night"] body.on-mini .app{background:#1B1C18}
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
         <span>小剧场</span>
       </button>
+      <button class="drawer-item" data-drawer="music">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+        <span>听歌伴读</span>
+      </button>
       <button class="drawer-item" data-drawer="close">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         <span>关闭</span>
@@ -6904,19 +6908,22 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
 <!-- ====== 听歌伴读：网易云 / QQ音乐 / 角色选歌 ====== -->
 <style>
-  #jjMusicFab{position:fixed;left:14px;bottom:78px;z-index:1200;width:46px;height:46px;border-radius:4px;
-    background:var(--card,#fff);border:1px solid var(--border,#ddd);color:var(--text,#111);
-    font-family:"Songti SC","Noto Serif SC",serif;font-size:17px;letter-spacing:.08em;
-    box-shadow:0 8px 22px rgba(0,0,0,.14);cursor:pointer}
-  #jjMusicFab.playing{border-color:#b08d57;color:#8a6a35}
-  #jjMusicFab[hidden]{display:none}
   #jjMusicMask{position:fixed;inset:0;z-index:1201;background:rgba(20,16,10,.36);display:none}
   #jjMusicMask.show{display:block}
-  #jjMusicPanel{position:fixed;left:50%;bottom:0;z-index:1202;width:min(560px,100vw);max-height:88dvh;overflow:auto;
-    transform:translate(-50%,105%);transition:transform .28s ease;background:var(--bg,#fff);color:var(--text,#111);
-    border:1px solid var(--border,#ddd);border-bottom:0;border-radius:14px 14px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
-    box-shadow:0 -12px 36px rgba(0,0,0,.18);font-family:var(--font,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)}
-  #jjMusicPanel.show{transform:translate(-50%,0)}
+  #jjMusicPanel{position:fixed;inset:0;z-index:1202;width:100vw;height:100dvh;overflow:auto;box-sizing:border-box;
+    transform:translateX(105%);transition:transform .28s ease;background:var(--bg,#fff);color:var(--text,#111);
+    padding:16px 16px calc(86px + env(safe-area-inset-bottom));
+    font-family:var(--font,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)}
+  #jjMusicPanel.show{transform:translateX(0)}
+  .jj-music-nav{position:fixed;left:0;right:0;bottom:0;z-index:1203;display:none;grid-template-columns:1fr 1fr;background:var(--bg,#fff);border-top:1px solid var(--border,#ddd);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+  #jjMusicPanel.show .jj-music-nav{display:grid}
+  .jj-music-nav button{border:0;background:transparent;color:var(--sub,#888);font-size:14px;padding:10px;cursor:pointer}
+  .jj-music-nav button.active{color:var(--text,#111);font-weight:600}
+  .jj-music-profile{text-align:center;padding:22px 0 6px}
+  .jj-music-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:var(--card,#f7f7f7);border:1px solid var(--border,#ddd);font-family:"Songti SC","Noto Serif SC",serif;font-size:28px}
+  #jjLyricBar{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1300;display:none;text-align:center;pointer-events:none}
+  #jjLyricBar.show{display:block}
+  #jjLyricBar span{display:inline-block;max-width:100%;box-sizing:border-box;background:rgba(20,16,10,.72);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.22)}
   .jj-music-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
   .jj-music-title{font-family:"Songti SC","Noto Serif SC",serif;font-size:19px;letter-spacing:.18em}
   .jj-music-sub{font-size:12px;color:var(--sub,#888);line-height:1.7;margin-top:3px}
@@ -6958,7 +6965,6 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-music-qr-status{font-size:13px;line-height:1.7;margin-top:8px}
 </style>
 
-<button id="jjMusicFab" type="button" aria-label="打开听歌伴读" title="听歌伴读">乐</button>
 <div id="jjMusicMask"></div>
 <section id="jjMusicPanel" aria-label="听歌伴读">
   <div class="jj-music-head">
@@ -6966,7 +6972,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       <div class="jj-music-title">听 歌 伴 读</div>
       <div class="jj-music-sub">边看小说边听歌，也可以让角色替你选一首。</div>
     </div>
-    <button class="jj-music-close" id="jjMusicClose" type="button">关闭</button>
+    <button class="jj-music-close" id="jjMusicClose" type="button">‹ 返回</button>
   </div>
 
   <div class="jj-music-tabs" role="tablist">
@@ -7039,12 +7045,12 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
   <div class="jj-music-queue" id="jjMusicQueue"></div>
 </section>
+<div id="jjLyricBar" aria-live="polite"><span></span></div>
 
 <script>
 (function(){
   'use strict';
   var STORE_KEY = 'jj_music_v1';
-  var fab = document.getElementById('jjMusicFab');
   var mask = document.getElementById('jjMusicMask');
   var panel = document.getElementById('jjMusicPanel');
   var stage = document.getElementById('jjMusicStage');
@@ -7065,7 +7071,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         api: $('jjMusicApi').value.trim(),
         token: $('jjMusicToken').value.trim(),
         cookies: cookies,
-        users: users
+        users: users,
+        lyricOn: lyricOn
       }));
     } catch(e) {}
   }
@@ -7076,6 +7083,82 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
+  }
+
+  var lyricLines = [];
+  var lyricOn = saved.lyricOn !== false;
+  function buildMusicApp(){
+    var home = document.createElement('div'); home.id = 'jjMusicHome';
+    var mine = document.createElement('div'); mine.id = 'jjMusicMine'; mine.hidden = true;
+    var tabs = panel.querySelector('.jj-music-tabs');
+    panel.insertBefore(home, tabs);
+    home.appendChild(tabs);
+    ['netease','qq','character'].forEach(function(name){
+      home.appendChild(panel.querySelector('[data-jj-music-pane="' + name + '"]'));
+    });
+    home.appendChild(stage);
+    home.appendChild($('jjMusicQueue'));
+    var profile = document.createElement('div');
+    profile.className = 'jj-music-profile';
+    profile.innerHTML = '<div class="jj-music-avatar">乐</div><div class="jj-music-title">我的音乐</div><div class="jj-music-sub">网易云与 QQ音乐的登录、歌单和设置都在这里</div>';
+    mine.appendChild(profile);
+    mine.appendChild($('jjMusicLoginStatus'));
+    mine.appendChild($('jjMusicQrBox'));
+    var shortcuts = document.createElement('div');
+    shortcuts.className = 'jj-music-row';
+    shortcuts.innerHTML = '<button class="jj-music-btn" type="button" id="jjMusicMyNetease">网易云歌单</button><button class="jj-music-btn" type="button" id="jjMusicMyQQ">QQ音乐歌单</button>';
+    mine.appendChild(shortcuts);
+    var lyricRow = document.createElement('div');
+    lyricRow.className = 'jj-music-row';
+    lyricRow.innerHTML = '<button class="jj-music-btn" type="button" id="jjMusicLyricToggle"></button>';
+    mine.appendChild(lyricRow);
+    mine.appendChild($('jjMusicBackendBox'));
+    panel.appendChild(mine);
+    var nav = document.createElement('nav');
+    nav.className = 'jj-music-nav';
+    nav.innerHTML = '<button type="button" data-jj-view="home" class="active">首页</button><button type="button" data-jj-view="mine">我的</button>';
+    panel.appendChild(nav);
+    function showView(view){
+      home.hidden = view !== 'home';
+      mine.hidden = view !== 'mine';
+      nav.querySelectorAll('button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-jj-view') === view); });
+      panel.scrollTop = 0;
+    }
+    nav.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ showView(b.getAttribute('data-jj-view')); }; });
+    $('jjMusicMyNetease').onclick = function(){ showView('home'); switchTab('netease'); loadPlaylists('netease'); };
+    $('jjMusicMyQQ').onclick = function(){ showView('home'); switchTab('qq'); loadPlaylists('qq'); };
+    var toggle = $('jjMusicLyricToggle');
+    function paintToggle(){ toggle.textContent = lyricOn ? '桌面歌词：已开启（点此关闭）' : '桌面歌词：已关闭（点此开启）'; }
+    paintToggle();
+    toggle.onclick = function(){ lyricOn = !lyricOn; paintToggle(); updateLyricBar(0); saveMusic(); };
+  }
+  function parseLrc(text){
+    var lines = [];
+    String(text || '').split(/\n/).forEach(function(line){
+      var m = line.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/);
+      if (m) lines.push({ time:Number(m[1]) * 60 + Number(m[2]), text:m[3].replace(/\[[^\]]*\]/g,'').trim() });
+    });
+    return lines.filter(function(x){ return x.text; }).sort(function(a,b){ return a.time - b.time; });
+  }
+  function updateLyricBar(currentTime){
+    var bar = $('jjLyricBar');
+    if (!lyricOn || !lyricLines.length) { bar.classList.remove('show'); return; }
+    var current = '';
+    for (var i = 0; i < lyricLines.length; i++) {
+      if (lyricLines[i].time <= currentTime + 0.2) current = lyricLines[i].text; else break;
+    }
+    if (!current) { bar.classList.remove('show'); return; }
+    bar.querySelector('span').textContent = current;
+    bar.classList.add('show');
+  }
+  async function loadLyrics(track, audio){
+    lyricLines = [];
+    updateLyricBar(0);
+    try {
+      var data = await apiFetch('/api/' + track.platform + '/lyric', { id:track.id, cookie:cookies[track.platform] });
+      lyricLines = parseLrc(data.lyric);
+      if (audio) updateLyricBar(audio.currentTime || 0);
+    } catch(e) { /* 没有歌词时静默 */ }
   }
   function openPanel(){
     refreshCharacters();
@@ -7241,7 +7324,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       stage.innerHTML = '<div class="jj-music-card"><div class="jj-music-song">' + escHtml(track.title) + '</div>' +
         '<div class="jj-music-artist">' + escHtml(track.artist || '') + ' · ' + platformName(track.platform) + '</div>' +
         '<audio controls autoplay src="' + escHtml(data.url) + '" style="width:100%;margin-top:10px"></audio></div>';
-      fab.classList.add('playing');
+      var audio = stage.querySelector('audio');
+      if (audio) audio.addEventListener('timeupdate', function(){ updateLyricBar(audio.currentTime); });
+      loadLyrics(track, audio);
     } catch(e) {
       note(e.message || '播放失败');
     }
@@ -7323,7 +7408,6 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       '&id=' + encodeURIComponent(parsed.id) + '&auto=1&height=' + (height - 20);
     stage.innerHTML = '<iframe title="网易云音乐播放器" height="' + height + '" src="' + src +
       '" allow="autoplay; encrypted-media" loading="lazy"></iframe>';
-    fab.classList.add('playing');
     saveMusic();
     return true;
   }
@@ -7508,7 +7592,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     }
   }
 
-  fab.onclick = openPanel;
+  document.querySelectorAll('[data-drawer="music"]').forEach(function(btn){ btn.onclick = openPanel; });
+  buildMusicApp();
   mask.onclick = closePanel;
   $('jjMusicClose').onclick = closePanel;
   document.querySelectorAll('[data-jj-music-tab]').forEach(function(btn){
@@ -7518,7 +7603,6 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var value = $('jjMusicNeteaseInput').value.trim();
     if (/\.(mp3|m4a|ogg|wav)(\?|$)/i.test(value)) {
       stage.innerHTML = '<audio controls autoplay src="' + escHtml(value) + '"></audio>';
-      fab.classList.add('playing');
       return;
     }
     if (parseNetease(value)) { playNetease(value); return; }
@@ -7588,15 +7672,6 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   }
   switchTab(['netease','qq','character'].indexOf(saved.tab) >= 0 ? saved.tab : 'netease');
 
-  /* 开屏还没消失时，先不让音乐按钮抢画面 */
-  function syncFabWithIntro(){
-    fab.hidden = !!document.getElementById('inkIntro');
-  }
-  syncFabWithIntro();
-  var introTimer = setInterval(function(){
-    syncFabWithIntro();
-    if (!document.getElementById('inkIntro')) clearInterval(introTimer);
-  }, 400);
 })();
 </script>
 </body>
