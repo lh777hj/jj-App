@@ -281,7 +281,7 @@ function createHandler(options = {}) {
           if (!songId && typeof qq.song_detail === 'function') {
             try {
               const detail = await qq.song_detail({ id, cookie });
-              const info = detail?.body?.track_info || detail?.body?.data?.[0] || detail?.body || {};
+              const info = detail?.body?.data?.track_info || detail?.body?.track_info || detail?.body?.data?.[0] || {}
               songId = Number(info.id || info.songid || 0);
             } catch {}
           }
