@@ -258,9 +258,19 @@ function createHandler(options = {}) {
             const result = await getNetease().user_playlist({ uid, limit: 100, cookie });
             return ok(res, { platform, playlists: normalizePlaylists(platform, result?.body) }, corsOrigin);
           }
-          const uin = String(body.uid || (cookie.match(/(?:^|;\s*)(?:uin|qqmusic_uin|wxuin)=o?(\d+)/) || [])[1] || '');
-          const result = await (await getQQ()).user_playlist({ uin: uin || undefined, cookie });
-          return ok(res, { platform, playlists: normalizePlaylists(platform, result?.body) }, corsOrigin);
+          const qq = await getQQ();
+          let uin = String(body.uid || (cookie.match(/(?:^|;\s*)(?:uin|qqmusic_uin|wxuin|musicid)=o?(\d+)/) || [])[1] || '');
+          if (!uin && typeof qq.login_status === 'function') {
+            const status = await qq.login_status({ cookie });
+            uin = String(status?.body?.uin || status?.body?.account?.userId || '').replace(/^o/, '');
+          }
+          const result = await qq.user_playlist({ uin: uin || undefined, cookie });
+          let playlists = normalizePlaylists(platform, result?.body);
+          if (!playlists.length && typeof qq.user_detail === 'function') {
+            const detail = await qq.user_detail({ uin: uin || undefined, cookie });
+            playlists = normalizePlaylists(platform, detail?.body);
+          }
+          return ok(res, { platform, playlists, upstreamCode: result?.body?.code ?? null }, corsOrigin);
         }
       }
 
