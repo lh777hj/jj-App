@@ -71,6 +71,16 @@ function upstreamError(error) {
   return { status: status >= 400 && status < 600 ? status : 502, message };
 }
 
+
+function shapeOf(value, depth = 0) {
+  if (depth > 3 || value == null) return typeof value;
+  if (Array.isArray(value)) return `array(${value.length})` + (value.length ? `[${shapeOf(value[0], depth + 1)}]` : '');
+  if (typeof value === 'object') {
+    return '{' + Object.entries(value).slice(0, 20).map(([k, v]) => k + ':' + (k === 'code' || k === 'ret' ? String(v) : shapeOf(v, depth + 1))).join(',') + '}';
+  }
+  return typeof value;
+}
+
 function createHandler(options = {}) {
   const env = options.env || process.env;
   let netease = options.netease || null;
@@ -272,7 +282,7 @@ function createHandler(options = {}) {
             const detail = await qq.user_detail({ uin: uin || undefined, cookie });
             playlists = normalizePlaylists(platform, detail?.body);
           }
-          return ok(res, { platform, playlists, upstreamCode: result?.body?.code ?? null }, corsOrigin);
+          return ok(res, { platform, playlists, upstreamCode: result?.body?.code ?? null, ...(playlists.length ? {} : { debugShape: shapeOf(result?.body) }) }, corsOrigin);
         }
       }
 
