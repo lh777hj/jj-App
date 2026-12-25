@@ -264,7 +264,9 @@ function createHandler(options = {}) {
             const status = await qq.login_status({ cookie });
             uin = String(status?.body?.uin || status?.body?.account?.userId || '').replace(/^o/, '');
           }
-          const result = await qq.user_playlist({ uin: uin || undefined, cookie });
+          const result = typeof qq.request === 'function' && uin
+            ? await qq.request('music.musicasset.PlaylistBaseRead', 'GetPlaylistByUin', { uin, offset: 0, size: 200 }, { cookie, uin, platform: 'web' })
+            : await qq.user_playlist({ uin: uin || undefined, cookie });
           let playlists = normalizePlaylists(platform, result?.body);
           if (!playlists.length && typeof qq.user_detail === 'function') {
             const detail = await qq.user_detail({ uin: uin || undefined, cookie });

@@ -7270,7 +7270,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     try {
       var data = await apiFetch('/api/' + platform + '/playlists', { cookie:cookies[platform] });
       if (!data.playlists || !data.playlists.length) {
-        queue.innerHTML = '<div class="jj-music-tip">没有读取到歌单</div>';
+        queue.innerHTML = '<div class="jj-music-tip">没有读取到歌单' + (data.upstreamCode != null ? '（接口返回 ' + escHtml(data.upstreamCode) + '）' : '') + '</div>';
         return;
       }
       queue.innerHTML = '';
