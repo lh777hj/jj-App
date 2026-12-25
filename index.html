@@ -6981,7 +6981,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-music-title{font-size:26px;font-weight:700;letter-spacing:0}
   .jj-music-track{border:0;border-radius:12px;padding:10px;margin-bottom:2px}
   .jj-music-track img{width:52px;height:52px;border-radius:8px}
-  .jj-music-nav{left:12px;right:72px;bottom:calc(12px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px}
+  .jj-music-nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px}
   .jj-music-nav button{border-radius:999px;padding:9px 4px}
   .jj-music-nav button.active{background:#e9e9ec}
   #jjMiniPlayer{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1250;display:none;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:999px;padding:7px 14px 7px 7px;box-shadow:0 10px 30px rgba(0,0,0,.16);cursor:pointer}
@@ -6996,7 +6996,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-vinyl{width:min(78vw,340px);aspect-ratio:1;margin:26px auto;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1e 2px 4px);display:flex;align-items:center;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,.6);position:relative}
   .jj-vinyl img{width:58%;height:58%;border-radius:50%;object-fit:cover;animation:jjSpin 16s linear infinite}
   .jj-vinyl.paused img{animation-play-state:paused}
-  .jj-vinyl::after{content:"";position:absolute;right:6%;top:-4%;width:110px;height:8px;background:#ddd;border-radius:99px;transform:rotate(38deg);transform-origin:right center}
+  .jj-vinyl::after{content:"";position:absolute;right:2%;top:2%;width:64px;height:5px;background:#bbb;border-radius:99px;transform:rotate(32deg);transform-origin:right center;opacity:.8}
   #jjPlayer .jj-music-song{color:#fff;font-size:20px;text-align:left!important}
   #jjPlayer .jj-music-artist{color:#aaa;text-align:left!important}
   #jjPlayerSeek{accent-color:#e8a87c}
@@ -7092,7 +7092,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   <div class="jj-music-queue" id="jjMusicQueue"></div>
 </section>
 <div id="jjLyricBar" aria-live="polite"><span></span></div>
-<div id="jjMiniPlayer"><img alt=""><div class="jj-mini-title"></div><button type="button" id="jjMiniPlay">⏸</button></div>
+<div id="jjMiniPlayer"><img alt=""><div class="jj-mini-title"></div><button type="button" id="jjMiniPlay">❚❚</button></div>
 <section id="jjPlayer" aria-label="音乐播放页">
   <button class="jj-music-close" id="jjPlayerClose" type="button">‹ 返回</button>
   <img class="jj-player-cover" id="jjPlayerCover" alt="">
@@ -7103,9 +7103,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub,#888)"><span id="jjPlayerNow">0:00</span><span id="jjPlayerTotal">0:00</span></div>
   <div class="jj-player-controls">
     <button type="button" id="jjPlayerMode">顺序播放</button>
-    <button type="button" id="jjPlayerPrev">⏮</button>
-    <button type="button" id="jjPlayerPlay" class="jj-player-play">⏸</button>
-    <button type="button" id="jjPlayerNext">⏭</button>
+    <button type="button" id="jjPlayerPrev">|◀◀</button>
+    <button type="button" id="jjPlayerPlay" class="jj-player-play">❚❚</button>
+    <button type="button" id="jjPlayerNext">▶▶|</button>
   </div>
   <div class="jj-music-title" style="font-size:16px;margin-top:16px">评论</div>
   <div id="jjPlayerComments"><div class="jj-music-tip">正在加载评论…</div></div>
@@ -7601,7 +7601,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
           if (audio.duration) $('jjPlayerSeek').value = Math.round(audio.currentTime / audio.duration * 1000);
         });
         audio.addEventListener('loadedmetadata', function(){ $('jjPlayerTotal').textContent = fmtTime(audio.duration); });
-        audio.addEventListener('play', function(){ $('jjPlayerPlay').textContent = '⏸'; $('jjMiniPlay').textContent = '⏸'; var v=$('jjVinyl'); if(v)v.classList.remove('paused'); });
+        audio.addEventListener('play', function(){ $('jjPlayerPlay').textContent = '❚❚'; $('jjMiniPlay').textContent = '❚❚'; var v=$('jjVinyl'); if(v)v.classList.remove('paused'); });
         audio.addEventListener('pause', function(){ $('jjPlayerPlay').textContent = '▶'; $('jjMiniPlay').textContent = '▶'; var v=$('jjVinyl'); if(v)v.classList.add('paused'); });
         audio.addEventListener('ended', function(){
           if (playMode === 'loop') { audio.currentTime = 0; audio.play(); }

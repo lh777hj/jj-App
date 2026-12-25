@@ -248,7 +248,19 @@ function createHandler(options = {}) {
             return ok(res, { platform, id, lyric: result?.body?.lrc?.lyric || '' }, corsOrigin);
           }
           const result = await (await getQQ()).lyric({ id, cookie });
-          return ok(res, { platform, id, lyric: result?.body?.lyric || '', trans: result?.body?.trans || '' }, corsOrigin);
+          let lyric = result?.body?.lyric || '';
+          if (/^\[\d+,\d+\]/m.test(lyric)) {
+            lyric = lyric.split(/\r?\n/).map((line) => {
+              const m = line.match(/^\[(\d+),(\d+)\](.*)$/);
+              if (!m) return '';
+              const sec = Number(m[1]) / 1000;
+              const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+              const ss = (sec % 60).toFixed(2).padStart(5, '0');
+              const text = m[3].replace(/\(\d+,\d+\)/g, '');
+              return text ? `[${mm}:${ss}]${text}` : '';
+            }).filter(Boolean).join('\n');
+          }
+          return ok(res, { platform, id, lyric, trans: result?.body?.trans || '' }, corsOrigin);
         }
 
         if (action === 'comments') {
@@ -267,10 +279,16 @@ function createHandler(options = {}) {
           const qq = await getQQ();
           const songId = Number(body.songId || (/^\d+$/.test(id) ? id : 0));
           if (!songId || typeof qq.request !== 'function') return ok(res, { platform, id, comments: [] }, corsOrigin);
-          const result = await qq.request('music.globalComment.CommentRead', 'GetHotCommentList', {
+          let result = await qq.request('music.globalComment.CommentRead', 'GetHotCommentList', {
             BizType: 1, BizId: String(songId), PageNum: 1, PageSize: 30, LastCommentSeqNo: '',
           }, { cookie, platform: 'web' });
-          const list = result?.body?.comments || result?.body?.CommentList || result?.body?.comment_list || [];
+          let list = result?.body?.comments || result?.body?.CommentList || result?.body?.comment_list || [];
+          if (!list.length) {
+            result = await qq.request('music.globalComment.CommentRead', 'GetHotCommentList', {
+              biz_type: 1, biz_id: songId, page_num: 1, page_size: 30, last_comment_seq_no: '',
+            }, { cookie, platform: 'web' });
+            list = result?.body?.comments || result?.body?.CommentList || result?.body?.comment_list || [];
+          }
           const comments = (Array.isArray(list) ? list : []).slice(0, 30).map((c) => ({
             user: c.nick || c.nickname || c.user?.nick || '听众',
             avatar: c.avatar || c.headurl || '',
