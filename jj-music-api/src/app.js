@@ -192,7 +192,7 @@ function createHandler(options = {}) {
         return ok(res, normalizeQQQrStatus(result?.body), corsOrigin);
       }
 
-      const match = path.match(/^\/api\/(netease|qq)\/(search|song-url|playlists|playlist-tracks|status|lyric|recommend)$/);
+      const match = path.match(/^\/api\/(netease|qq)\/(search|song-url|playlists|playlist-tracks|status|lyric|recommend|comments)$/);
       if (match && req.method === 'POST') {
         const platform = match[1];
         const action = match[2];
@@ -251,10 +251,44 @@ function createHandler(options = {}) {
           return ok(res, { platform, id, lyric: result?.body?.lyric || '', trans: result?.body?.trans || '' }, corsOrigin);
         }
 
+        if (action === 'comments') {
+          const id = String(body.id || '').trim();
+          if (!id) return fail(res, 400, 'ID_REQUIRED', '缺少歌曲 ID', corsOrigin);
+          if (platform === 'netease') {
+            const result = await getNetease().comment_music({ id, limit: 30, cookie });
+            const list = [...(result?.body?.hotComments || []), ...(result?.body?.comments || [])];
+            const seen = new Set();
+            const comments = list.filter((c) => c && !seen.has(c.commentId) && seen.add(c.commentId)).slice(0, 30).map((c) => ({
+              user: c.user?.nickname || '听众', avatar: c.user?.avatarUrl || '', content: c.content || '',
+              likes: c.likedCount || 0, time: c.time || null,
+            }));
+            return ok(res, { platform, id, comments }, corsOrigin);
+          }
+          const qq = await getQQ();
+          const songId = Number(body.songId || (/^\d+$/.test(id) ? id : 0));
+          if (!songId || typeof qq.request !== 'function') return ok(res, { platform, id, comments: [] }, corsOrigin);
+          const result = await qq.request('music.globalComment.CommentRead', 'GetHotCommentList', {
+            BizType: 1, BizId: String(songId), PageNum: 1, PageSize: 30, LastCommentSeqNo: '',
+          }, { cookie, platform: 'web' });
+          const list = result?.body?.comments || result?.body?.CommentList || result?.body?.comment_list || [];
+          const comments = (Array.isArray(list) ? list : []).slice(0, 30).map((c) => ({
+            user: c.nick || c.nickname || c.user?.nick || '听众',
+            avatar: c.avatar || c.headurl || '',
+            content: c.content || c.rootcommentcontent || '',
+            likes: c.praise_num || c.like_num || c.likes || 0,
+            time: c.time || c.pub_time || null,
+          })).filter((c) => c.content);
+          return ok(res, { platform, id, comments }, corsOrigin);
+        }
+
         if (action === 'playlist-tracks') {
-          if (platform !== 'qq') return fail(res, 400, 'UNSUPPORTED_PLATFORM', '网易云歌单请使用页内歌单播放器', corsOrigin);
+          if (platform === 'netease') {
+            if (!body.id) return fail(res, 400, 'ID_REQUIRED', '缺少歌单 ID', corsOrigin);
+            const result = await getNetease().playlist_track_all({ id: body.id, limit: 1000, cookie });
+            return ok(res, { platform, tracks: normalizeSearch(platform, { result: { songs: result?.body?.songs || [] } }) }, corsOrigin);
+          }
           if (!body.id) return fail(res, 400, 'ID_REQUIRED', '缺少歌单 ID', corsOrigin);
-          const result = await (await getQQ()).playlist_track_all({ id: body.id, limit: 100, cookie });
+          const result = await (await getQQ()).playlist_track_all({ id: body.id, limit: 1000, cookie });
           const songs = result?.body?.songs || [];
           return ok(res, { platform, tracks: normalizeSearch(platform, { songs }) }, corsOrigin);
         }

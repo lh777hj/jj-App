@@ -40,6 +40,7 @@ function normalizeQQTrack(song) {
     album: stripHtml(album.name || song.albumname),
     cover: albumMid ? `https://y.gtimg.cn/music/photo_new/T002R300x300M000${albumMid}.jpg` : '',
     durationMs: Number(song.interval || song.duration || 0) ? Number(song.interval || song.duration) * 1000 : null,
+    songId: text(song.id || song.songid),
   };
 }
 

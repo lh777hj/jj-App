@@ -6923,6 +6923,18 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-music-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:var(--card,#f7f7f7);border:1px solid var(--border,#ddd);font-family:"Songti SC","Noto Serif SC",serif;font-size:28px}
   #jjLyricBar{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1300;display:none;text-align:center;pointer-events:none}
   #jjLyricBar.show{display:block}
+  #jjPlayer{position:fixed;inset:0;z-index:1400;background:var(--bg,#fff);color:var(--text,#111);overflow:auto;transform:translateY(105%);transition:transform .28s ease;padding:16px 20px calc(30px + env(safe-area-inset-bottom));box-sizing:border-box}
+  #jjPlayer.show{transform:translateY(0)}
+  .jj-player-cover{width:min(72vw,320px);aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;margin:18px auto;background:var(--card,#f7f7f7)}
+  .jj-player-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
+  .jj-player-controls button{border:0;background:transparent;color:var(--text,#111);font-size:15px;cursor:pointer;padding:8px}
+  .jj-player-play{width:62px;height:62px;border-radius:50%!important;background:var(--text,#111)!important;color:var(--bg,#fff)!important;font-size:22px!important}
+  #jjPlayerSeek{width:100%}
+  .jj-player-lyrics{max-height:180px;overflow:auto;text-align:center;line-height:2;color:var(--sub,#888);font-size:14px;margin:10px 0}
+  .jj-player-lyrics .current{color:var(--text,#111);font-weight:600}
+  .jj-comment{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border,#eee)}
+  .jj-comment img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+  #jjLyricBar{cursor:move;touch-action:none}
   #jjLyricBar span{display:inline-block;max-width:100%;box-sizing:border-box;background:rgba(20,16,10,.72);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.22)}
   .jj-music-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
   .jj-music-title{font-family:"Songti SC","Noto Serif SC",serif;font-size:19px;letter-spacing:.18em}
@@ -7046,6 +7058,23 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   <div class="jj-music-queue" id="jjMusicQueue"></div>
 </section>
 <div id="jjLyricBar" aria-live="polite"><span></span></div>
+<section id="jjPlayer" aria-label="音乐播放页">
+  <button class="jj-music-close" id="jjPlayerClose" type="button">‹ 返回</button>
+  <img class="jj-player-cover" id="jjPlayerCover" alt="">
+  <div class="jj-music-song" id="jjPlayerTitle" style="text-align:center"></div>
+  <div class="jj-music-artist" id="jjPlayerArtist" style="text-align:center"></div>
+  <div class="jj-player-lyrics" id="jjPlayerLyrics"></div>
+  <input type="range" id="jjPlayerSeek" min="0" max="1000" value="0">
+  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub,#888)"><span id="jjPlayerNow">0:00</span><span id="jjPlayerTotal">0:00</span></div>
+  <div class="jj-player-controls">
+    <button type="button" id="jjPlayerMode">顺序播放</button>
+    <button type="button" id="jjPlayerPrev">⏮</button>
+    <button type="button" id="jjPlayerPlay" class="jj-player-play">⏸</button>
+    <button type="button" id="jjPlayerNext">⏭</button>
+  </div>
+  <div class="jj-music-title" style="font-size:16px;margin-top:16px">评论</div>
+  <div id="jjPlayerComments"><div class="jj-music-tip">正在加载评论…</div></div>
+</section>
 
 <script>
 (function(){
@@ -7172,7 +7201,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         button.type = 'button'; button.className = 'jj-music-track';
         button.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
           '<span>' + escHtml(track.title) + '<small>' + escHtml(track.artist || '') + ' · ' + platformName(platform) + '</small></span>';
-        button.onclick = function(){ playTrack(track); };
+        button.onclick = function(){ playTrack(track, tracks, tracks.indexOf(track)); };
         box.appendChild(button);
       });
     } catch(e) {
@@ -7190,23 +7219,34 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       button.innerHTML = (list.cover ? '<img alt="" src="' + escHtml(list.cover) + '">' : '') +
         '<span>' + escHtml(list.title) + '<small>' + (list.trackCount ? list.trackCount + ' 首' : '歌单') + '</small></span>';
       button.onclick = async function(){
-        if (platform === 'netease') {
-          showMusicView('home'); switchTab('netease');
-          $('jjMusicNeteaseInput').value = 'https://music.163.com/playlist?id=' + list.id;
-          playNetease($('jjMusicNeteaseInput').value);
-          return;
-        }
+        var cacheKey = 'jj_playlist_tracks_' + platform + '_' + list.id;
+        try {
+          var cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+          if (cached && cached.tracks && cached.tracks.length) {
+            var tracksBox0 = $('jjListTracks');
+            tracksBox0.innerHTML = '';
+            cached.tracks.forEach(function(track){
+              var b0 = document.createElement('button');
+              b0.type = 'button'; b0.className = 'jj-music-track';
+              b0.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
+                '<span>' + escHtml(track.title) + '<small>' + escHtml(track.artist || '') + '</small></span>';
+              b0.onclick = function(){ playTrack(track, cached.tracks, cached.tracks.indexOf(track)); };
+              tracksBox0.appendChild(b0);
+            });
+          }
+        } catch(e) {}
         var tracksBox = $('jjListTracks');
         tracksBox.innerHTML = '<div class="jj-music-tip">正在读取歌单歌曲…</div>';
         try {
-          var tracksData = await apiFetch('/api/qq/playlist-tracks', { id:list.id, cookie:cookies.qq });
+          var tracksData = await apiFetch('/api/' + platform + '/playlist-tracks', { id:list.id, cookie:cookies[platform] });
+          try { localStorage.setItem(cacheKey, JSON.stringify({ tracks:tracksData.tracks || [], at:Date.now() })); } catch(e) {}
           tracksBox.innerHTML = '';
           (tracksData.tracks || []).forEach(function(track){
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'jj-music-track';
             b.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
               '<span>' + escHtml(track.title) + '<small>' + escHtml(track.artist || '') + '</small></span>';
-            b.onclick = function(){ showMusicView('home'); playTrack(track); };
+            b.onclick = function(){ playTrack(track, tracksData.tracks, tracksData.tracks.indexOf(track)); };
             tracksBox.appendChild(b);
           });
           if (!tracksData.tracks || !tracksData.tracks.length) tracksBox.innerHTML = '<div class="jj-music-tip">这个歌单里没有可显示的歌曲</div>';
@@ -7243,6 +7283,55 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       renderCachedPlaylists();
       if (status) status.textContent = '已自动同步 · ' + new Date(playlistsCache.at).toLocaleTimeString();
     } finally { syncingPlaylists = false; }
+  }
+
+  var playQueue = [];
+  var playIndex = -1;
+  var playMode = 'order';
+  var currentAudio = null;
+  function fmtTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec%60)).slice(-2); }
+  function openPlayer(track){
+    $('jjPlayer').classList.add('show');
+    $('jjPlayerCover').src = track.cover || '';
+    $('jjPlayerCover').style.display = track.cover ? 'block' : 'none';
+    $('jjPlayerTitle').textContent = track.title || '';
+    $('jjPlayerArtist').textContent = (track.artist || '') + ' · ' + platformName(track.platform);
+    $('jjPlayerLyrics').innerHTML = '<div>正在加载歌词…</div>';
+    loadComments(track);
+  }
+  async function loadComments(track){
+    var box = $('jjPlayerComments');
+    box.innerHTML = '<div class="jj-music-tip">正在加载真实评论…</div>';
+    try {
+      var data = await apiFetch('/api/' + track.platform + '/comments', { id:track.id, songId:track.songId || '', cookie:cookies[track.platform] });
+      if (!data.comments || !data.comments.length) { box.innerHTML = '<div class="jj-music-tip">暂时没有抓到评论</div>'; return; }
+      box.innerHTML = data.comments.map(function(c){
+        return '<div class="jj-comment">' + (c.avatar ? '<img alt="" src="' + escHtml(c.avatar) + '">' : '') +
+          '<div><div style="font-size:13px;color:var(--sub,#888)">' + escHtml(c.user) + (c.likes ? ' · ♥ ' + escHtml(c.likes) : '') + '</div>' +
+          '<div style="font-size:14px;line-height:1.7">' + escHtml(c.content) + '</div></div></div>';
+      }).join('');
+    } catch(e) { box.innerHTML = '<div class="jj-music-tip">评论加载失败</div>'; }
+  }
+  function renderPlayerLyrics(){
+    var box = $('jjPlayerLyrics');
+    if (!lyricLines.length) { box.innerHTML = '<div>暂无歌词</div>'; return; }
+    box.innerHTML = lyricLines.map(function(l, i){ return '<div data-lyric-i="' + i + '">' + escHtml(l.text) + '</div>'; }).join('');
+  }
+  function syncPlayerLyrics(t){
+    var idx = -1;
+    for (var i = 0; i < lyricLines.length; i++) { if (lyricLines[i].time <= t + 0.2) idx = i; else break; }
+    var box = $('jjPlayerLyrics');
+    box.querySelectorAll('[data-lyric-i]').forEach(function(el){
+      var on = Number(el.getAttribute('data-lyric-i')) === idx;
+      el.classList.toggle('current', on);
+      if (on) el.scrollIntoView({ block:'center', behavior:'smooth' });
+    });
+  }
+  function playNext(step){
+    if (!playQueue.length) return;
+    if (playMode === 'random') playIndex = Math.floor(Math.random() * playQueue.length);
+    else playIndex = (playIndex + step + playQueue.length) % playQueue.length;
+    playTrack(playQueue[playIndex], playQueue, playIndex);
   }
   function parseLrc(text){
     var lines = [];
@@ -7429,11 +7518,14 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       button.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
         '<span>' + escHtml(track.title) + '<small>' + escHtml(track.artist || '') +
         (track.album ? ' · ' + escHtml(track.album) : '') + '</small></span>';
-      button.onclick = function(){ playTrack(track); };
+      button.onclick = function(){ playTrack(track, tracks, tracks.indexOf(track)); };
       queue.appendChild(button);
     });
   }
-  async function playTrack(track){
+  async function playTrack(track, queue, index){
+    if (queue && queue.length) { playQueue = queue; playIndex = typeof index === "number" ? index : queue.indexOf(track); }
+    else if (!playQueue.length || playQueue[playIndex] !== track) { playQueue = [track]; playIndex = 0; }
+    openPlayer(track);
     try {
       note('正在获取播放地址…');
       var data = await apiFetch('/api/' + track.platform + '/song-url', {
@@ -7444,8 +7536,23 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         '<div class="jj-music-artist">' + escHtml(track.artist || '') + ' · ' + platformName(track.platform) + '</div>' +
         '<audio controls autoplay src="' + escHtml(data.url) + '" style="width:100%;margin-top:10px"></audio></div>';
       var audio = stage.querySelector('audio');
-      if (audio) audio.addEventListener('timeupdate', function(){ updateLyricBar(audio.currentTime); });
-      loadLyrics(track, audio);
+      currentAudio = audio;
+      if (audio) {
+        audio.addEventListener('timeupdate', function(){
+          updateLyricBar(audio.currentTime);
+          syncPlayerLyrics(audio.currentTime);
+          $('jjPlayerNow').textContent = fmtTime(audio.currentTime);
+          if (audio.duration) $('jjPlayerSeek').value = Math.round(audio.currentTime / audio.duration * 1000);
+        });
+        audio.addEventListener('loadedmetadata', function(){ $('jjPlayerTotal').textContent = fmtTime(audio.duration); });
+        audio.addEventListener('play', function(){ $('jjPlayerPlay').textContent = '⏸'; });
+        audio.addEventListener('pause', function(){ $('jjPlayerPlay').textContent = '▶'; });
+        audio.addEventListener('ended', function(){
+          if (playMode === 'loop') { audio.currentTime = 0; audio.play(); }
+          else playNext(1);
+        });
+      }
+      loadLyrics(track, audio).then(renderPlayerLyrics);
     } catch(e) {
       note(e.message || '播放失败');
     }
@@ -7492,7 +7599,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
           }
           queue.innerHTML = '<div class="jj-music-tip">正在读取歌单歌曲…</div>';
           try {
-            var tracksData = await apiFetch('/api/qq/playlist-tracks', { id:list.id, cookie:cookies.qq });
+            var tracksData = await apiFetch('/api/' + platform + '/playlist-tracks', { id:list.id, cookie:cookies[platform] });
+          try { localStorage.setItem(cacheKey, JSON.stringify({ tracks:tracksData.tracks || [], at:Date.now() })); } catch(e) {}
             renderTracks(tracksData.tracks, '这个歌单里没有可显示的歌曲');
           } catch(e) {
             queue.innerHTML = '<div class="jj-music-tip">' + escHtml(e.message || '读取歌单失败') + '</div>';
@@ -7775,6 +7883,41 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     $(id).addEventListener('change', saveMusic);
   });
 
+  $('jjPlayerClose').onclick = function(){ $('jjPlayer').classList.remove('show'); };
+  $('jjPlayerPlay').onclick = function(){ if (!currentAudio) return; if (currentAudio.paused) currentAudio.play(); else currentAudio.pause(); };
+  $('jjPlayerPrev').onclick = function(){ playNext(-1); };
+  $('jjPlayerNext').onclick = function(){ playNext(1); };
+  $('jjPlayerMode').onclick = function(){
+    playMode = playMode === 'order' ? 'random' : (playMode === 'random' ? 'loop' : 'order');
+    this.textContent = playMode === 'order' ? '顺序播放' : (playMode === 'random' ? '随机播放' : '单曲循环');
+  };
+  $('jjPlayerSeek').addEventListener('input', function(){
+    if (currentAudio && currentAudio.duration) currentAudio.currentTime = this.value / 1000 * currentAudio.duration;
+  });
+  (function(){
+    var bar = $('jjLyricBar');
+    try {
+      var pos = JSON.parse(localStorage.getItem('jj_lyric_pos') || 'null');
+      if (pos) { bar.style.left = pos.x + 'px'; bar.style.top = pos.y + 'px'; bar.style.right = 'auto'; bar.style.bottom = 'auto'; }
+    } catch(e) {}
+    var drag = null;
+    bar.addEventListener('pointerdown', function(e){
+      var r = bar.getBoundingClientRect();
+      drag = { dx:e.clientX - r.left, dy:e.clientY - r.top };
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener('pointermove', function(e){
+      if (!drag) return;
+      bar.style.left = Math.max(0, e.clientX - drag.dx) + 'px';
+      bar.style.top = Math.max(0, e.clientY - drag.dy) + 'px';
+      bar.style.right = 'auto'; bar.style.bottom = 'auto';
+    });
+    bar.addEventListener('pointerup', function(){
+      if (!drag) return;
+      drag = null;
+      try { localStorage.setItem('jj_lyric_pos', JSON.stringify({ x:bar.offsetLeft, y:bar.offsetTop })); } catch(e) {}
+    });
+  })();
   if (saved.netease) $('jjMusicNeteaseInput').value = saved.netease;
   if (saved.qq) $('jjMusicQQInput').value = saved.qq;
   if (saved.api && !/:server|:type|:id/.test(saved.api)) $('jjMusicApi').value = saved.api;
@@ -7790,6 +7933,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     refreshLoginStatus('qq');
   }
   switchTab(['netease','qq','character'].indexOf(saved.tab) >= 0 ? saved.tab : 'netease');
+  if (backendBase()) syncPlaylists(false);
 
 })();
 </script>
