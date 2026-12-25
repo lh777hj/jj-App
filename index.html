@@ -7103,12 +7103,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       '<button class="jj-music-btn" type="button" id="jjRecQQ">QQ音乐推荐</button></div>' +
       '<div class="jj-music-queue" id="jjMusicRecommend"></div>';
     home.appendChild(recommend);
-    home.appendChild(tabs);
-    ['netease','qq','character'].forEach(function(name){
-      home.appendChild(panel.querySelector('[data-jj-music-pane="' + name + '"]'));
-    });
     home.appendChild(stage);
-    home.appendChild($('jjMusicQueue'));
     var profile = document.createElement('div');
     profile.className = 'jj-music-profile';
     profile.innerHTML = '<div class="jj-music-avatar">乐</div><div class="jj-music-title">登录音乐账号</div><div class="jj-music-sub">网易云和 QQ音乐都在这里扫码，登录后歌单会自动同步</div>';
@@ -7121,6 +7116,11 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       '<button class="jj-music-btn primary" type="button" id="jjLoginQQ">QQ音乐扫码登录</button>';
     login.appendChild(loginBtns);
     login.appendChild($('jjMusicQrBox'));
+    login.appendChild(tabs);
+    ['netease','qq','character'].forEach(function(name){
+      login.appendChild(panel.querySelector('[data-jj-music-pane="' + name + '"]'));
+    });
+    login.appendChild($('jjMusicQueue'));
     var lyricRow = document.createElement('div');
     lyricRow.className = 'jj-music-row';
     lyricRow.innerHTML = '<button class="jj-music-btn" type="button" id="jjMusicLyricToggle"></button>';
@@ -7136,7 +7136,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var nav = document.createElement('nav');
     nav.className = 'jj-music-nav';
     nav.innerHTML = '<button type="button" data-jj-view="home" class="active">首页</button>' +
-      '<button type="button" data-jj-view="login">登录</button>' +
+      '<button type="button" data-jj-view="login">我的</button>' +
       '<button type="button" data-jj-view="lists">歌单</button>';
     document.body.appendChild(nav);
     showMusicView = function(view){
@@ -7181,7 +7181,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   }
   function renderPlaylistButtons(platform, playlists, box){
     if (!box) return;
-    if (!cookies[platform]) { box.innerHTML = '<div class="jj-music-tip">还没有登录' + platformName(platform) + '，去“登录”页扫码后会自动同步</div>'; return; }
+    if (!cookies[platform]) { box.innerHTML = '<div class="jj-music-tip">还没有登录' + platformName(platform) + '，去“我的”页扫码后会自动同步</div>'; return; }
     if (!playlists || !playlists.length) { box.innerHTML = '<div class="jj-music-tip">暂未同步到歌单，点右上角“立即同步”试试</div>'; return; }
     box.innerHTML = '';
     playlists.forEach(function(list){
