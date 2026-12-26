@@ -7036,6 +7036,21 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   #jjPlayerNext{justify-self:start}
   #jjPlayerComments,#jjPlayerComments .jj-comment{color:#333}
   #jjPlayerComments .jj-comment div{color:#333}
+
+  /* 弯唱针 + 评论下移 + 收藏红心 + 歌词颜色 */
+  .jj-vinyl::after{content:"";position:absolute;right:-7%;top:-5%;width:36%;height:82%;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 260'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f4f4f6'/%3E%3Cstop offset='.5' stop-color='%23b9b9c2'/%3E%3Cstop offset='1' stop-color='%23e6e6ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M95 28 C78 78 58 140 40 202' fill='none' stroke='url(%23g)' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M95 28 C78 78 58 140 40 202' fill='none' stroke='%239a9aa4' stroke-width='8' stroke-linecap='round' opacity='.35' transform='translate(1.5 0)'/%3E%3Cg transform='rotate(24 38 210)'%3E%3Crect x='28' y='198' width='20' height='30' rx='6' fill='%23222'/%3E%3Crect x='34' y='224' width='8' height='10' rx='2' fill='%23c8a24a'/%3E%3C/g%3E%3Ccircle cx='95' cy='26' r='17' fill='url(%23g)' stroke='%239a9aa4'/%3E%3Ccircle cx='95' cy='26' r='7' fill='%23333'/%3E%3Ccircle cx='95' cy='26' r='2.6' fill='%23ddd'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(0deg);transform-origin:79% 10%;transition:transform .65s cubic-bezier(.34,1.3,.5,1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.28));pointer-events:none;z-index:3}
+  .jj-vinyl.paused::after{transform:rotate(-17deg)}
+  #jjCommentsBtn{position:static;justify-self:end;border:0;background:#fff;border-radius:999px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.1);cursor:pointer;font-size:14px;white-space:nowrap}
+  .jj-player-heartrow{display:flex;justify-content:flex-end;align-items:center;min-height:34px}
+  #jjFavBtn{border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:#bbb;padding:4px 2px;transition:transform .15s ease,color .15s ease}
+  #jjFavBtn.faved{color:#ff2d55}
+  #jjFavBtn:active{transform:scale(1.25)}
+  .jj-lyric-colors{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+  .jj-lyric-colors .jj-lyric-colors-label{font-size:14px;color:#666}
+  .jj-lyric-dot{width:26px;height:26px;border-radius:50%;border:2px solid #ddd;cursor:pointer;padding:0}
+  .jj-lyric-dot.selected{border-color:#111;box-shadow:0 0 0 2px #fff,0 0 0 4px #111}
+  .jj-lyric-album{border:1px solid #ddd;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}
+  .jj-lyric-album.selected{border-color:#111;font-weight:700}
   .jj-rec-cards{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
   .jj-rec-card{flex:0 0 78%;scroll-snap-align:start;border:0;border-radius:16px;overflow:hidden;position:relative;padding:0;cursor:pointer;background:#ddd;text-align:left}
   .jj-rec-card img{width:100%;height:190px;object-fit:cover;display:block}
@@ -7131,6 +7146,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   <div class="jj-music-artist" id="jjPlayerArtist" style="text-align:center"></div>
   <div class="jj-player-lyrics" id="jjPlayerLyrics"></div>
   <div id="jjPlayerSpacer" style="flex:1"></div>
+  <div class="jj-player-heartrow"><button type="button" id="jjFavBtn" title="收藏" aria-label="收藏">♡</button></div>
   <input type="range" id="jjPlayerSeek" min="0" max="1000" value="0">
   <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub,#888)"><span id="jjPlayerNow">0:00</span><span id="jjPlayerTotal">0:00</span></div>
   <div class="jj-player-controls">
@@ -7138,8 +7154,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     <button type="button" id="jjPlayerPrev">|◀◀</button>
     <button type="button" id="jjPlayerPlay" class="jj-player-play">❚❚</button>
     <button type="button" id="jjPlayerNext">▶▶|</button>
+    <button type="button" id="jjCommentsBtn">💬 评论</button>
   </div>
-  <button type="button" id="jjCommentsBtn">💬 评论</button>
   <div id="jjPlayerCommentsWrap"><div class="jj-music-title" style="font-size:18px">评论</div>
   <div id="jjPlayerComments"><div class="jj-music-tip">正在加载评论…</div></div></div>
 </section>
@@ -7170,6 +7186,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         cookies: cookies,
         users: users,
         lyricOn: lyricOn,
+        lyricColor: lyricColor,
         playlistsCache: playlistsCache
       }));
     } catch(e) {}
@@ -7185,6 +7202,23 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
   var lyricLines = [];
   var lyricOn = saved.lyricOn !== false;
+  var lyricColor = saved.lyricColor || 'album';
+  var currentTrack = null;
+  function applyLyricColor(){
+    var span = document.querySelector('#jjLyricBar span');
+    if (!span) return;
+    span.style.color = lyricColor === 'album' ? 'var(--jj-accent,#fff)' : lyricColor;
+    span.style.background = lyricColor === '#111111' ? 'rgba(255,255,255,.88)' : 'rgba(20,16,10,.72)';
+  }
+  function favKey(track){ return track ? track.platform + ':' + (track.id || track.songId || track.mid || ((track.title||'') + '|' + (track.artist||''))) : ''; }
+  function loadFavs(){ try { return JSON.parse(localStorage.getItem('jj_music_favorites') || '[]') || []; } catch(e){ return []; } }
+  function paintFav(){
+    var btn = $('jjFavBtn'); if (!btn) return;
+    var on = !!currentTrack && loadFavs().indexOf(favKey(currentTrack)) >= 0;
+    btn.textContent = on ? '♥' : '♡';
+    btn.classList.toggle('faved', on);
+    btn.title = on ? '已收藏（点此取消）' : '收藏';
+  }
 
   var playlistsCache = (saved.playlistsCache && typeof saved.playlistsCache === 'object') ? saved.playlistsCache : { netease:[], qq:[], at:0 };
   var showMusicView = function(){};
@@ -7222,6 +7256,24 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     lyricRow.className = 'jj-music-row';
     lyricRow.innerHTML = '<button class="jj-music-btn" type="button" id="jjMusicLyricToggle"></button>';
     login.appendChild(lyricRow);
+    var colorRow = document.createElement('div');
+    colorRow.className = 'jj-lyric-colors';
+    colorRow.innerHTML = '<span class="jj-lyric-colors-label">桌面歌词颜色</span>' +
+      [['#ffffff','白色'],['#111111','黑色'],['#ff7eb6','粉色'],['#ff3b30','红色'],['#4da3ff','蓝色'],['#34c759','绿色'],['#f5b301','金色']].map(function(c){
+        return '<button type="button" class="jj-lyric-dot" data-lyric-color="' + c[0] + '" title="' + c[1] + '" aria-label="' + c[1] + '" style="background:' + c[0] + '"></button>';
+      }).join('') +
+      '<button type="button" class="jj-lyric-album" data-lyric-color="album">跟随专辑色</button>';
+    login.appendChild(colorRow);
+    function paintLyricColors(){
+      colorRow.querySelectorAll('[data-lyric-color]').forEach(function(b){
+        b.classList.toggle('selected', b.getAttribute('data-lyric-color') === lyricColor);
+      });
+    }
+    colorRow.querySelectorAll('[data-lyric-color]').forEach(function(b){
+      b.onclick = function(){ lyricColor = b.getAttribute('data-lyric-color'); paintLyricColors(); applyLyricColor(); saveMusic(); };
+    });
+    paintLyricColors();
+    applyLyricColor();
     login.appendChild($('jjMusicBackendBox'));
     lists.innerHTML = '<div class="jj-music-head"><div><div class="jj-music-title">我的歌单</div>' +
       '<div class="jj-music-sub" id="jjSyncStatus">登录后自动同步</div></div>' +
@@ -7371,6 +7423,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   var currentAudio = null;
   function fmtTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec%60)).slice(-2); }
   function openPlayer(track){
+    currentTrack = track;
+    paintFav();
     $('jjPlayer').classList.add('show');
     var cover = $('jjPlayerCover');
     if (cover.parentNode && !cover.parentNode.classList.contains('jj-vinyl')) {
@@ -7993,6 +8047,13 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
   $('jjPlayerClose').onclick = function(){ $('jjPlayer').classList.remove('show'); $('jjPlayerCommentsWrap').classList.remove('show'); };
   $('jjCommentsBtn').onclick = function(){ $('jjPlayerCommentsWrap').classList.toggle('show'); };
+  $('jjFavBtn').onclick = function(){
+    if (!currentTrack) return;
+    var favs = loadFavs(), key = favKey(currentTrack), i = favs.indexOf(key);
+    if (i >= 0) { favs.splice(i, 1); note('已取消收藏'); } else { favs.push(key); note('已收藏 ♥'); }
+    try { localStorage.setItem('jj_music_favorites', JSON.stringify(favs)); } catch(e) {}
+    paintFav();
+  };
   (function(){
     var player = $('jjPlayer'), startX = null;
     player.addEventListener('touchstart', function(e){ startX = e.touches[0].clientX; }, { passive:true });
