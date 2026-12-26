@@ -6935,7 +6935,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-comment{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border,#eee)}
   .jj-comment img{width:36px;height:36px;border-radius:50%;object-fit:cover}
   #jjLyricBar{cursor:move;touch-action:none;z-index:1500;pointer-events:auto}
-  #jjLyricBar span{display:inline-block;max-width:100%;box-sizing:border-box;background:rgba(20,16,10,.72);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  #jjLyricBar span{display:inline-block;max-width:100%;box-sizing:border-box;background:transparent;color:#fff;border:0;padding:9px 16px;font-size:15px;font-weight:600;line-height:1.5;box-shadow:none;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.45)}
   .jj-music-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
   .jj-music-title{font-family:"Songti SC","Noto Serif SC",serif;font-size:19px;letter-spacing:.18em}
   .jj-music-sub{font-size:12px;color:var(--sub,#888);line-height:1.7;margin-top:3px}
@@ -7208,7 +7208,10 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var span = document.querySelector('#jjLyricBar span');
     if (!span) return;
     span.style.color = lyricColor === 'album' ? 'var(--jj-accent,#fff)' : lyricColor;
-    span.style.background = lyricColor === '#111111' ? 'rgba(255,255,255,.88)' : 'rgba(20,16,10,.72)';
+    span.style.background = 'transparent';
+    span.style.boxShadow = 'none';
+    span.style.border = '0';
+    span.style.textShadow = lyricColor === '#111111' ? '0 1px 3px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.7)' : '0 1px 3px rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.45)';
   }
   function favKey(track){ return track ? track.platform + ':' + (track.id || track.songId || track.mid || ((track.title||'') + '|' + (track.artist||''))) : ''; }
   function loadFavs(){ try { return JSON.parse(localStorage.getItem('jj_music_favorites') || '[]') || []; } catch(e){ return []; } }
