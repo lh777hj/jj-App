@@ -4647,7 +4647,7 @@ function filmDelete(fid){
   save(); renderFilm(); closeFilmView(); toast('已从胶片上取下');
 }
 
-function openMiniPage(){ switchPage('mini'); renderFilm(); renderMini(); }
+function openMiniPage(){ if(window.playMiniSplash)playMiniSplash(); switchPage('mini'); renderFilm(); renderMini(); }
 
 function miniMenu(id){
   const it = miniEnsure().find(x => x.id === id); if(!it) return;
@@ -8133,6 +8133,66 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   switchTab(['netease','qq','character'].indexOf(saved.tab) >= 0 ? saved.tab : 'netease');
   if (backendBase()) syncPlaylists(false);
 
+})();
+</script>
+
+<!-- 小剧场开屏：银线心弦 · 燕子 · 星光 -->
+<div id="miniSplash" style="display:none;position:fixed;inset:0;z-index:9999;background:#fdfcf9;overflow:hidden">
+<canvas id="miniSplashCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+</div>
+<script>
+(function(){
+var shown=false;
+window.playMiniSplash=function(){
+ if(shown) return; shown=true;
+ var box=document.getElementById('miniSplash'),cv=document.getElementById('miniSplashCv');
+ box.style.display='block'; box.style.opacity='1'; box.style.transition='opacity .7s ease';
+ var dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+ cv.width=W*dpr; cv.height=H*dpr; var ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+ var t0=performance.now(),done=false;
+ function end(){ if(done)return; done=true; box.style.opacity='0'; setTimeout(function(){box.style.display='none'},750); }
+ box.onclick=end;
+ var stars=[]; for(var i=0;i<90;i++) stars.push({x:Math.random()*W,y:-Math.random()*H*.6,r:.8+Math.random()*1.8,s:40+Math.random()*90,ph:Math.random()*6.28});
+ function frame(now){
+  var t=(now-t0)/1000; ctx.clearRect(0,0,W,H);
+  // 银线心弦：U形垂落，银白渐蓝再回银白
+  var blue=Math.max(0,Math.sin(Math.min(t/3.4,1)*Math.PI));
+  for(var i=0;i<110;i++){
+   var f=i/109, x0=W*.08+f*W*.84, depth=H*(.28+.42*Math.sin(f*Math.PI));
+   var sway=Math.sin(t*1.4+f*9)*10*(0.3+blue);
+   ctx.beginPath();
+   for(var y=0;y<=depth;y+=14){
+    var k=y/depth, x=x0+Math.sin(k*3.2+t*1.6+f*12)*16*k*k+sway*k;
+    y===0?ctx.moveTo(x,-10):ctx.lineTo(x,y-10);
+   }
+   var a=.12+.5*Math.sin(f*Math.PI);
+   ctx.strokeStyle='rgba('+(150-70*blue)+','+(165-40*blue)+','+(185+45*blue)+','+a+')';
+   ctx.lineWidth=1; ctx.stroke();
+  }
+  // 燕子飞过
+  if(t>.9&&t<2.7){
+   var k=(t-.9)/1.8, bx=W*(.15+.7*k), by=H*.42-Math.sin(k*Math.PI)*H*.14, flap=Math.sin(t*18)*.7;
+   ctx.save(); ctx.translate(bx,by); ctx.rotate(-.25+ .5*k); ctx.fillStyle='rgba(40,50,80,.9)';
+   ctx.beginPath(); ctx.moveTo(-16,0); ctx.quadraticCurveTo(-4,-4-flap*8,2,0); ctx.quadraticCurveTo(10,-6-flap*10,20,-2);
+   ctx.quadraticCurveTo(10,2,4,3); ctx.lineTo(10,10); ctx.lineTo(2,5); ctx.lineTo(-4,11); ctx.lineTo(-3,3);
+   ctx.quadraticCurveTo(-10,2,-16,0); ctx.fill(); ctx.restore();
+  }
+  // 最后落星光
+  if(t>2.2){
+   stars.forEach(function(st){
+    var y=st.y+(t-2.2)*st.s, tw=.4+.6*Math.abs(Math.sin(t*3+st.ph));
+    if(y>H)return;
+    ctx.fillStyle='rgba(190,165,90,'+(tw*.9)+')';
+    ctx.beginPath(); ctx.arc(st.x,y,st.r,0,6.28); ctx.fill();
+    ctx.strokeStyle='rgba(210,185,110,'+(tw*.5)+')'; ctx.beginPath();
+    ctx.moveTo(st.x-st.r*4,y); ctx.lineTo(st.x+st.r*4,y);
+    ctx.moveTo(st.x,y-st.r*4); ctx.lineTo(st.x,y+st.r*4); ctx.stroke();
+   });
+  }
+  if(t<3.8&&!done) requestAnimationFrame(frame); else end();
+ }
+ requestAnimationFrame(frame);
+};
 })();
 </script>
 </body>
