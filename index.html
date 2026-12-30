@@ -7109,6 +7109,28 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-comments-more{display:block;margin:20px auto 8px;border:0;background:#f5f5f6;color:#333;border-radius:999px;padding:10px 30px;font-size:14px;cursor:pointer}
   .jj-comments-end{text-align:center;color:#bbb;font-size:12px;padding:20px 0 26px}
   .jj-comments-state{text-align:center;color:#999;font-size:14px;padding:56px 0}
+  /* 底部迷你播放器歌单 / 播放队列 */
+  #jjMiniQueue{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 auto;color:#333;padding:0}
+  #jjMiniQueue svg{width:23px;height:23px;display:block}
+  #jjQueueMask{position:fixed;inset:0;z-index:1540;background:rgba(0,0,0,.42);display:none}
+  #jjQueueMask.show{display:block}
+  #jjQueueSheet{position:fixed;left:0;right:0;bottom:0;z-index:1550;background:#fff;color:#222;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.22);transform:translateY(105%);transition:transform .28s ease;max-height:72dvh;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  #jjQueueSheet.show{transform:translateY(0)}
+  .jj-queue-head{display:flex;align-items:center;gap:10px;padding:16px 18px 10px;flex:0 0 auto}
+  .jj-queue-head b{font-size:17px;font-weight:700}
+  .jj-queue-head small{color:#999;font-size:12px}
+  #jjQueueClose{margin-left:auto;border:0;background:#f5f5f6;color:#666;width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto}
+  #jjQueueList{overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 10px 8px;min-height:0}
+  .jj-queue-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;border:0;background:transparent;color:#222;padding:11px 10px;border-radius:10px;cursor:pointer;font-size:15px}
+  .jj-queue-item:active{background:#f5f5f6}
+  .jj-queue-item .jj-queue-main{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jj-queue-item small{color:#999;font-size:12px;margin-left:6px}
+  .jj-queue-item .jj-queue-eq{display:none;color:#e5484d;font-size:13px;flex:0 0 auto}
+  .jj-queue-item.current{background:#fff5f5;color:#e5484d;font-weight:600}
+  .jj-queue-item.current small{color:#e5484d;opacity:.75}
+  .jj-queue-item.current .jj-queue-eq{display:block}
+  .jj-queue-empty{text-align:center;color:#999;font-size:14px;padding:42px 0}
+  #jjQueueDone{flex:0 0 auto;border:0;border-top:1px solid #f0f0f0;background:#fff;color:#222;font-size:16px;padding:15px 0 calc(15px + env(safe-area-inset-bottom));cursor:pointer}
 </style>
 
 <div id="jjMusicMask"></div>
@@ -7192,7 +7214,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   <div class="jj-music-queue" id="jjMusicQueue"></div>
 </section>
 <div id="jjLyricBar" aria-live="polite"><span></span></div>
-<div id="jjMiniPlayer"><img alt=""><div class="jj-mini-title"></div><button type="button" id="jjMiniPlay">❚❚</button></div>
+<div id="jjMiniPlayer"><img alt=""><div class="jj-mini-title"></div><button type="button" id="jjMiniPlay">❚❚</button><button type="button" id="jjMiniQueue" title="歌单" aria-label="打开歌单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h13M4 11h13M4 16h8"/><path d="M17.5 14.5v6" stroke-width="1.6"/><circle cx="15.8" cy="20.2" r="1.9" fill="currentColor" stroke="none"/></svg></button></div>
+<div id="jjQueueMask"></div>
+<section id="jjQueueSheet" aria-label="播放队列"><div class="jj-queue-head"><b id="jjQueueTitle">播放队列</b><small id="jjQueueSub"></small><button type="button" id="jjQueueClose" aria-label="关闭歌单">×</button></div><div id="jjQueueList"></div><button type="button" id="jjQueueDone">关闭</button></section>
 <section id="jjPlayer" aria-label="音乐播放页">
   <button class="jj-music-close" id="jjPlayerClose" type="button">‹ 返回</button>
   <img class="jj-player-cover" id="jjPlayerCover" alt="">
@@ -7516,6 +7540,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     mini.querySelector('img').src = track.cover || '';
     mini.querySelector('.jj-mini-title').innerHTML = escHtml(track.title || '') + '<small>' + escHtml(track.artist || '') + '</small>';
     mini.classList.add('show');
+    var qSheet = $('jjQueueSheet'); if (qSheet && qSheet.classList.contains('show')) renderQueueSheet(false);
     $('jjPlayerTitle').textContent = track.title || '';
     $('jjPlayerArtist').textContent = (track.artist || '') + ' · ' + platformName(track.platform);
     $('jjPlayerLyrics').innerHTML = '<div>正在加载歌词…</div>';
@@ -7644,6 +7669,39 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     if (playMode === 'random') playIndex = Math.floor(Math.random() * playQueue.length);
     else playIndex = (playIndex + step + playQueue.length) % playQueue.length;
     playTrack(playQueue[playIndex], playQueue, playIndex);
+  }
+  function renderQueueSheet(scrollCurrent){
+    var list = $('jjQueueList'); if (!list) return;
+    var modeName = playMode === 'random' ? '随机播放' : (playMode === 'loop' ? '单曲循环' : '顺序播放');
+    $('jjQueueTitle').textContent = '播放队列';
+    $('jjQueueSub').textContent = playQueue.length ? ('共 ' + playQueue.length + ' 首 · ' + modeName) : '';
+    list.innerHTML = '';
+    if (!playQueue.length) { list.innerHTML = '<div class="jj-queue-empty">队列里还没有歌曲</div>'; return; }
+    var frag = document.createDocumentFragment(), currentEl = null;
+    playQueue.forEach(function(track, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'jj-queue-item' + (i === playIndex ? ' current' : '');
+      b.innerHTML = '<span class="jj-queue-eq">▶</span><span class="jj-queue-main">' + escHtml(track.title || '') +
+        '<small>' + escHtml(track.artist || '') + '</small></span>';
+      if (i === playIndex) currentEl = b;
+      b.onclick = function(){
+        playTrack(track, playQueue, i);
+        $('jjPlayer').classList.remove('show');
+        renderQueueSheet(false);
+      };
+      frag.appendChild(b);
+    });
+    list.appendChild(frag);
+    if (scrollCurrent && currentEl) setTimeout(function(){ currentEl.scrollIntoView({ block:'center' }); }, 60);
+  }
+  function openQueueSheet(){
+    renderQueueSheet(true);
+    $('jjQueueMask').classList.add('show');
+    $('jjQueueSheet').classList.add('show');
+  }
+  function closeQueueSheet(){
+    $('jjQueueMask').classList.remove('show');
+    $('jjQueueSheet').classList.remove('show');
   }
   function parseLrc(text){
     var lines = [];
@@ -8245,7 +8303,11 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var vinylArea = player;
     vinylArea.addEventListener('dblclick', function(){ player.classList.toggle('show-lyrics'); });
   })();
-  $('jjMiniPlayer').onclick = function(e){ if (e.target.id !== 'jjMiniPlay') $('jjPlayer').classList.add('show'); };
+  $('jjMiniPlayer').onclick = function(e){ if (!e.target.closest('#jjMiniPlay,#jjMiniQueue')) $('jjPlayer').classList.add('show'); };
+  $('jjMiniQueue').onclick = function(e){ e.stopPropagation(); openQueueSheet(); };
+  $('jjQueueClose').onclick = closeQueueSheet;
+  $('jjQueueDone').onclick = closeQueueSheet;
+  $('jjQueueMask').onclick = closeQueueSheet;
   $('jjMiniPlay').onclick = function(){ if (!currentAudio) return; if (currentAudio.paused) currentAudio.play(); else currentAudio.pause(); };
   $('jjPlayerPlay').onclick = function(){ if (!currentAudio) return; if (currentAudio.paused) currentAudio.play(); else currentAudio.pause(); };
   $('jjPlayerPrev').onclick = function(){ playNext(-1); };
