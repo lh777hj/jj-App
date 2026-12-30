@@ -266,15 +266,19 @@ function createHandler(options = {}) {
         if (action === 'comments') {
           const id = String(body.id || '').trim();
           if (!id) return fail(res, 400, 'ID_REQUIRED', '缺少歌曲 ID', corsOrigin);
+          const page = Math.max(1, Math.min(200, Number(body.page || 1) || 1));
+          const limit = Math.max(10, Math.min(50, Number(body.limit || 50) || 50));
           if (platform === 'netease') {
-            const result = await getNetease().comment_music({ id, limit: 30, cookie });
-            const list = [...(result?.body?.hotComments || []), ...(result?.body?.comments || [])];
+            const result = await getNetease().comment_music({ id, limit, offset: (page - 1) * limit, cookie });
+            const hot = page === 1 ? (result?.body?.hotComments || []) : [];
+            const list = [...hot, ...(result?.body?.comments || [])];
             const seen = new Set();
-            const comments = list.filter((c) => c && !seen.has(c.commentId) && seen.add(c.commentId)).slice(0, 30).map((c) => ({
-              user: c.user?.nickname || '听众', avatar: c.user?.avatarUrl || '', content: c.content || '',
+            const comments = list.filter((c) => c && c.commentId && !seen.has(c.commentId) && seen.add(c.commentId)).map((c) => ({
+              id: String(c.commentId), user: c.user?.nickname || '听众', avatar: c.user?.avatarUrl || '', content: c.content || '',
               likes: c.likedCount || 0, time: c.time || null,
-            }));
-            return ok(res, { platform, id, comments }, corsOrigin);
+            })).filter((c) => c.content);
+            const total = Number(result?.body?.total || 0);
+            return ok(res, { platform, id, comments, page, limit, total, hasMore: page * limit < total }, corsOrigin);
           }
           const qq = await getQQ();
           let songId = Number(body.songId || (/^\d+$/.test(id) ? id : 0));
@@ -285,40 +289,47 @@ function createHandler(options = {}) {
               songId = Number(info.id || info.songid || 0);
             } catch {}
           }
-          if (!songId || typeof qq.request !== 'function') return ok(res, { platform, id, comments: [] }, corsOrigin);
-          let result = await qq.request('music.globalComment.CommentRead', 'GetHotCommentList', {
-            BizType: 1, BizId: String(songId), PageNum: 1, PageSize: 30, LastCommentSeqNo: '',
-          }, { cookie, platform: 'web' });
-          let list = result?.body?.comments || result?.body?.CommentList || result?.body?.comment_list || [];
-          if (!list.length) {
-            result = await qq.request('music.globalComment.CommentRead', 'GetHotCommentList', {
-              biz_type: 1, biz_id: songId, page_num: 1, page_size: 30, last_comment_seq_no: '',
-            }, { cookie, platform: 'web' });
-            list = result?.body?.comments || result?.body?.CommentList || result?.body?.comment_list || [];
-          }
-          if (!list.length) {
-            try {
+          if (!songId) return ok(res, { platform, id, comments: [], page, limit, total: 0, hasMore: false }, corsOrigin);
+          // 完整评论列表（非仅热门）：H5 接口 pagenum 从 0 开始，hot_comment 只在第 0 页
+          let list = []; let total = 0;
+          try {
+            // QQ H5 每页最多 25 条，合并两页凑满 limit
+            for (let i = 0; i < 2; i++) {
               const params = new URLSearchParams({
                 g_tk: '5381', loginUin: '0', hostUin: '0', format: 'json', inCharset: 'utf8', outCharset: 'utf-8',
                 notice: '0', platform: 'yqq.json', needNewCode: '0', cid: '205360772', reqtype: '2', biztype: '1',
-                topid: String(songId), cmd: '8', needmusiccrit: '0', pagenum: '0', pagesize: '25',
+                topid: String(songId), cmd: '8', needmusiccrit: '0', pagenum: String((page - 1) * 2 + i), pagesize: '25',
                 lasthotcommentid: '', domain: 'qq.com', ct: '24', cv: '10101010',
               });
               const resp = await fetch('https://c.y.qq.com/base/fcgi-bin/fcg_global_comment_h5.fcg?' + params, {
                 headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://y.qq.com/' },
               });
               const json = await resp.json();
-              list = json?.hot_comment?.commentlist || json?.comment?.commentlist || [];
+              total = Number(json?.comment?.commenttotal || total || 0);
+              if (page === 1 && i === 0) list.push(...(json?.hot_comment?.commentlist || []));
+              const part = json?.comment?.commentlist || [];
+              list.push(...part);
+              if (part.length < 25) break;
+            }
+          } catch {}
+          if (!list.length && page === 1 && typeof qq.request === 'function') {
+            try {
+              const result = await qq.request('music.globalComment.CommentRead', 'GetHotCommentList', {
+                BizType: 1, BizId: String(songId), PageNum: 1, PageSize: limit, LastCommentSeqNo: '',
+              }, { cookie, platform: 'web' });
+              list = result?.body?.comments || result?.body?.CommentList || result?.body?.comment_list || [];
             } catch {}
           }
-          const comments = (Array.isArray(list) ? list : []).slice(0, 30).map((c) => ({
+          const seen = new Set();
+          const comments = (Array.isArray(list) ? list : []).map((c) => ({
+            id: String(c.commentid || c.commentId || c.rootcommentid || ''),
             user: c.nick || c.nickname || c.user?.nick || c.rootcommentnick || '听众',
-            avatar: c.avatar || c.headurl || c.rootcommentavatar || '',
-            content: c.content || c.rootcommentcontent || '',
+            avatar: c.avatarurl || c.avatar || c.headurl || c.rootcommentavatar || '',
+            content: c.rootcommentcontent || c.content || '',
             likes: c.praise_num || c.like_num || c.likes || c.praisenum || 0,
             time: c.time || c.pub_time || null,
-          })).filter((c) => c.content);
-          return ok(res, { platform, id, comments }, corsOrigin);
+          })).filter((c) => c.content && (!c.id || (!seen.has(c.id) && seen.add(c.id))));
+          return ok(res, { platform, id, comments, page, limit, total, hasMore: total ? page * limit < total : comments.length >= limit }, corsOrigin);
         }
 
         if (action === 'playlist-tracks') {
