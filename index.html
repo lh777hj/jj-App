@@ -7081,6 +7081,34 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   #jjCommentsClose{border:0;background:transparent;color:#666;font-size:16px;cursor:pointer;padding:6px 2px;white-space:nowrap}
   #jjPlayerComments{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
   .jj-vinyl::after{border-radius:0;box-shadow:none;background-color:transparent;outline:none}
+  /* 评论页 QQ音乐/网易云同款 */
+  #jjPlayerCommentsWrap{background:#fff;color:#222;padding:calc(10px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .jj-comments-head{gap:8px;padding:6px 16px 12px;border-bottom:0}
+  #jjCommentsClose{color:#222;font-size:26px;line-height:1;padding:2px 6px 2px 0;font-weight:300}
+  .jj-comments-title{font-size:18px;font-weight:600;color:#222}
+  .jj-comments-title small{font-size:13px;font-weight:400;color:#999;margin-left:4px}
+  .jj-comments-song{display:flex;align-items:center;gap:12px;margin:2px 16px 6px;padding:12px;background:#f7f7f8;border-radius:12px;flex:0 0 auto}
+  .jj-comments-song img{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#eee;flex:0 0 auto}
+  .jj-comments-song div{min-width:0}
+  .jj-comments-song b{display:block;font-size:15px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jj-comments-song span{display:block;font-size:12px;color:#999;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #jjPlayerComments{padding:0 16px}
+  .jj-comments-section{font-size:16px;font-weight:700;color:#222;padding:18px 0 4px}
+  .jj-comments-section small{font-size:12px;font-weight:400;color:#aaa;margin-left:6px}
+  #jjPlayerComments .jj-comment{display:flex;gap:11px;padding:15px 0 13px;border-bottom:1px solid #f2f2f2;color:#222}
+  .jj-comment-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#f0f0f0;flex:0 0 auto}
+  .jj-comment-fallback{display:flex;align-items:center;justify-content:center;background:#e8e8ea;color:#888;font-size:15px}
+  .jj-comment-main{flex:1;min-width:0}
+  .jj-comment-top{display:flex;align-items:flex-start;gap:8px}
+  .jj-comment-user{flex:1;min-width:0}
+  .jj-comment-name{font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jj-comment-time{font-size:11px;color:#bbb;margin-top:2px}
+  .jj-comment-like{flex:0 0 auto;font-size:12px;color:#999;padding-top:2px;white-space:nowrap}
+  .jj-comment-like i{font-style:normal;font-size:14px;margin-right:3px}
+  #jjPlayerComments .jj-comment-content{font-size:15px;line-height:1.65;color:#222;margin-top:7px;word-break:break-word;white-space:pre-wrap}
+  .jj-comments-more{display:block;margin:20px auto 8px;border:0;background:#f5f5f6;color:#333;border-radius:999px;padding:10px 30px;font-size:14px;cursor:pointer}
+  .jj-comments-end{text-align:center;color:#bbb;font-size:12px;padding:20px 0 26px}
+  .jj-comments-state{text-align:center;color:#999;font-size:14px;padding:56px 0}
 </style>
 
 <div id="jjMusicMask"></div>
@@ -7182,8 +7210,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     <button type="button" id="jjPlayerNext">▶▶|</button>
     <button type="button" id="jjCommentsBtn">💬 评论</button>
   </div>
-  <div id="jjPlayerCommentsWrap"><div class="jj-comments-head"><button type="button" id="jjCommentsClose">‹ 返回</button><div class="jj-music-title" style="font-size:18px">评论</div></div>
-  <div id="jjPlayerComments"><div class="jj-music-tip">正在加载评论…</div></div></div>
+  <div id="jjPlayerCommentsWrap"><div class="jj-comments-head"><button type="button" id="jjCommentsClose" aria-label="返回">‹</button><div class="jj-comments-title">评论<small id="jjCommentsTotal"></small></div></div>
+  <div class="jj-comments-song" id="jjCommentsSong" hidden><img alt=""><div><b></b><span></span></div></div>
+  <div id="jjPlayerComments"><div class="jj-comments-state">正在加载评论…</div></div></div>
 </section>
 
 <script>
@@ -7512,14 +7541,48 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     img.src = url;
   }
   var commentState = { track:null, page:0, loading:false, hasMore:false, total:0, loaded:0 };
+  function fmtCount(n){ n=Number(n||0); if(n>=10000) return (n/10000).toFixed(n>=100000?0:1).replace(/\.0$/,'')+'万'; return String(n); }
+  function fmtCommentTime(t){
+    if(!t) return '';
+    var d;
+    if(typeof t==='number' || /^\d+$/.test(String(t))){ var n=Number(t); d=new Date(n<1e12?n*1000:n); }
+    else d=new Date(String(t).replace(/-/g,'/'));
+    if(isNaN(d.getTime())) return String(t);
+    var now=new Date(), diff=(now-d)/1000;
+    if(diff<60) return '刚刚';
+    if(diff<3600) return Math.floor(diff/60)+'分钟前';
+    if(diff<86400 && d.getDate()===now.getDate()) return Math.floor(diff/3600)+'小时前';
+    var pad=function(x){return (x<10?'0':'')+x;};
+    var hm=pad(d.getHours())+':'+pad(d.getMinutes());
+    if(d.getFullYear()===now.getFullYear()) return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm;
+    return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+  }
   function commentHtml(c){
-    return '<div class="jj-comment">' + (c.avatar ? '<img alt="" src="' + escHtml(c.avatar) + '">' : '') +
-      '<div><div style="font-size:13px;color:var(--sub,#888)">' + escHtml(c.user) + (c.likes ? ' · ♥ ' + escHtml(c.likes) : '') + '</div>' +
-      '<div style="font-size:14px;line-height:1.7">' + escHtml(c.content) + '</div></div></div>';
+    var name=c.user||'听众';
+    var avatar=c.avatar ? '<img class="jj-comment-avatar" alt="" loading="lazy" src="'+escHtml(c.avatar)+'">'
+      : '<div class="jj-comment-avatar jj-comment-fallback">'+escHtml(String(name).charAt(0)||'听')+'</div>';
+    var time=fmtCommentTime(c.time);
+    return '<div class="jj-comment">'+avatar+'<div class="jj-comment-main">'+
+      '<div class="jj-comment-top"><div class="jj-comment-user"><div class="jj-comment-name">'+escHtml(name)+'</div>'+
+      (time?'<div class="jj-comment-time">'+escHtml(time)+'</div>':'')+'</div>'+
+      '<div class="jj-comment-like"><i>♡</i>'+fmtCount(c.likes)+'</div></div>'+
+      '<div class="jj-comment-content">'+escHtml(c.content)+'</div></div></div>';
+  }
+  function paintCommentsSong(track){
+    var card=$('jjCommentsSong'); if(!card) return;
+    card.hidden=false;
+    var img=card.querySelector('img'); img.src=track.cover||''; img.style.display=track.cover?'block':'none';
+    card.querySelector('b').textContent=track.title||'';
+    card.querySelector('span').textContent=(track.artist||'')+(track.artist?' · ':'')+platformName(track.platform);
   }
   async function loadComments(track, append){
     var box = $('jjPlayerComments');
-    if (!append) { commentState = { track:track, page:0, loading:false, hasMore:false, total:0, loaded:0 }; box.innerHTML = '<div class="jj-music-tip">正在加载完整评论…</div>'; }
+    if (!append) {
+      commentState = { track:track, page:0, loading:false, hasMore:false, total:0, loaded:0 };
+      box.innerHTML = '<div class="jj-comments-state">正在加载评论…</div>';
+      var totalEl=$('jjCommentsTotal'); if(totalEl) totalEl.textContent='';
+      paintCommentsSong(track);
+    }
     if (commentState.loading) return;
     commentState.loading = true;
     var nextPage = commentState.page + 1;
@@ -7533,21 +7596,31 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       commentState.total = Number(data.total || 0);
       commentState.hasMore = !!data.hasMore;
       commentState.loaded += list.length;
-      if (!append && !list.length) { box.innerHTML = '<div class="jj-music-tip">暂时没有抓到评论</div>'; return; }
-      var head = '<div class="jj-music-tip" style="padding:4px 0 10px">共 ' + (commentState.total || commentState.loaded) + ' 条评论 · 已加载 ' + commentState.loaded + ' 条</div>';
-      var foot = commentState.hasMore ? '<button type="button" class="jj-comments-more" style="display:block;margin:18px auto;border:0;background:#111;color:#fff;border-radius:999px;padding:10px 26px;font-size:14px;cursor:pointer">加载更多评论</button>' : '<div class="jj-music-tip" style="text-align:center;padding:16px 0">已经到底啦</div>';
+      var totalEl2=$('jjCommentsTotal');
+      if(totalEl2) totalEl2.textContent='('+(commentState.total?fmtCount(commentState.total):commentState.loaded)+')';
+      if (!append && !list.length) { box.innerHTML = '<div class="jj-comments-state">还没有评论，来听听这首歌吧</div>'; return; }
+      var foot = commentState.hasMore ? '<button type="button" class="jj-comments-more">加载更多评论</button>' : '<div class="jj-comments-end">— 已经到底啦 —</div>';
       if (append) {
         var oldFoot = box.querySelector('.jj-comments-foot'); if (oldFoot) oldFoot.remove();
         box.insertAdjacentHTML('beforeend', list.map(commentHtml).join('') + '<div class="jj-comments-foot">' + foot + '</div>');
-        var headEl = box.querySelector('.jj-comments-head-count'); if (headEl) headEl.innerHTML = head;
       } else {
-        box.innerHTML = '<div class="jj-comments-head-count">' + head + '</div>' + list.map(commentHtml).join('') + '<div class="jj-comments-foot">' + foot + '</div>';
+        // 第一页按点赞分出「精彩评论」，其余保持接口顺序进「最新评论」；后续分页全部追加到最新区
+        var sorted=list.slice().sort(function(a,b){return Number(b.likes||0)-Number(a.likes||0);});
+        var hot=sorted.slice(0,Math.min(10,sorted.length)).filter(function(c){return Number(c.likes||0)>0;});
+        var hotIds={}; hot.forEach(function(c){ if(c.id) hotIds[c.id]=1; });
+        var latest=list.filter(function(c){ return !(c.id && hotIds[c.id]); });
+        var html='';
+        if(hot.length) html+='<div class="jj-comments-section">精彩评论</div>'+hot.map(commentHtml).join('');
+        html+='<div class="jj-comments-section">最新评论<small>已加载 '+commentState.loaded+' 条</small></div>'+latest.map(commentHtml).join('');
+        box.innerHTML = html + '<div class="jj-comments-foot">' + foot + '</div>';
         box.scrollTop = 0;
       }
+      var latestHead=box.querySelectorAll('.jj-comments-section small');
+      if(latestHead.length) latestHead[latestHead.length-1].textContent='已加载 '+commentState.loaded+' 条';
       var btn = box.querySelector('.jj-comments-more');
       if (btn) btn.onclick = function(){ loadComments(track, true); };
     } catch(e) {
-      if (!append) box.innerHTML = '<div class="jj-music-tip">评论加载失败，点评论重新打开试试</div>';
+      if (!append) box.innerHTML = '<div class="jj-comments-state">评论加载失败，点评论重新打开试试</div>';
       else if (moreBtn) moreBtn.textContent = '加载失败，点我重试';
     } finally { commentState.loading = false; }
   }
