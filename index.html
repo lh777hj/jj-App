@@ -7059,6 +7059,21 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-rec-card{flex:0 0 78%;scroll-snap-align:start;border:0;border-radius:16px;overflow:hidden;position:relative;padding:0;cursor:pointer;background:#ddd;text-align:left}
   .jj-rec-card img{width:100%;height:190px;object-fit:cover;display:block}
   .jj-rec-card span{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));font-size:15px}
+  /* 账号头像+名字 / 歌单详情单独页 */
+  .jj-music-avatar{overflow:hidden}
+  .jj-music-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .jj-account-row{display:flex;gap:10px;justify-content:center;margin-top:14px}
+  .jj-account-card{display:flex;align-items:center;gap:9px;border:1px solid var(--border,#e5e5e5);background:#fafafa;border-radius:999px;padding:6px 14px 6px 6px;font-size:13px;max-width:46%}
+  .jj-account-card img,.jj-account-fallback{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#eee;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .jj-account-card span{min-width:0;text-align:left;line-height:1.35}
+  .jj-account-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+  .jj-account-card small{color:#999}
+  #jjPlaylistDetail{position:fixed;inset:0;z-index:1240;background:#fff;color:#111;overflow:auto;box-sizing:border-box;padding:16px 16px calc(96px + env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .28s ease;font-family:var(--font,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)}
+  #jjPlaylistDetail.show{transform:translateX(0)}
+  .jj-detail-head{display:flex;gap:14px;align-items:center;margin:14px 0 16px}
+  .jj-detail-head img{width:92px;height:92px;border-radius:14px;object-fit:cover;background:#f2f2f2;flex:0 0 auto}
+  .jj-detail-title{font-size:22px;font-weight:700;line-height:1.35;word-break:break-word}
+  .jj-detail-sub{color:#999;font-size:13px;margin-top:5px}
 </style>
 
 <div id="jjMusicMask"></div>
@@ -7244,7 +7259,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     home.appendChild(stage);
     var profile = document.createElement('div');
     profile.className = 'jj-music-profile';
-    profile.innerHTML = '<div class="jj-music-avatar">乐</div><div class="jj-music-title">登录音乐账号</div><div class="jj-music-sub">网易云和 QQ音乐都在这里扫码，登录后歌单会自动同步</div>';
+    profile.innerHTML = '<div class="jj-music-avatar" id="jjProfileAvatar">乐</div><div class="jj-music-title" id="jjProfileName">登录音乐账号</div><div class="jj-music-sub" id="jjProfileSub">网易云和 QQ音乐都在这里扫码，登录后歌单会自动同步</div><div class="jj-account-row" id="jjAccountRow"></div>';
     login.appendChild(profile);
     panel.appendChild(login);
     login.appendChild($('jjMusicLoginStatus'));
@@ -7287,7 +7302,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       '<button class="jj-music-close" type="button" id="jjSyncNow">立即同步</button></div>' +
       '<div class="jj-music-title" style="font-size:16px">网易云</div><div class="jj-music-queue" id="jjListsNetease"></div>' +
       '<div class="jj-music-title" style="font-size:16px;margin-top:18px">QQ音乐</div><div class="jj-music-queue" id="jjListsQQ"></div>' +
-      '<div class="jj-music-queue" id="jjListTracks"></div>';
+      '<div class="jj-music-queue" id="jjListTracks" hidden></div>';
     panel.appendChild(lists);
     var nav = document.createElement('nav');
     nav.className = 'jj-music-nav';
@@ -7347,6 +7362,62 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       box.innerHTML = '<div class="jj-music-tip">' + escHtml(e.message || '推荐抓取失败') + '</div>';
     }
   }
+
+  function ensurePlaylistDetail(){
+    var detail = $('jjPlaylistDetail');
+    if (detail) return detail;
+    detail = document.createElement('section');
+    detail.id = 'jjPlaylistDetail';
+    detail.setAttribute('aria-label', '歌单详情');
+    detail.innerHTML = '<button class="jj-music-close" type="button" id="jjPlaylistDetailBack">‹ 返回歌单</button>' +
+      '<div class="jj-detail-head"><img id="jjPlaylistDetailCover" alt="">' +
+      '<div><div class="jj-detail-title" id="jjPlaylistDetailTitle"></div>' +
+      '<div class="jj-detail-sub" id="jjPlaylistDetailSub"></div></div></div>' +
+      '<div class="jj-music-queue" id="jjPlaylistDetailTracks"></div>';
+    document.body.appendChild(detail);
+    $('jjPlaylistDetailBack').onclick = function(){ detail.classList.remove('show'); };
+    return detail;
+  }
+  function renderDetailTracks(tracks){
+    var box = $('jjPlaylistDetailTracks');
+    if (!tracks || !tracks.length) { box.innerHTML = '<div class="jj-music-tip">这个歌单里没有可显示的歌曲</div>'; return; }
+    box.innerHTML = '';
+    tracks.forEach(function(track){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'jj-music-track';
+      b.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
+        '<span>' + escHtml(track.title) + '<small>' + escHtml(track.artist || '') + '</small></span>';
+      b.onclick = function(){ playTrack(track, tracks, tracks.indexOf(track)); };
+      box.appendChild(b);
+    });
+  }
+  async function openPlaylistDetail(platform, list){
+    var detail = ensurePlaylistDetail();
+    $('jjPlaylistDetailTitle').textContent = list.title || '歌单';
+    $('jjPlaylistDetailSub').textContent = platformName(platform) + (list.trackCount ? ' · ' + list.trackCount + ' 首' : '');
+    var cover = $('jjPlaylistDetailCover');
+    cover.src = list.cover || '';
+    cover.style.display = list.cover ? 'block' : 'none';
+    detail.classList.add('show');
+    detail.scrollTop = 0;
+    var cacheKey = 'jj_playlist_tracks_' + platform + '_' + list.id;
+    var shownCached = false;
+    try {
+      var cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (cached && cached.tracks && cached.tracks.length) { renderDetailTracks(cached.tracks); shownCached = true; }
+    } catch(e) {}
+    if (!shownCached) $('jjPlaylistDetailTracks').innerHTML = '<div class="jj-music-tip">正在读取歌单歌曲…</div>';
+    try {
+      var tracksData = await apiFetch('/api/' + platform + '/playlist-tracks', { id:list.id, cookie:cookies[platform] });
+      try { localStorage.setItem(cacheKey, JSON.stringify({ tracks:tracksData.tracks || [], at:Date.now() })); } catch(e) {}
+      if (tracksData.tracks && tracksData.tracks.length) {
+        $('jjPlaylistDetailSub').textContent = platformName(platform) + ' · ' + tracksData.tracks.length + ' 首';
+      }
+      renderDetailTracks(tracksData.tracks || []);
+    } catch(e) {
+      if (!shownCached) $('jjPlaylistDetailTracks').innerHTML = '<div class="jj-music-tip">' + escHtml(e.message || '读取歌单失败') + '</div>';
+    }
+  }
   function renderPlaylistButtons(platform, playlists, box){
     if (!box) return;
     if (!cookies[platform]) { box.innerHTML = '<div class="jj-music-tip">还没有登录' + platformName(platform) + '，去“我的”页扫码后会自动同步</div>'; return; }
@@ -7357,42 +7428,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       button.type = 'button'; button.className = 'jj-music-track';
       button.innerHTML = (list.cover ? '<img alt="" src="' + escHtml(list.cover) + '">' : '') +
         '<span>' + escHtml(list.title) + '<small>' + (list.trackCount ? list.trackCount + ' 首' : '歌单') + '</small></span>';
-      button.onclick = async function(){
-        var cacheKey = 'jj_playlist_tracks_' + platform + '_' + list.id;
-        try {
-          var cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-          if (cached && cached.tracks && cached.tracks.length) {
-            var tracksBox0 = $('jjListTracks');
-            tracksBox0.innerHTML = '';
-            cached.tracks.forEach(function(track){
-              var b0 = document.createElement('button');
-              b0.type = 'button'; b0.className = 'jj-music-track';
-              b0.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
-                '<span>' + escHtml(track.title) + '<small>' + escHtml(track.artist || '') + '</small></span>';
-              b0.onclick = function(){ playTrack(track, cached.tracks, cached.tracks.indexOf(track)); };
-              tracksBox0.appendChild(b0);
-            });
-          }
-        } catch(e) {}
-        var tracksBox = $('jjListTracks');
-        tracksBox.innerHTML = '<div class="jj-music-tip">正在读取歌单歌曲…</div>';
-        try {
-          var tracksData = await apiFetch('/api/' + platform + '/playlist-tracks', { id:list.id, cookie:cookies[platform] });
-          try { localStorage.setItem(cacheKey, JSON.stringify({ tracks:tracksData.tracks || [], at:Date.now() })); } catch(e) {}
-          tracksBox.innerHTML = '';
-          (tracksData.tracks || []).forEach(function(track){
-            var b = document.createElement('button');
-            b.type = 'button'; b.className = 'jj-music-track';
-            b.innerHTML = (track.cover ? '<img alt="" src="' + escHtml(track.cover) + '">' : '') +
-              '<span>' + escHtml(track.title) + '<small>' + escHtml(track.artist || '') + '</small></span>';
-            b.onclick = function(){ playTrack(track, tracksData.tracks, tracksData.tracks.indexOf(track)); };
-            tracksBox.appendChild(b);
-          });
-          if (!tracksData.tracks || !tracksData.tracks.length) tracksBox.innerHTML = '<div class="jj-music-tip">这个歌单里没有可显示的歌曲</div>';
-        } catch(e) {
-          tracksBox.innerHTML = '<div class="jj-music-tip">' + escHtml(e.message || '读取歌单失败') + '</div>';
-        }
-      };
+      button.onclick = function(){ openPlaylistDetail(platform, list); };
       box.appendChild(button);
     });
   }
@@ -7538,9 +7574,14 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     if (backendBase()) {
       loadRecommend(cookies.qq && !cookies.netease ? 'qq' : 'netease');
       syncPlaylists(false);
+      ['netease','qq'].forEach(function(platform){
+        if (cookies[platform] && (!users[platform] || !users[platform].nickname || !userAvatarUrl(platform))) refreshLoginStatus(platform);
+      });
     }
+    renderProfile();
   }
   function closePanel(){
+    var detail = $('jjPlaylistDetail'); if (detail) detail.classList.remove('show');
     mask.classList.remove('show');
     panel.classList.remove('show');
     var navEl = document.querySelector('.jj-music-nav'); if (navEl) navEl.classList.remove('show');
@@ -7577,6 +7618,40 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     return data.data;
   }
   function platformName(platform){ return platform === 'qq' ? 'QQ音乐' : '网易云'; }
+
+  function userAvatarUrl(platform){
+    var user = users[platform];
+    if (!user) return '';
+    var url = user.avatar || user.avatarUrl || user.headurl || user.headUrl || '';
+    if (!url && platform === 'qq' && user.id && /^\d+$/.test(String(user.id))) {
+      url = 'https://q1.qlogo.cn/g?b=qq&nk=' + encodeURIComponent(user.id) + '&s=640';
+    }
+    return url;
+  }
+  function renderProfile(){
+    var avatarEl = $('jjProfileAvatar'), nameEl = $('jjProfileName'), subEl = $('jjProfileSub'), row = $('jjAccountRow');
+    if (!avatarEl || !nameEl || !subEl || !row) return;
+    var primary = cookies.qq ? 'qq' : (cookies.netease ? 'netease' : '');
+    if (primary) {
+      var user = users[primary] || {};
+      var avatar = userAvatarUrl(primary);
+      avatarEl.innerHTML = avatar ? '<img alt="" src="' + escHtml(avatar) + '">' : escHtml((user.nickname || platformName(primary)).slice(0, 1));
+      nameEl.textContent = user.nickname || (platformName(primary) + '已登录');
+      subEl.textContent = platformName(primary) + ' · 已登录' + (cookies.netease && cookies.qq ? ' · 网易云和 QQ音乐都已登录' : '');
+    } else {
+      avatarEl.textContent = '乐';
+      nameEl.textContent = '登录音乐账号';
+      subEl.textContent = '网易云和 QQ音乐都在这里扫码，登录后歌单会自动同步';
+    }
+    row.innerHTML = ['netease','qq'].map(function(platform){
+      var user = users[platform] || {};
+      var avatar = cookies[platform] ? userAvatarUrl(platform) : '';
+      var name = cookies[platform] ? (user.nickname || '已登录') : '未登录';
+      return '<div class="jj-account-card">' +
+        (avatar ? '<img alt="" src="' + escHtml(avatar) + '">' : '<span class="jj-account-fallback">' + (platform === 'qq' ? 'Q' : '云') + '</span>') +
+        '<span><b>' + escHtml(name) + '</b><small>' + platformName(platform) + '</small></span></div>';
+    }).join('');
+  }
   function renderLoginStatus(){
     var box = $('jjMusicLoginStatus');
     box.innerHTML = ['netease','qq'].map(function(platform){
@@ -7596,6 +7671,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         note(platformName(platform) + '登录凭证已从这台设备删除');
       };
     });
+    renderProfile();
   }
   async function refreshLoginStatus(platform){
     if (!cookies[platform] || !backendBase()) { renderLoginStatus(); return; }
@@ -7760,21 +7836,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         button.className = 'jj-music-track';
         button.innerHTML = (list.cover ? '<img alt="" src="' + escHtml(list.cover) + '">' : '') +
           '<span>' + escHtml(list.title) + '<small>' + (list.trackCount ? list.trackCount + ' 首' : '歌单') + '</small></span>';
-        button.onclick = async function(){
-          if (platform === 'netease') {
-            $('jjMusicNeteaseInput').value = 'https://music.163.com/playlist?id=' + list.id;
-            playNetease($('jjMusicNeteaseInput').value);
-            return;
-          }
-          queue.innerHTML = '<div class="jj-music-tip">正在读取歌单歌曲…</div>';
-          try {
-            var tracksData = await apiFetch('/api/' + platform + '/playlist-tracks', { id:list.id, cookie:cookies[platform] });
-          try { localStorage.setItem(cacheKey, JSON.stringify({ tracks:tracksData.tracks || [], at:Date.now() })); } catch(e) {}
-            renderTracks(tracksData.tracks, '这个歌单里没有可显示的歌曲');
-          } catch(e) {
-            queue.innerHTML = '<div class="jj-music-tip">' + escHtml(e.message || '读取歌单失败') + '</div>';
-          }
-        };
+        button.onclick = function(){ openPlaylistDetail(platform, list); };
         queue.appendChild(button);
       });
     } catch(e) {
