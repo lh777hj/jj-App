@@ -7074,6 +7074,13 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   .jj-detail-head img{width:92px;height:92px;border-radius:14px;object-fit:cover;background:#f2f2f2;flex:0 0 auto}
   .jj-detail-title{font-size:22px;font-weight:700;line-height:1.35;word-break:break-word}
   .jj-detail-sub{color:#999;font-size:13px;margin-top:5px}
+  /* 评论完整全屏页 + 去掉唱针外透明椭圆圈（覆盖早期伪元素圆角/阴影） */
+  #jjPlayerCommentsWrap{inset:0;max-height:none;height:100dvh;border-radius:0;z-index:1600;box-shadow:none;overflow:hidden;box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
+  #jjPlayerCommentsWrap.show{display:flex;flex-direction:column}
+  .jj-comments-head{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding:2px 0 14px;border-bottom:1px solid #eee;background:#fff}
+  #jjCommentsClose{border:0;background:transparent;color:#666;font-size:16px;cursor:pointer;padding:6px 2px;white-space:nowrap}
+  #jjPlayerComments{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  .jj-vinyl::after{border-radius:0;box-shadow:none;background-color:transparent;outline:none}
 </style>
 
 <div id="jjMusicMask"></div>
@@ -7175,7 +7182,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     <button type="button" id="jjPlayerNext">▶▶|</button>
     <button type="button" id="jjCommentsBtn">💬 评论</button>
   </div>
-  <div id="jjPlayerCommentsWrap"><div class="jj-music-title" style="font-size:18px">评论</div>
+  <div id="jjPlayerCommentsWrap"><div class="jj-comments-head"><button type="button" id="jjCommentsClose">‹ 返回</button><div class="jj-music-title" style="font-size:18px">评论</div></div>
   <div id="jjPlayerComments"><div class="jj-music-tip">正在加载评论…</div></div></div>
 </section>
 
@@ -8116,6 +8123,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 
   $('jjPlayerClose').onclick = function(){ $('jjPlayer').classList.remove('show'); $('jjPlayerCommentsWrap').classList.remove('show'); };
   $('jjCommentsBtn').onclick = function(){ $('jjPlayerCommentsWrap').classList.toggle('show'); };
+  var jjCommentsCloseBtn = $('jjCommentsClose');
+  if (jjCommentsCloseBtn) jjCommentsCloseBtn.onclick = function(){ $('jjPlayerCommentsWrap').classList.remove('show'); };
   $('jjFavBtn').onclick = function(){
     if (!currentTrack) return;
     var favs = loadFavs(), key = favKey(currentTrack), i = favs.indexOf(key);
