@@ -7664,7 +7664,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     var mini = $('jjMiniPlayer');
     mini.querySelector('img').src = track.cover || '';
     mini.querySelector('.jj-mini-title').innerHTML = escHtml(track.title || '') + '<small>' + escHtml(track.artist || '') + '</small>';
-    mini.classList.add('show');
+    if (panel.classList.contains('show')) mini.classList.add('show'); else mini.classList.remove('show');
     var qSheet = $('jjQueueSheet'); if (qSheet && qSheet.classList.contains('show')) renderQueueSheet(false);
     $('jjPlayerTitle').textContent = track.title || '';
     $('jjPlayerArtist').textContent = (track.artist || '') + ' · ' + platformName(track.platform);
@@ -7862,6 +7862,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     refreshCharacters();
     mask.classList.add('show');
     panel.classList.add('show');
+    if (currentTrack) $('jjMiniPlayer').classList.add('show');
     var navEl = document.querySelector('.jj-music-nav'); if (navEl) navEl.classList.add('show');
     if (backendBase()) {
       loadRecommend(cookies.qq && !cookies.netease ? 'qq' : 'netease');
@@ -7874,6 +7875,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   }
   function closePanel(){
     var detail = $('jjPlaylistDetail'); if (detail) detail.classList.remove('show');
+    $('jjMiniPlayer').classList.remove('show');
+    var qSheet = $('jjQueueSheet'); if (qSheet) qSheet.classList.remove('show');
     mask.classList.remove('show');
     panel.classList.remove('show');
     var navEl = document.querySelector('.jj-music-nav'); if (navEl) navEl.classList.remove('show');
@@ -9212,6 +9215,16 @@ window.playMiniSplash=function(){
 .jjImg-btn.jj-main{background:#9a7d78;border-color:#9a7d78;color:#fff}
 .jjImg-btn:disabled{opacity:.45;cursor:not-allowed}
 .jjImg-wide{grid-column:1/-1}
+.jjImg-model-row{display:flex;gap:8px}.jjImg-model-row .jjImg-input{flex:1;min-width:0}
+.jjImg-fetch{flex:0 0 auto;border:1px solid #cdb2aa;border-radius:11px;background:#fffdf9;color:#6f514b;padding:0 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.jjImg-fetch:disabled{opacity:.5;cursor:wait}
+.jjImg-model-search{margin-top:9px;display:none}.jjImg-model-search.jj-show{display:block}
+.jjImg-model-list{display:none;max-height:240px;overflow-y:auto;margin-top:9px;border:1px solid #e7d9d2;border-radius:11px;background:#fffdf9}
+.jjImg-model-list.jj-show{display:block}
+.jjImg-model-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f0e4de;background:transparent;color:#443936;padding:10px 12px;font:inherit;font-size:13.5px;word-break:break-all;cursor:pointer}
+.jjImg-model-item:last-child{border-bottom:0}
+.jjImg-model-item.jj-on{background:#f3e7e1;color:#6f514b;font-weight:600}
+.jjImg-model-empty{padding:11px 12px;font-size:13px;color:#97837d}
 @media (max-width:380px){.jjImg-actions{grid-template-columns:1fr}.jjImg-wide{grid-column:auto}}
 </style>
 <div id="cinemaTitles" aria-label="此间故事剧目电影片头" role="presentation">
@@ -9302,9 +9315,21 @@ window.playMiniSplash=function(){
 
     <div class="jjImg-card">
       <div class="jjImg-field">
+        <label class="jjImg-label" for="jjImgApiUrl">生图接口</label>
+        <input class="jjImg-input" id="jjImgApiUrl" type="text" placeholder="生图 API URL，如 https://api.example.com/v1" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input class="jjImg-input" id="jjImgApiKey" type="password" placeholder="生图密钥（只存在这台设备上）" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:9px">
+        <div class="jjImg-hint">可以和生成文章用不同的 URL 和密钥；留空就用文章接口，填了就用生图自己的。</div>
+      </div>
+
+      <div class="jjImg-field">
         <label class="jjImg-label" for="jjImgModel">生图模型</label>
-        <input class="jjImg-input" id="jjImgModel" type="text" placeholder="填你接口站子里的生图模型名" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <div class="jjImg-hint">复用设置里已经填好的 API 地址和密钥，这里只填模型名；设置页和悬浮接口面板里也能改，三处会同步。</div>
+        <div class="jjImg-model-row">
+          <input class="jjImg-input" id="jjImgModel" type="text" placeholder="点右边拉取模型选一个" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="jjImg-fetch" id="jjImgFetchModels">拉取模型</button>
+        </div>
+        <input class="jjImg-input jjImg-model-search" id="jjImgModelSearch" type="text" placeholder="搜索模型名" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="jjImg-model-list" id="jjImgModelList"></div>
+        <div class="jjImg-hint">不用手填，点「拉取模型」从接口拉列表点选就行；设置页和悬浮接口面板里的生图模型会同步。</div>
       </div>
 
       <div class="jjImg-field" id="jjImgWorkField">
@@ -9678,6 +9703,7 @@ window.playMiniSplash=function(){
 (function(){
   'use strict';
   var MODEL_KEY = 'jj_image_model_v1';
+  var API_STORE = 'jj_image_api_v1';
   var panel = document.getElementById('jjImgPanel');
   var statusEl = document.getElementById('jjImgStatus');
   var promptEl = document.getElementById('jjImgPrompt');
@@ -9686,6 +9712,12 @@ window.playMiniSplash=function(){
   var previewWrap = document.getElementById('jjImgPreviewWrap');
   var previewImg = document.getElementById('jjImgPreview');
   var generateBtn = document.getElementById('jjImgGenerate');
+  var apiUrlEl = document.getElementById('jjImgApiUrl');
+  var apiKeyEl = document.getElementById('jjImgApiKey');
+  var fetchModelsBtn = document.getElementById('jjImgFetchModels');
+  var modelSearchEl = document.getElementById('jjImgModelSearch');
+  var modelListEl = document.getElementById('jjImgModelList');
+  var fetchedModels = [];
   var applyBtn = document.getElementById('jjImgApply');
   var filmBtn = document.getElementById('jjImgToFilm');
   var saveBtn = document.getElementById('jjImgSave');
@@ -9704,12 +9736,52 @@ window.playMiniSplash=function(){
     try{
       if(typeof state !== 'undefined' && state.apiKey) text = text.split(state.apiKey).join('[已隐藏]');
     }catch(e){}
+    try{
+      var ownKey = readImageApiRaw().key;
+      if(ownKey) text = text.split(ownKey).join('[已隐藏]');
+      if(apiKeyEl && apiKeyEl.value.trim()) text = text.split(apiKeyEl.value.trim()).join('[已隐藏]');
+    }catch(e){}
     text = text.replace(/\s+/g,' ').trim();
     return text.length > 360 ? text.slice(0,360) + '…' : text;
   }
+  function readImageApiRaw(){
+    try{
+      var o = JSON.parse(localStorage.getItem(API_STORE) || '{}');
+      return (o && typeof o === 'object') ? o : {};
+    }catch(e){ return {}; }
+  }
   function getModel(){
+    var own = readImageApiRaw().model;
+    if(own) return String(own).trim();
     try{ return (localStorage.getItem(MODEL_KEY) || '').trim(); }catch(e){ return ''; }
   }
+  function saveImageApi(modelOverride){
+    try{
+      var o = readImageApiRaw();
+      if(apiUrlEl) o.url = apiUrlEl.value.trim();
+      if(apiKeyEl) o.key = apiKeyEl.value.trim();
+      o.model = (modelOverride != null) ? String(modelOverride).trim() : getModel();
+      localStorage.setItem(API_STORE, JSON.stringify(o));
+      localStorage.setItem(MODEL_KEY, o.model || '');
+    }catch(e){}
+  }
+  function effectiveImageApi(){
+    var url = apiUrlEl ? apiUrlEl.value.trim() : '';
+    var key = apiKeyEl ? apiKeyEl.value.trim() : '';
+    try{
+      if(!url && typeof state !== 'undefined' && state.apiUrl) url = String(state.apiUrl).trim();
+      if(!key && typeof state !== 'undefined' && state.apiKey) key = String(state.apiKey).trim();
+    }catch(e){}
+    return {url:url, key:key};
+  }
+  function initImageApiFields(){
+    var o = readImageApiRaw();
+    if(apiUrlEl && document.activeElement !== apiUrlEl) apiUrlEl.value = o.url || '';
+    if(apiKeyEl && document.activeElement !== apiKeyEl) apiKeyEl.value = o.key || '';
+  }
+  [apiUrlEl, apiKeyEl].forEach(function(el){
+    if(el) el.addEventListener('input', function(){ saveImageApi(); });
+  });
   function syncModel(value, source){
     modelInputs.forEach(function(inp){ if(inp !== source && inp.value !== value) inp.value = value; });
   }
@@ -9719,11 +9791,13 @@ window.playMiniSplash=function(){
     inp.value = getModel();
     inp.addEventListener('input', function(){
       try{ localStorage.setItem(MODEL_KEY, inp.value.trim()); }catch(e){}
+      saveImageApi(inp.value.trim());
       syncModel(inp.value, inp);
     });
     inp.addEventListener('change', function(){
       inp.value = inp.value.trim();
       try{ localStorage.setItem(MODEL_KEY, inp.value); }catch(e){}
+      saveImageApi(inp.value);
       syncModel(inp.value, inp);
     });
   }
@@ -9738,8 +9812,8 @@ window.playMiniSplash=function(){
         var wrap = document.createElement('div');
         wrap.className = 'field';
         wrap.innerHTML = '<label class="field-label">生图模型</label>'
-          + '<input type="text" id="jjImgModelSettings" class="text-input" placeholder="生图模型名，如 gpt-image-1" autocomplete="off" autocapitalize="off" spellcheck="false">'
-          + '<p class="field-hint" style="font-size:11px;color:var(--sub);line-height:1.6;margin-top:8px;">生图栏目用这个模型，复用上面的 API 地址和密钥，不用再填密钥。</p>';
+          + '<input type="text" id="jjImgModelSettings" class="text-input" placeholder="点生图面板「拉取模型」选，或手填" autocomplete="off" autocapitalize="off" spellcheck="false">'
+          + '<p class="field-hint" style="font-size:11px;color:var(--sub);line-height:1.6;margin-top:8px;">生图栏目用这个模型；在生图面板里可以填生图自己的 URL 和密钥，留空就用上面的文章接口。点生图面板里的「拉取模型」可选。</p>';
         field.parentNode.insertBefore(wrap, field.nextSibling);
         bindModelInput(wrap.querySelector('input'));
       }
@@ -9818,6 +9892,7 @@ window.playMiniSplash=function(){
 
   function openPanel(){
     injectModelFields();
+    initImageApiFields();
     refreshWorks();
     syncModel(getModel(), null);
     panel.classList.add('jj-open');
@@ -9882,7 +9957,8 @@ window.playMiniSplash=function(){
   }
   async function postJson(url, body){
     var headers = {'Content-Type':'application/json'};
-    try{ if(typeof state !== 'undefined' && state.apiKey) headers.Authorization = 'Bearer ' + state.apiKey; }catch(e){}
+    var apiKey = effectiveImageApi().key;
+    if(apiKey) headers.Authorization = 'Bearer ' + apiKey;
     var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var timer = controller ? setTimeout(function(){ controller.abort(); }, 180000) : null;
     try{
@@ -9916,13 +9992,72 @@ window.playMiniSplash=function(){
     return '';
   }
 
+  function renderModelList(){
+    if(!modelListEl) return;
+    var q = modelSearchEl ? modelSearchEl.value.trim().toLowerCase() : '';
+    var list = fetchedModels.filter(function(m){ return !q || m.toLowerCase().indexOf(q) >= 0; });
+    modelListEl.innerHTML = '';
+    if(!list.length){
+      var empty = document.createElement('div');
+      empty.className = 'jjImg-model-empty';
+      empty.textContent = fetchedModels.length ? '没有匹配的模型' : '接口没有返回可用模型';
+      modelListEl.appendChild(empty);
+    } else {
+      list.forEach(function(modelId){
+        var item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'jjImg-model-item' + (modelId === getModel() ? ' jj-on' : '');
+        item.textContent = modelId;
+        item.addEventListener('click', function(){
+          try{ localStorage.setItem(MODEL_KEY, modelId); }catch(e){}
+          saveImageApi(modelId);
+          syncModel(modelId, null);
+          renderModelList();
+          setStatus('已选生图模型：' + modelId);
+        });
+        modelListEl.appendChild(item);
+      });
+    }
+    modelListEl.classList.add('jj-show');
+    if(modelSearchEl) modelSearchEl.classList.add('jj-show');
+  }
+  if(modelSearchEl) modelSearchEl.addEventListener('input', renderModelList);
+  async function fetchImageModels(){
+    var api = effectiveImageApi();
+    if(!api.url){ setStatus('还没填生图 API URL，文章接口也没填：先填一个地址再拉取模型。', true); return; }
+    var base = (typeof apiBaseUrl === 'function') ? apiBaseUrl(api.url)
+      : api.url.replace(/\/+$/,'').replace(/\/(chat\/completions|completions|messages|responses|images\/generations)$/i,'');
+    fetchModelsBtn.disabled = true;
+    fetchModelsBtn.textContent = '拉取中…';
+    setStatus('正在拉取模型列表…');
+    try{
+      var headers = {};
+      if(api.key) headers.Authorization = 'Bearer ' + api.key;
+      var res = await fetch(base.replace(/\/+$/,'') + '/models', {headers:headers});
+      var text = await res.text();
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){}
+      if(!res.ok) throw new Error('拉取失败 ' + res.status + '：' + cleanError(errorFromData(data, text || '请求失败')));
+      var arr = (data && Array.isArray(data.data)) ? data.data : (Array.isArray(data) ? data : null);
+      if(!arr) throw new Error('接口返回格式不支持，没有模型列表。');
+      fetchedModels = arr.map(function(m){ return m && typeof m.id === 'string' ? m.id : ''; }).filter(Boolean).sort();
+      renderModelList();
+      setStatus(fetchedModels.length ? ('拉到 ' + fetchedModels.length + ' 个模型，点一个选为生图模型。') : '接口没有返回可用模型。', !fetchedModels.length);
+    }catch(err){
+      setStatus(cleanError(err && err.message ? err.message : err), true);
+    } finally {
+      fetchModelsBtn.disabled = false;
+      fetchModelsBtn.textContent = '拉取模型';
+    }
+  }
+  if(fetchModelsBtn) fetchModelsBtn.addEventListener('click', fetchImageModels);
+
   async function generateImage(){
-    var rawUrl = '';
-    try{ rawUrl = (typeof state !== 'undefined' && state.apiUrl) ? String(state.apiUrl).trim() : ''; }catch(e){}
+    var rawUrl = effectiveImageApi().url;
     var model = getModel();
     var prompt = promptEl.value.trim();
-    if(!rawUrl){ setStatus('还没填 API 地址：先去设置或悬浮接口面板里填好接口，再回来生图。', true); return; }
-    if(!model){ setStatus('还没填生图模型：把你接口站子里的生图模型名填在上面，或设置页「生图模型」里。', true); return; }
+    if(!rawUrl){ setStatus('还没填生图 API URL，文章接口也没填：先填一个地址再生成。', true); return; }
+    if(!model){ setStatus('还没选生图模型：点上面「拉取模型」选一个。', true); return; }
     if(!prompt){ setStatus('先写一句画面描述，或从小剧场作品里选一篇自动填。', true); return; }
     var fullPrompt = prompt + (styleSuffix[selectedStyle] || '');
     generateBtn.disabled = true;
@@ -10080,6 +10215,7 @@ window.playMiniSplash=function(){
 
   injectDrawerItem();
   injectModelFields();
+  initImageApiFields();
   window.openJjImagePanel = openPanel;
 })();
 </script>
