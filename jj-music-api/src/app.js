@@ -81,8 +81,67 @@ function shapeOf(value, depth = 0) {
   return typeof value;
 }
 
+
+// 封面代理：只允许音乐图床域名，防 SSRF（拒绝内网/非白名单/带凭据 URL）
+function isCoverUrlAllowed(raw) {
+  let u;
+  try { u = new URL(String(raw || '')); } catch { return null; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+  if (u.username || u.password) return null;
+  if (u.port && u.port !== '80' && u.port !== '443') return null;
+  const host = u.hostname.toLowerCase();
+  const allowed = host === 'y.gtimg.cn' || host.endsWith('.gtimg.cn')
+    || host === 'music.126.net' || host.endsWith('.music.126.net');
+  return allowed ? u : null;
+}
+
+async function proxyCover(res, rawUrl, corsOrigin, fetchImpl) {
+  let target = isCoverUrlAllowed(rawUrl);
+  if (!target) return fail(res, 403, 'COVER_HOST_FORBIDDEN', '只允许代理 QQ音乐/网易云图床的封面', corsOrigin);
+  for (let hop = 0; hop <= 3; hop++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    let upstream;
+    try {
+      upstream = await fetchImpl(target.toString(), {
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'image/*' },
+      });
+    } catch {
+      return fail(res, 502, 'COVER_FETCH_FAILED', '封面图床请求失败', corsOrigin);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (upstream.status >= 300 && upstream.status < 400) {
+      const location = upstream.headers.get('location');
+      target = location ? isCoverUrlAllowed(new URL(location, target).toString()) : null;
+      if (!target) return fail(res, 403, 'COVER_HOST_FORBIDDEN', '封面跳转到了不允许的域名', corsOrigin);
+      continue;
+    }
+    if (!upstream.ok) return fail(res, 502, 'COVER_FETCH_FAILED', '封面图床返回 ' + upstream.status, corsOrigin);
+    const type = String(upstream.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!type.startsWith('image/')) return fail(res, 502, 'COVER_NOT_IMAGE', '封面地址返回的不是图片', corsOrigin);
+    const declared = Number(upstream.headers.get('content-length') || 0);
+    if (declared > 5 * 1024 * 1024) return fail(res, 502, 'COVER_TOO_LARGE', '封面图片过大', corsOrigin);
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    if (buf.length > 5 * 1024 * 1024) return fail(res, 502, 'COVER_TOO_LARGE', '封面图片过大', corsOrigin);
+    res.statusCode = 200;
+    res.setHeader('Content-Type', type);
+    res.setHeader('Content-Length', String(buf.length));
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    if (corsOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', corsOrigin);
+      res.setHeader('Vary', 'Origin');
+    }
+    return res.end(buf);
+  }
+  return fail(res, 502, 'COVER_FETCH_FAILED', '封面跳转次数过多', corsOrigin);
+}
+
 function createHandler(options = {}) {
   const env = options.env || process.env;
+  const fetchImpl = options.fetch || fetch;
   let netease = options.netease || null;
   let qq = options.qq || null;
   const getNetease = () => (netease ||= require('@neteasecloudmusicapienhanced/api'));
@@ -132,6 +191,10 @@ function createHandler(options = {}) {
     try {
       const body = req.method === 'POST' ? await readJson(req) : {};
       const cookie = typeof body.cookie === 'string' ? body.cookie : '';
+
+      if (path === '/api/cover' && req.method === 'GET') {
+        return proxyCover(res, url.searchParams.get('url') || '', corsOrigin, fetchImpl);
+      }
 
       if (path === '/api/netease/qr/create' && req.method === 'POST') {
         const keyRes = await getNetease().login_qr_key({ timestamp: Date.now() });
@@ -409,4 +472,5 @@ function createHandler(options = {}) {
 module.exports = createHandler();
 module.exports.createHandler = createHandler;
 module.exports.isOriginAllowed = isOriginAllowed;
+module.exports.isCoverUrlAllowed = isCoverUrlAllowed;
 module.exports.default = module.exports;

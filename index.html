@@ -7670,26 +7670,91 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     $('jjPlayerArtist').textContent = (track.artist || '') + ' · ' + platformName(track.platform);
     $('jjPlayerLyrics').innerHTML = '<div>正在加载歌词…</div>';
     loadComments(track);
-    sampleAccent(track.cover);
+    sampleAccent(track);
     saveLast();
   }
 
-  function sampleAccent(url){
+  var accentSeq = 0;
+  function setAccent(color){
+    document.documentElement.style.setProperty('--jj-accent', color);
+    applyLyricColor(); // 跟随专辑色时悬浮歌词一起变；手动固定色时 applyLyricColor 会尊重固定色
+  }
+  // 种子色：同歌同色、不同歌不同色，取色失败也绝不停在默认橙
+  function seedAccent(track){
+    var key = String((track && (track.title || '')) + '|' + (track && (track.artist || '')) + '|' + (track && (track.id || track.songId || track.mid || '')));
+    var h = 2166136261;
+    for (var i = 0; i < key.length; i++){ h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'hsl(' + (Math.abs(h) % 360) + ', 62%, 42%)';
+  }
+  function rgbToHsl(r, g, b){
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, sat = 0;
+    if (mx !== mn){
+      var d = mx - mn;
+      sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (mx === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    return [h, sat, l];
+  }
+  // 从封面像素里选饱和、明度适中的主导色，并压到白底可读的明度
+  function dominantAccent(img){
+    var c = document.createElement('canvas'); c.width = c.height = 48;
+    var ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 48, 48);
+    var d = ctx.getImageData(0, 0, 48, 48).data;
+    var buckets = {};
+    for (var i = 0; i < d.length; i += 4){
+      if (d[i + 3] < 128) continue;
+      var hsl = rgbToHsl(d[i], d[i + 1], d[i + 2]);
+      if (hsl[1] < 0.25 || hsl[2] < 0.12 || hsl[2] > 0.88) continue;
+      var w = hsl[1] * (1 - Math.abs(hsl[2] - 0.5));
+      var k = Math.round(hsl[0] / 15) % 24;
+      var bk = buckets[k] || (buckets[k] = { r:0, g:0, b:0, w:0 });
+      bk.r += d[i] * w; bk.g += d[i + 1] * w; bk.b += d[i + 2] * w; bk.w += w;
+    }
+    var best = null;
+    Object.keys(buckets).forEach(function(k){ if (!best || buckets[k].w > best.w) best = buckets[k]; });
+    if (!best || !best.w) return '';
+    var avg = rgbToHsl(best.r / best.w, best.g / best.w, best.b / best.w);
+    var sat = Math.max(0.45, Math.min(0.85, avg[1]));
+    var light = Math.max(0.32, Math.min(0.48, avg[2]));
+    return 'hsl(' + Math.round(avg[0]) + ', ' + Math.round(sat * 100) + '%, ' + Math.round(light * 100) + '%)';
+  }
+  function loadAccentImage(src, useCors){
+    return new Promise(function(resolve, reject){
+      var img = new Image();
+      if (useCors) img.crossOrigin = 'anonymous';
+      img.onload = function(){ resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+  async function sampleAccent(track){
+    var seq = ++accentSeq;
+    setAccent(seedAccent(track)); // 先按种子色变，避免上一首颜色残留
+    var url = track && track.cover;
     if (!url) return;
-    var img = new Image(); img.crossOrigin = 'anonymous';
-    img.onload = function(){
-      try {
-        var c = document.createElement('canvas'); c.width = c.height = 24;
-        var ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 24, 24);
-        var d = ctx.getImageData(0, 0, 24, 24).data, r=0,g=0,b=0,n=0;
-        for (var i=0;i<d.length;i+=16){ var mx=Math.max(d[i],d[i+1],d[i+2]), mn=Math.min(d[i],d[i+1],d[i+2]);
-          if (mx-mn>40 && mx>60 && mx<245){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; } }
-        if (!n) return;
-        var color = 'rgb(' + Math.round(r/n) + ',' + Math.round(g/n) + ',' + Math.round(b/n) + ')';
-        document.documentElement.style.setProperty('--jj-accent', color);
-      } catch(e) {}
-    };
-    img.src = url;
+    try {
+      var img = null;
+      var base = backendBase();
+      if (base){
+        try {
+          var headers = {};
+          var token = $('jjMusicToken').value.trim();
+          if (token) headers['X-Music-Token'] = token; // token 只发给自家后端，不进图床请求
+          var res = await fetch(base + '/api/cover?url=' + encodeURIComponent(url), { headers: headers });
+          if (res.ok){
+            var objUrl = URL.createObjectURL(await res.blob());
+            try { img = await loadAccentImage(objUrl, false); }
+            finally { setTimeout(function(){ URL.revokeObjectURL(objUrl); }, 1000); }
+          }
+        } catch(e) { img = null; }
+      }
+      if (!img) img = await loadAccentImage(url, true); // 后端没部署代理时再试直连取色
+      var color = dominantAccent(img);
+      if (color && seq === accentSeq) setAccent(color);
+    } catch(e) { /* 取色失败就保留种子色 */ }
   }
   var commentState = { track:null, page:0, loading:false, hasMore:false, total:0, loaded:0 };
   function fmtCount(n){ n=Number(n||0); if(n>=10000) return (n/10000).toFixed(n>=100000?0:1).replace(/\.0$/,'')+'万'; return String(n); }
