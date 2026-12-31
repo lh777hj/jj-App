@@ -7525,6 +7525,131 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   var playMode = 'order';
   var currentAudio = null;
   function fmtTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec/60) + ':' + ('0' + (sec%60)).slice(-2); }
+
+  /* ===== 上次播放持久化（大谱表开屏用，只存歌曲信息，不存 cookie/token） ===== */
+  var LAST_KEY = 'jj_music_last_v1';
+  var lastAudioTrack = null;
+  var lastSaveAt = 0;
+  var resumeGuard = null;
+  function cleanTrack(t){
+    if (!t || typeof t !== 'object') return null;
+    var dur = Number(t.duration) || 0;
+    if (dur > 3600) dur = dur / 1000;
+    var out = {
+      platform: t.platform || '', id: t.id != null ? t.id : '', songId: t.songId != null ? t.songId : '',
+      mid: t.mid || '', title: t.title || '', artist: t.artist || '', album: t.album || '',
+      cover: t.cover || '', duration: dur || 0
+    };
+    return (out.title || out.id || out.songId || out.mid) ? out : null;
+  }
+  function sameTrack(a, b){
+    if (!a || !b) return false;
+    var ka = a.id || a.songId || a.mid || ((a.title || '') + '|' + (a.artist || ''));
+    var kb = b.id || b.songId || b.mid || ((b.title || '') + '|' + (b.artist || ''));
+    return String(a.platform || '') === String(b.platform || '') && String(ka) === String(kb);
+  }
+  function readLast(){
+    try {
+      var o = JSON.parse(localStorage.getItem(LAST_KEY) || 'null');
+      if (!o || !cleanTrack(o.track)) return null;
+      return o;
+    } catch(e) { return null; }
+  }
+  function lyricAt(t){
+    var cur = '';
+    for (var i = 0; i < lyricLines.length; i++) {
+      if (lyricLines[i].time <= t + 0.2) cur = lyricLines[i].text; else break;
+    }
+    return cur;
+  }
+  function saveLast(){
+    if (!currentTrack) return;
+    var track = cleanTrack(currentTrack); if (!track) return;
+    var prev = readLast();
+    var prevSame = prev && sameTrack(prev.track, track);
+    var audioMine = currentAudio && sameTrack(lastAudioTrack, track);
+    var position = audioMine ? (Number(currentAudio.currentTime) || 0)
+      : (prevSame ? (Number(prev.position) || 0) : 0);
+    if (resumeGuard && sameTrack(resumeGuard.track, track) && Date.now() < resumeGuard.until
+        && position < resumeGuard.position - 2) position = resumeGuard.position;
+    var duration = (audioMine && currentAudio.duration) ? currentAudio.duration
+      : (track.duration || (prevSame ? (Number(prev.duration) || 0) : 0));
+    if (duration && position > duration) position = duration;
+    var lyric = audioMine ? lyricAt(position) : (prevSame ? (prev.lyric || '') : '');
+    var queue = [], index = 0;
+    if (playQueue && playQueue.length && playIndex >= 0 && playIndex < playQueue.length) {
+      var start = Math.max(0, playIndex - 25);
+      var end = Math.min(playQueue.length, playIndex + 26);
+      queue = playQueue.slice(start, end).map(cleanTrack).filter(Boolean);
+      index = playIndex - start;
+      if (!queue[index] || !sameTrack(queue[index], track)) { queue = [track]; index = 0; }
+    } else { queue = [track]; index = 0; }
+    try {
+      localStorage.setItem(LAST_KEY, JSON.stringify({
+        track: track, queue: queue, index: index,
+        position: Math.round(position * 10) / 10, duration: Math.round(duration * 10) / 10,
+        lyric: lyric, updatedAt: Date.now()
+      }));
+      lastSaveAt = Date.now();
+    } catch(e) {}
+  }
+  function saveLastThrottled(){
+    if (Date.now() - lastSaveAt >= 2000) saveLast();
+  }
+  function bindLastAudio(audio, track){
+    lastAudioTrack = track;
+    if (!audio) return;
+    audio.addEventListener('timeupdate', saveLastThrottled);
+    audio.addEventListener('pause', saveLast);
+    audio.addEventListener('ended', saveLast);
+    audio.addEventListener('loadedmetadata', saveLast);
+    audio.addEventListener('play', saveLast);
+  }
+  window.__jjMusicLast = {
+    get: function(){ return readLast(); },
+    resume: async function(){
+      var rec = readLast();
+      if (!rec) return false;
+      var target = Math.max(0, Number(rec.position) || 0);
+      try {
+        if (currentAudio && sameTrack(currentTrack, rec.track) && sameTrack(lastAudioTrack, rec.track)) {
+          if (currentAudio.duration && target > currentAudio.duration - 0.5) target = Math.max(0, currentAudio.duration - 0.5);
+          try { currentAudio.currentTime = target; } catch(e) {}
+          await currentAudio.play();
+          saveLast();
+          return true;
+        }
+        resumeGuard = { track: rec.track, position: target, until: Date.now() + 20000 };
+        var queue = (Array.isArray(rec.queue) && rec.queue.length) ? rec.queue : [rec.track];
+        var idx = (typeof rec.index === 'number' && queue[rec.index]) ? rec.index : 0;
+        var playPromise = playTrack(queue[idx] || rec.track, queue, idx);
+        var audio = null;
+        for (var i = 0; i < 120; i++) {
+          if (currentAudio && sameTrack(lastAudioTrack, rec.track)) { audio = currentAudio; break; }
+          await new Promise(function(r){ setTimeout(r, 100); });
+        }
+        if (!audio) { resumeGuard = null; return false; }
+        if (audio.readyState < 1) {
+          await Promise.race([
+            new Promise(function(r){ audio.addEventListener('loadedmetadata', r, { once:true }); }),
+            new Promise(function(r){ setTimeout(r, 5000); })
+          ]);
+        }
+        var seekTo = target;
+        if (audio.duration && seekTo > audio.duration - 0.5) seekTo = Math.max(0, audio.duration - 0.5);
+        try { audio.currentTime = seekTo; } catch(e) {}
+        var played = true;
+        try { await audio.play(); } catch(e) { played = false; }
+        resumeGuard = null;
+        saveLast();
+        if (playPromise && playPromise.catch) playPromise.catch(function(){});
+        return played && !audio.paused;
+      } catch(e) {
+        resumeGuard = null;
+        return false;
+      }
+    }
+  };
   function openPlayer(track){
     currentTrack = track;
     paintFav();
@@ -7546,6 +7671,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
     $('jjPlayerLyrics').innerHTML = '<div>正在加载歌词…</div>';
     loadComments(track);
     sampleAccent(track.cover);
+    saveLast();
   }
 
   function sampleAccent(url){
@@ -7729,6 +7855,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
       var data = await apiFetch('/api/' + track.platform + '/lyric', { id:track.id, cookie:cookies[track.platform] });
       lyricLines = parseLrc(data.lyric);
       if (audio) updateLyricBar(audio.currentTime || 0);
+      if (sameTrack(currentTrack, track)) saveLast();
     } catch(e) { /* 没有歌词时静默 */ }
   }
   function openPanel(){
@@ -7947,6 +8074,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         '<audio controls autoplay src="' + escHtml(data.url) + '" style="width:100%;margin-top:10px"></audio></div>';
       var audio = stage.querySelector('audio');
       currentAudio = audio;
+      bindLastAudio(audio, track);
       if (audio) {
         audio.addEventListener('timeupdate', function(){
           updateLyricBar(audio.currentTime);
@@ -9953,6 +10081,355 @@ window.playMiniSplash=function(){
   injectDrawerItem();
   injectModelFields();
   window.openJjImagePanel = openPanel;
+})();
+</script>
+
+<!-- ===== 听歌页大谱表开屏：上次停在这一小节 ===== -->
+<style>
+#jjScoreIntro{--jjsc-ink:#121214;--jjsc-slate:#5c7086;--jjsc-muted:#86868b;
+  position:fixed;inset:0;z-index:10000;background:#fff;color:var(--jjsc-ink);
+  display:none;flex-direction:column;justify-content:space-between;box-sizing:border-box;
+  padding:calc(32px + env(safe-area-inset-top)) 26px calc(36px + env(safe-area-inset-bottom));
+  opacity:1;visibility:visible;transition:opacity .55s cubic-bezier(.22,.61,.36,1),visibility .55s ease;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#jjScoreIntro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#jjScoreIntro .jjsc-top{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:460px;margin:0 auto;
+  font-size:10px;letter-spacing:.22em;color:var(--jjsc-muted);opacity:0;transform:translateY(-6px);
+  transition:opacity .7s ease .1s,transform .7s ease .1s;font-variant-numeric:tabular-nums}
+#jjScoreIntro.is-ready .jjsc-top{opacity:1;transform:translateY(0)}
+#jjScoreIntro .jjsc-tempo{font-family:Georgia,"Times New Roman",serif;font-style:italic;letter-spacing:.12em;color:#6c6c70}
+#jjScoreIntro .jjsc-voices{display:inline-flex;align-items:center;gap:8px}
+#jjScoreIntro .jjsc-voices i{width:5px;height:5px;border-radius:50%;background:var(--jjsc-ink)}
+#jjScoreIntro .jjsc-voices i:last-of-type{background:var(--jjsc-slate)}
+#jjScoreIntro .jjsc-stage{width:100%;max-width:460px;margin:auto}
+#jjScoreIntro .jjsc-header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;
+  opacity:0;transform:translateY(10px);transition:opacity .8s ease .25s,transform .85s cubic-bezier(.22,.61,.36,1) .25s}
+#jjScoreIntro.is-ready .jjsc-header{opacity:1;transform:translateY(0)}
+#jjScoreIntro .jjsc-title{font-family:"STSong","Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
+  font-size:clamp(26px,7.8vw,40px);font-weight:400;letter-spacing:.1em;line-height:1.2;word-break:break-word}
+#jjScoreIntro .jjsc-artist{font-size:11.5px;letter-spacing:.12em;color:var(--jjsc-muted);padding-bottom:4px;text-align:right;max-width:42%}
+#jjScoreIntro .jjsc-canvas-wrap{position:relative;width:100%;height:238px;margin:6px 0 22px}
+#jjScoreCanvas{width:100%;height:100%;display:block}
+#jjScoreIntro .jjsc-lyric-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  border-top:1px solid rgba(18,18,20,.08);padding-top:14px;opacity:0;transform:translateY(8px);
+  transition:opacity .8s ease .6s,transform .8s ease .6s}
+#jjScoreIntro.is-ready .jjsc-lyric-row{opacity:1;transform:translateY(0)}
+#jjScoreIntro .jjsc-lyric{font-size:13px;letter-spacing:.06em;color:#55555a;line-height:1.65;word-break:break-word}
+#jjScoreIntro .jjsc-bar{font-family:Georgia,serif;font-style:italic;font-size:11px;color:var(--jjsc-slate);white-space:nowrap}
+#jjScoreIntro .jjsc-bottom{display:flex;justify-content:space-between;align-items:baseline;width:100%;max-width:460px;margin:0 auto;
+  opacity:0;transform:translateY(10px);transition:opacity .75s ease .8s,transform .8s ease .8s}
+#jjScoreIntro.is-ready .jjsc-bottom{opacity:1;transform:translateY(0)}
+#jjScoreIntro .jjsc-resume{display:inline-flex;align-items:baseline;gap:10px;border:none;background:transparent;
+  padding:0 0 8px;border-bottom:1px solid var(--jjsc-ink);color:var(--jjsc-ink);font-size:14px;
+  letter-spacing:.12em;cursor:pointer;font-family:inherit}
+#jjScoreIntro .jjsc-resume .jjsc-ts{font-size:12px;color:var(--jjsc-slate);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#jjScoreIntro .jjsc-skip{border:none;background:transparent;color:var(--jjsc-muted);font-size:12px;
+  letter-spacing:.14em;cursor:pointer;font-family:inherit;padding:6px 0}
+</style>
+<div id="jjScoreIntro" aria-label="听歌大谱表开屏" role="presentation">
+  <div class="jjsc-top">
+    <span id="jjScoreIdx">TRACK</span>
+    <span class="jjsc-tempo" id="jjScoreTempo">Andante · ♩ = 72</span>
+    <span class="jjsc-voices"><i></i><i></i><span>L · R</span></span>
+  </div>
+  <div class="jjsc-stage">
+    <div class="jjsc-header">
+      <div class="jjsc-title" id="jjScoreTitle"></div>
+      <div class="jjsc-artist" id="jjScoreArtist"></div>
+    </div>
+    <div class="jjsc-canvas-wrap"><canvas id="jjScoreCanvas" aria-hidden="true"></canvas></div>
+    <div class="jjsc-lyric-row">
+      <div class="jjsc-lyric" id="jjScoreLyric">“上次停在这一小节，按下就继续。”</div>
+      <div class="jjsc-bar" id="jjScoreBar">m. 1</div>
+    </div>
+  </div>
+  <div class="jjsc-bottom">
+    <button type="button" class="jjsc-resume" id="jjScoreResume">
+      <span>继续听</span><span class="jjsc-ts" id="jjScoreTime">00:00</span><span>→</span>
+    </button>
+    <button type="button" class="jjsc-skip" id="jjScoreSkip">跳过</button>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var intro = document.getElementById('jjScoreIntro');
+  var canvas = document.getElementById('jjScoreCanvas');
+  if (!intro || !canvas) return;
+  var raf = null, startAt = 0, current = null;
+
+  function fmt(sec){
+    sec = Math.max(0, Math.floor(Number(sec) || 0));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  /* 按这首歌生成的专属琴谱样式：歌名+歌手+id 做种子，同一首歌谱面一致 */
+  function seedOf(track){
+    var str = [track.title || '', track.artist || '', track.id || track.songId || track.mid || '', track.platform || ''].join('|');
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rngOf(seed){
+    var a = seed >>> 0;
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function makeVoice(rng, count, startPos){
+    var notes = [], pos = startPos, x = 0.19;
+    var sizes = [2,1,3,1,2,1,2,1,3,2];
+    var si = Math.floor(rng() * sizes.length), made = 0, group = 0;
+    while (made < count) {
+      var size = Math.min(sizes[si % sizes.length], count - made); si++;
+      group++;
+      var dir = pos < 2 ? 1 : -1;
+      for (var j = 0; j < size; j++) {
+        notes.push([x, pos, dir, size > 1 ? group : 0]);
+        made++;
+        x += 0.045 + rng() * 0.035;
+        var stepChoices = [-1,-0.5,-0.5,0,0.5,0.5,1];
+        pos += stepChoices[Math.floor(rng() * stepChoices.length)];
+        if (pos < 0.5) pos = 0.5 + rng() * 0.5;
+        if (pos > 3.5) pos = 3.5 - rng() * 0.5;
+      }
+      x += 0.02 + rng() * 0.03;
+    }
+    var span = notes[notes.length - 1][0] - 0.19;
+    if (span > 0) notes.forEach(function(n){ n[0] = 0.19 + (n[0] - 0.19) / span * 0.73; });
+    return notes;
+  }
+  function scoreOf(track){
+    var seed = seedOf(track);
+    var rng = rngOf(seed);
+    var treble = makeVoice(rng, 12, 1.5 + rng() * 1.5);
+    var bass = makeVoice(rng, 10, 1 + rng() * 1.5);
+    var tempo = 60 + (seed % 37);
+    var word = tempo < 66 ? 'Largo' : (tempo < 76 ? 'Andante' : (tempo < 88 ? 'Moderato' : 'Allegretto'));
+    return { treble: treble, bass: bass, tempo: tempo, word: word };
+  }
+
+  function draw(ctx, w, h, progress, pct, score){
+    ctx.clearRect(0, 0, w, h);
+    var leftX = 16, rightX = w - 6, usableW = rightX - leftX;
+    var drawEndX = leftX + usableW * progress;
+    var step = Math.min(10.5, h * 0.044);
+    var topY = h * 0.21, botY = h * 0.61, staffH = step * 4;
+    var totalH = (botY + staffH) - topY;
+
+    if (progress > 0.04) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, progress * 3);
+      ctx.strokeStyle = 'rgba(18,18,20,0.72)'; ctx.lineWidth = 1.15;
+      var midY = topY + totalH * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(leftX - 2, topY);
+      ctx.bezierCurveTo(leftX - 11, topY + 6, leftX - 4, midY - 14, leftX - 12, midY);
+      ctx.bezierCurveTo(leftX - 4, midY + 14, leftX - 11, botY + staffH - 6, leftX - 2, botY + staffH);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(leftX, topY); ctx.lineTo(leftX, botY + staffH);
+      ctx.strokeStyle = 'rgba(18,18,20,0.36)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.restore();
+    }
+    for (var l = 0; l < 5; l++) {
+      ctx.beginPath(); ctx.moveTo(leftX, topY + l * step); ctx.lineTo(drawEndX, topY + l * step);
+      ctx.strokeStyle = 'rgba(18,18,20,0.16)'; ctx.lineWidth = 0.75; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(leftX, botY + l * step); ctx.lineTo(drawEndX, botY + l * step);
+      ctx.strokeStyle = 'rgba(92,112,134,0.22)'; ctx.stroke();
+    }
+    [0.36, 0.55, 0.76, 1.0].forEach(function(mp, idx){
+      var bx = leftX + usableW * mp;
+      if (bx > drawEndX) return;
+      ctx.beginPath(); ctx.moveTo(bx, topY); ctx.lineTo(bx, botY + staffH);
+      ctx.strokeStyle = idx === 3 ? 'rgba(18,18,20,0.42)' : 'rgba(18,18,20,0.10)';
+      ctx.lineWidth = idx === 3 ? 1.2 : 0.75; ctx.stroke();
+      if (idx === 3) {
+        ctx.beginPath(); ctx.moveTo(bx - 3.5, topY); ctx.lineTo(bx - 3.5, botY + staffH);
+        ctx.strokeStyle = 'rgba(18,18,20,0.18)'; ctx.lineWidth = 0.75; ctx.stroke();
+      }
+      if (idx < 3) {
+        ctx.fillStyle = 'rgba(18,18,20,0.34)';
+        ctx.font = 'italic 9px Georgia, serif';
+        ctx.fillText(String(idx + 2), bx + 3, topY - 8);
+      }
+    });
+    if (progress > 0.12) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (progress - 0.12) * 3.2);
+      ctx.fillStyle = 'rgba(18,18,20,0.76)';
+      ctx.font = (staffH * 1.48) + 'px "Apple Symbols","Segoe UI Symbol",Georgia,serif';
+      ctx.fillText('𝄞', leftX + 5, topY + staffH * 0.96);
+      ctx.fillStyle = 'rgba(92,112,134,0.80)';
+      ctx.font = (staffH * 1.12) + 'px "Apple Symbols","Segoe UI Symbol",Georgia,serif';
+      ctx.fillText('𝄢', leftX + 6, botY + staffH * 0.84);
+      ctx.font = '500 ' + (step * 2.05) + 'px Georgia,serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(18,18,20,0.56)';
+      ctx.fillText('4', leftX + usableW * 0.125, topY + step * 1.85);
+      ctx.fillText('4', leftX + usableW * 0.125, topY + step * 3.85);
+      ctx.fillStyle = 'rgba(92,112,134,0.62)';
+      ctx.fillText('4', leftX + usableW * 0.125, botY + step * 1.85);
+      ctx.fillText('4', leftX + usableW * 0.125, botY + step * 3.85);
+      ctx.textAlign = 'left';
+      ctx.font = 'italic 10px Georgia,serif';
+      ctx.fillStyle = 'rgba(92,112,134,0.68)';
+      ctx.fillText('p', leftX + usableW * 0.18, topY + staffH + (botY - (topY + staffH)) * 0.55);
+      ctx.fillStyle = 'rgba(18,18,20,0.42)';
+      ctx.fillText('dolce', leftX + usableW * 0.57, topY + staffH + (botY - (topY + staffH)) * 0.55);
+      ctx.restore();
+    }
+
+    var cursorX = leftX + usableW * (0.16 + 0.80 * Math.max(0, Math.min(1, pct)));
+
+    if (progress > 0.35) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (progress - 0.35) * 2.4);
+      ctx.strokeStyle = 'rgba(92,112,134,0.34)'; ctx.lineWidth = 0.9;
+      var t0 = score.treble[0], t2 = score.treble[Math.min(2, score.treble.length - 1)];
+      ctx.beginPath();
+      ctx.moveTo(leftX + usableW * t0[0], topY + step * (t0[1] + 0.6));
+      ctx.quadraticCurveTo(leftX + usableW * ((t0[0] + t2[0]) / 2), topY + step * 5.2,
+        leftX + usableW * t2[0], topY + step * (t2[1] + 0.6));
+      ctx.stroke();
+      var hx1 = leftX + usableW * 0.64, hx2 = leftX + usableW * 0.75;
+      var hy = topY + staffH + (botY - (topY + staffH)) * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(hx1, hy); ctx.lineTo(hx2, hy - 4);
+      ctx.moveTo(hx1, hy); ctx.lineTo(hx2, hy + 4);
+      ctx.strokeStyle = 'rgba(18,18,20,0.28)'; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderVoice(notes, baseY, colorSolid, colorGhost){
+      var groups = {}, stemLen = step * 2.9;
+      notes.forEach(function(n){
+        var nx = leftX + usableW * n[0];
+        if (nx > drawEndX) return;
+        var ny = baseY + n[1] * step, dir = n[2];
+        var passed = nx <= cursorX;
+        var col = passed ? colorSolid : colorGhost;
+        ctx.save(); ctx.translate(nx, ny); ctx.rotate(-0.26);
+        ctx.beginPath(); ctx.ellipse(0, 0, step * 0.48, step * 0.34, 0, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill(); ctx.restore();
+        var stemX = dir === -1 ? nx + step * 0.42 : nx - step * 0.42;
+        var stemEndY = ny + dir * stemLen;
+        ctx.beginPath(); ctx.moveTo(stemX, ny); ctx.lineTo(stemX, stemEndY);
+        ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
+        if (n[3] > 0) {
+          if (!groups[n[3]]) groups[n[3]] = [];
+          groups[n[3]].push({ x: stemX, y: stemEndY, passed: passed });
+        }
+      });
+      Object.keys(groups).forEach(function(k){
+        var g = groups[k];
+        if (g.length < 2) return;
+        ctx.beginPath(); ctx.moveTo(g[0].x, g[0].y); ctx.lineTo(g[g.length - 1].x, g[g.length - 1].y);
+        ctx.strokeStyle = g[g.length - 1].passed ? colorSolid : colorGhost;
+        ctx.lineWidth = 2.6; ctx.lineCap = 'butt'; ctx.stroke();
+      });
+    }
+    renderVoice(score.treble, topY, '#121214', 'rgba(18,18,20,0.16)');
+    renderVoice(score.bass, botY, '#5c7086', 'rgba(92,112,134,0.22)');
+
+    if (progress > 0.22) {
+      ctx.beginPath(); ctx.moveTo(cursorX, topY - 12); ctx.lineTo(cursorX, botY + staffH + 12);
+      ctx.strokeStyle = 'rgba(18,18,20,0.62)'; ctx.lineWidth = 1; ctx.stroke();
+      [topY - 12, botY + staffH + 12].forEach(function(dy){
+        ctx.save(); ctx.translate(cursorX, dy); ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#121214'; ctx.fillRect(-2.4, -2.4, 4.8, 4.8); ctx.restore();
+      });
+    }
+  }
+
+  function renderFrame(now){
+    if (!current || intro.style.display === 'none') { raf = null; return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(140, rect.width), h = Math.max(100, rect.height);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var t = Math.min(1, (now - startAt) / 1200);
+    var prog = 1 - Math.pow(1 - t, 3);
+    draw(ctx, w, h, prog, current.pct, current.score);
+    if (t < 1) raf = requestAnimationFrame(renderFrame);
+    else raf = null;
+  }
+
+  function show(rec){
+    if (!rec || !rec.track) return false;
+    var track = rec.track;
+    var position = Math.max(0, Number(rec.position) || 0);
+    var duration = Math.max(0, Number(rec.duration) || Number(track.duration) || 0);
+    if (duration > 3600) duration = duration / 1000;
+    var pct = duration ? Math.min(1, position / duration) : 0;
+    var score = scoreOf(track);
+    current = { rec: rec, pct: pct, score: score };
+
+    var queue = Array.isArray(rec.queue) ? rec.queue : [];
+    document.getElementById('jjScoreIdx').textContent = queue.length > 1
+      ? pad2((Number(rec.index) || 0) + 1) + ' / ' + pad2(queue.length) : 'TRACK';
+    document.getElementById('jjScoreTempo').textContent = score.word + ' · ♩ = ' + score.tempo;
+    document.getElementById('jjScoreTitle').textContent = track.title || '未命名';
+    document.getElementById('jjScoreArtist').textContent =
+      (track.artist || '') + ((track.artist) ? ' · ' : '') + (track.platform === 'qq' ? 'QQ音乐' : '网易云');
+    document.getElementById('jjScoreLyric').textContent = rec.lyric
+      ? '“' + rec.lyric + '”' : '“上次停在这一小节，按下就继续。”';
+    document.getElementById('jjScoreBar').textContent = 'm. ' + Math.min(4, Math.floor(pct * 4) + 1);
+    document.getElementById('jjScoreTime').textContent = fmt(position) + (duration ? ' / ' + fmt(duration) : '');
+
+    intro.style.display = 'flex';
+    intro.classList.remove('is-leaving', 'is-ready');
+    void intro.offsetWidth;
+    setTimeout(function(){ intro.classList.add('is-ready'); }, 60);
+    startAt = performance.now();
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(renderFrame);
+    return true;
+  }
+  function hide(){
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    intro.classList.add('is-leaving');
+    setTimeout(function(){ if (intro.classList.contains('is-leaving')) intro.style.display = 'none'; }, 600);
+  }
+  function showIfLast(){
+    var rec = (window.__jjMusicLast && window.__jjMusicLast.get) ? window.__jjMusicLast.get() : null;
+    if (rec) show(rec);
+  }
+
+  intro.addEventListener('click', function(e){ e.stopPropagation(); });
+  document.getElementById('jjScoreSkip').addEventListener('click', function(e){
+    e.stopPropagation(); hide();
+  });
+  document.getElementById('jjScoreResume').addEventListener('click', function(e){
+    e.stopPropagation();
+    hide();
+    if (window.__jjMusicLast && window.__jjMusicLast.resume) {
+      window.__jjMusicLast.resume().then(function(ok){
+        if (!ok && typeof toast === 'function') toast('上次那首没接上，进去重新点一首吧');
+      }).catch(function(){
+        if (typeof toast === 'function') toast('上次那首没接上，进去重新点一首吧');
+      });
+    }
+  });
+  document.querySelectorAll('[data-drawer="music"]').forEach(function(btn){
+    btn.addEventListener('click', function(){ requestAnimationFrame(showIfLast); });
+  });
+  window.addEventListener('resize', function(){
+    if (current && intro.style.display !== 'none' && !intro.classList.contains('is-leaving')) {
+      startAt = performance.now() - 1200;
+      if (!raf) raf = requestAnimationFrame(renderFrame);
+    }
+  });
+  window.__jjScoreIntroShow = showIfLast;
 })();
 </script>
 
